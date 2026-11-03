@@ -1,18 +1,15 @@
-# Who must approve changes to which files (enforced by GitHub branch protection on `main`).
-# Later lines win over earlier ones.
-#
-# SETUP: replace each <...-github-username> with the member's GitHub username (keep the @),
-# then delete the leading "# " on that member's lines. GitHub ignores commented lines.
+# Who must approve changes to which files (enforced only with branch protection on `main`,
+# which needs GitHub Pro/Team for a private repo). Later lines win over earlier ones.
 
 # Default: everything else is Poul's project work
-# * @<poul-github-username>
+*                         @PouliceMan
 
 # Personal workspaces: only the owner approves
-# /team/members/poul/       @<poul-github-username>
-# /team/members/dong-hoon/  @<dong-hoon-github-username>
-# /team/members/kyung-won/  @<kyung-won-github-username>
-# /team/members/min-joo/    @<min-joo-github-username>
+/team/members/poul/       @PouliceMan
+/team/members/dong-hoon/  @donghuns0202
+/team/members/kyung-won/  @abuddu1007
+/team/members/min-joo/    @minju0106
 
 # Shared goals and decisions: everyone is asked to review
-# /team/shared/  @<poul-github-username> @<dong-hoon-github-username> @<kyung-won-github-username> @<min-joo-github-username>
-# /.github/      @<poul-github-username>
+/team/shared/             @PouliceMan @donghuns0202 @abuddu1007 @minju0106
+/.github/                 @PouliceMan
