@@ -1,0 +1,22 @@
+# Boot -> baseline -> long press (>= 1.5 s) -> tare is taken from a fresh rest window and saved to NVS.
+# Run from firmware/sim:  wokwi-cli --timeout 30000 --scenario scenarios/long_press_tare.yaml .
+name: 'SmartBottle long press tare'
+version: 1
+author: 'SmartBottle firmware'
+
+steps:
+  - wait-serial: '[SYS] SmartBottle firmware (rev C pin map)'
+  - wait-serial: '[EVT] baseline set'
+  - wait-serial: '[FSM] SETTLING -> IDLE'
+  - set-control:
+      part-id: btn1
+      control: pressed
+      value: 1
+  - delay: 2000ms
+  - set-control:
+      part-id: btn1
+      control: pressed
+      value: 0
+  - wait-serial: '[BTN] long: tare requested'
+  - wait-serial: '[LC] tare: offset'
+  - wait-serial: '[FSM] SETTLING -> IDLE'

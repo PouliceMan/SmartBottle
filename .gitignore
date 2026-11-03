@@ -1,0 +1,27 @@
+# Secrets: never commit keys or tokens
+.env
+.env.*
+!.env.example
+*mcp_config.json
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local MCP servers (never commit; may hold keys)
+.mcp/
+
+# Arduino / ESP32 build output (rebuild from source)
+build/
+
+# SolidWorks lock and temp files
+~$*
+*.swp~
+*.SLDBAK
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store

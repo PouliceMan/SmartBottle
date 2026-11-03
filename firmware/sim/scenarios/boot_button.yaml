@@ -1,0 +1,23 @@
+# Boot -> first valid reading (baseline) -> short press -> progress line.
+# Run from firmware/sim:  wokwi-cli --timeout 30000 --scenario scenarios/boot_button.yaml .
+name: 'SmartBottle boot and short press'
+version: 1
+author: 'SmartBottle firmware'
+
+steps:
+  - wait-serial: '[SYS] SmartBottle firmware (rev C pin map)'
+  - wait-serial: '[SIM] Wokwi build'
+  - wait-serial: '[IMU] MPU-6050 OK'
+  # IMU window (30 x 50 ms) + 1.5 s rest hold + 10 HX711 samples -> about 3-5 s after boot
+  - wait-serial: '[EVT] baseline set'
+  - wait-serial: '[FSM] SETTLING -> IDLE'
+  - set-control:
+      part-id: btn1
+      control: pressed
+      value: 1
+  - delay: 300ms
+  - set-control:
+      part-id: btn1
+      control: pressed
+      value: 0
+  - wait-serial: '[BTN] short: today 0 / 2000 mL'

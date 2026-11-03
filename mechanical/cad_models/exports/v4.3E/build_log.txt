@@ -1,0 +1,328 @@
+
+##### SmartBottle_v4.3E build 2026-10-28 12:11 steps=['sleeve'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Sleeve_D720 ===  tumbler D72.00, H 29.8, floor 1.2, wall 1.6
+   D72.0: bore R36.30, rib crest R35.75 (rib 0.55 high, interference 0.25), ring R36.30..R37.90, pads to R39.30 (1.40 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.7 mm3
+   ribs: crest Y 19.80..27.80 (8.00 long), lead-in to Y 29.50, 45 deg end from Y 19.30
+   [check] SmartBottle_v4.3E_Sleeve_D720: bbox X[-40.4, 40.4] Y[0.0, 29.8] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Sleeve_D720: 1 solid body, volume=17193.38
+   [DONE] SmartBottle_v4.3E_Sleeve_D720.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.3E (STEP/STL), exports/v4.3E/inspection (PNG)
+
+##### SmartBottle_v4.3E build 2026-10-28 12:13 steps=['part1'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Part1_Cradle ===  cup bore D79.0, wall 3.5, rim Y 72.0
+   [cut-check] pockets: removed 186.9 mm3 (expected ~187.1)
+   [check] cup wall: bbox X[-43.0, 43.0] Y[22.0, 72.0] Z[-43.0, 43.0]
+   [check] cup wall: 1 solid body, volume=55312.49
+   [cut-check] entry slots: removed 569.3 mm3 (expected ~569.8)
+   [cut-check] rim inner chamfer: removed 74.3 mm3
+   [cut-check] rim outer chamfer: removed 48.4 mm3
+   [cut-check] counterbore Z 20.0: removed 139.1 mm3 (expected ~139.1)
+   [cut-check] counterbore Z 35.0: removed 139.1 mm3 (expected ~139.1)
+   M4 head at Z 20.0: outer radius 23.50 vs cup bore R39.5 -> clear by 16.00 (no O31 scallop needed)
+   M4 head at Z 35.0: outer radius 38.50 vs cup bore R39.5 -> clear by 1.00 (no O31 scallop needed)
+   [cut-check] relief channels: removed 543.7 mm3
+   [cut-check] flutes: removed 220.3 mm3
+   [cut-check] thumb notch reverse=False: removed 345.5 mm3
+   [cut-check] thumb notch reverse=True: removed 345.5 mm3
+   [check] SmartBottle_v4.3E_Part1_Cradle: bbox X[-43.0, 43.0] Y[22.0, 72.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.3E_Part1_Cradle: 1 solid body, volume=54207.94
+   [DONE] SmartBottle_v4.3E_Part1_Cradle.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.3E (STEP/STL), exports/v4.3E/inspection (PNG)
+
+##### SmartBottle_v4.3E build 2026-10-28 12:15 steps=['asm', 'measure'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Master_Assembly ===
+
+   Component origins after solve (mm):
+      COTS_WS2812B_Ring_86x72-2                     X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v4.2_Part5_Baseplate-2            X=   0.00  Y=   0.00  Z=   0.00
+      SmartBottle_v3.0_Part2_DiffuserRing-2         X=   0.00  Y=  16.80  Z=   0.00
+      SmartBottle_v4.2_Part4_MidChassis-2           X=   0.00  Y=  14.00  Z=   0.00
+      COTS_LoadCell_VLT-LCS002-2                    X=   0.00  Y=  22.00  Z=   0.00
+      SmartBottle_v4.3E_Part1_Cradle-2              X=   0.00  Y=   0.00  Z=   0.00
+      SmartBottle_v4.3E_Sleeve_D720-2               X=   0.00  Y=  42.00  Z=   0.00
+      COTS_LiPo_TW102050-2                          X=   0.00  Y=   3.50  Z=   0.00
+      COTS_TP4056_Module-2                          X=   0.00  Y=   7.80  Z=  27.25
+      COTS_HX711_35x22-2                            X=   0.00  Y=  10.00  Z= -24.50
+      COTS_Qi_Receiver_Coil-2                       X=   0.00  Y=   0.30  Z=   0.00
+      COTS_ESP32_C3_SuperMini-2                     X= -19.00  Y=  15.00  Z=  -1.50
+      COTS_MPU6050_GY521_Box-2                      X=  20.50  Y=  19.00  Z=   0.00
+
+   Interference check:
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+   [DONE] SmartBottle_v4.3E_Master_Assembly.SLDASM
+
+=== measure SmartBottle_v4.3E_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.3E_Master_Assembly.SLDASM", "title": "SmartBottle_v4.3E_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.3E_Master_Assembly.SLDASM", "type": "assembly"}
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.650   0.350   0.350  OK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+   Sleeve lug top - cup pocket ceiling (up)               45.400   45.000   0.400   0.400  OK
+   Sleeve floor underside - cup floor (seated)            42.000   42.000   0.000   0.000  OK
+   radial (design): pad R39.3 -> cup bore R39.5 = 0.20; lug R40.4 -> pocket R40.7 = 0.30; lug overlap on the bore ledge 0.90; sleeve top Y 71.8 vs rim 72.0
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.3E (STEP/STL), exports/v4.3E/inspection (PNG)
+
+##### SmartBottle_v4.3E build 2026-10-28 12:21 steps=['gauge'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Gauge_D700 ===  H 6.0, size code 0 notch(es)
+   D70.0: bore R35.30, rib crest R34.75 (rib 0.55 high, interference 0.25), ring R35.30..R36.90, pads to R39.30 (2.40 high)
+   [cut-check] rib lead-in: removed 10.0 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D700: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D700: 1 solid body, volume=2520.36
+   [DONE] SmartBottle_v4.3E_Gauge_D700.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D705 ===  H 6.0, size code 1 notch(es)
+   D70.5: bore R35.55, rib crest R35.00 (rib 0.55 high, interference 0.25), ring R35.55..R37.15, pads to R39.30 (2.15 high)
+   [cut-check] rib lead-in: removed 10.0 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D705: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D705: 1 solid body, volume=2493.86
+   [DONE] SmartBottle_v4.3E_Gauge_D705.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D710 ===  H 6.0, size code 2 notch(es)
+   D71.0: bore R35.80, rib crest R35.25 (rib 0.55 high, interference 0.25), ring R35.80..R37.40, pads to R39.30 (1.90 high)
+   [cut-check] rib lead-in: removed 10.0 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D710: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D710: 1 solid body, volume=2468.18
+   [DONE] SmartBottle_v4.3E_Gauge_D710.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D715 ===  H 6.0, size code 3 notch(es)
+   D71.5: bore R36.05, rib crest R35.50 (rib 0.55 high, interference 0.25), ring R36.05..R37.65, pads to R39.30 (1.65 high)
+   [cut-check] rib lead-in: removed 10.0 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D715: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D715: 1 solid body, volume=2443.31
+   [DONE] SmartBottle_v4.3E_Gauge_D715.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D720 ===  H 6.0, size code 4 notch(es)
+   D72.0: bore R36.30, rib crest R35.75 (rib 0.55 high, interference 0.25), ring R36.30..R37.90, pads to R39.30 (1.40 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D720: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D720: 1 solid body, volume=2419.25
+   [DONE] SmartBottle_v4.3E_Gauge_D720.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D725 ===  H 6.0, size code 5 notch(es)
+   D72.5: bore R36.55, rib crest R36.00 (rib 0.55 high, interference 0.25), ring R36.55..R38.15, pads to R39.30 (1.15 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D725: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D725: 1 solid body, volume=2395.99
+   [DONE] SmartBottle_v4.3E_Gauge_D725.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D730 ===  H 6.0, size code 6 notch(es)
+   D73.0: bore R36.80, rib crest R36.25 (rib 0.55 high, interference 0.25), ring R36.80..R38.40, pads to R39.30 (0.90 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D730: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D730: 1 solid body, volume=2373.5
+   [DONE] SmartBottle_v4.3E_Gauge_D730.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D735 ===  H 6.0, size code 7 notch(es)
+   D73.5: bore R37.05, rib crest R36.50 (rib 0.55 high, interference 0.25), ring R37.05..R38.65, pads to R39.30 (0.65 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D735: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D735: 1 solid body, volume=2351.79
+   [DONE] SmartBottle_v4.3E_Gauge_D735.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D740 ===  H 6.0, size code 8 notch(es)
+   D74.0: bore R37.30, rib crest R36.75 (rib 0.55 high, interference 0.25), ring R37.30..R38.90, pads to R39.30 (0.40 high)
+
+##### SmartBottle_v4.3E build 2026-10-28 12:30 steps=['gauge'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Gauge_D735 ===  H 6.0, size code 7 notch(es)
+   D73.5: bore R37.05, rib crest R36.50 (rib 0.55 high, interference 0.25), ring R37.05..R38.65, pads to R39.30 (0.65 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D735: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D735: 1 solid body, volume=2351.79
+   [DONE] SmartBottle_v4.3E_Gauge_D735.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D740 ===  H 6.0, size code 8 notch(es)
+   D74.0: bore R37.30, rib crest R36.75 (rib 0.55 high, interference 0.25), ring R37.30..R38.90, pads to R39.30 (0.40 high)
+   [cut-check] rib lead-in: removed 10.2 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..4.00 (3.35 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D740: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D740: 1 solid body, volume=2330.85
+   [DONE] SmartBottle_v4.3E_Gauge_D740.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.3E (STEP/STL), exports/v4.3E/inspection (PNG)
+
+##### SmartBottle_v4.3E build 2026-10-28 12:36 steps=['sleeve'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Sleeve_D720 ===  tumbler D72.00, H 29.8, floor 1.2, wall 1.6
+   D72.0: bore R36.30, rib crest R35.75 (rib 0.55 high, interference 0.25), ring R36.30..R37.90, pads to R39.30 (1.40 high)
+   [cut-check] rib lead-in: removed 10.1 mm3
+   [cut-check] rib bottom 45 deg: removed 2.7 mm3
+   ribs: crest Y 19.80..27.80 (8.00 long), lead-in to Y 29.50, 45 deg end from Y 19.30
+   [check] SmartBottle_v4.3E_Sleeve_D720: bbox X[-40.4, 40.4] Y[0.0, 29.8] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Sleeve_D720: 1 solid body, volume=17193.38
+   [DONE] SmartBottle_v4.3E_Sleeve_D720.SLDPRT
+
+   slicing: C:\Python314\python.exe C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\scripts\build_print_projects_v4_3E.py --sleeve 72.0
+  sleeveD720: Z-up extents [80.8 78.6 29.8]
+SB_PLA_H2S_sleeve_D720: total 48m 37s (model 43m 1s) | 16.38 cm3 / 20.32 g | support blocks 0 (top z 0.0) -> C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\print\SB_PLA_H2S_sleeve_D720.gcode.3mf
+    sleeveD720: layer heights [0.2], top z 29.8
+    sleeveD720 z=1.2: layer tops near it [1.0, 1.2, 1.4] OK
+    sleeveD720 z=19.8: layer tops near it [19.6, 19.8, 20.0] OK
+    sleeveD720 z=27.8: layer tops near it [27.6, 27.8, 28.0] OK
+    sleeveD720 z=29.8: layer tops near it [29.6, 29.8] OK
+ 
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.3E (STEP/STL), exports/v4.3E/inspection (PNG)
+
+##### SmartBottle_v4.3E build 2026-10-28 12:40 steps=['sleeve', 'gauge', 'asm', 'measure'] tumbler_od=72.0 interference=0.25
+
+=== SmartBottle_v4.3E_Sleeve_D720 ===  tumbler D72.00, H 29.8, floor 1.2, wall 1.6
+   D72.0: bore R36.30, rib crest R35.75 (rib 0.55 high, interference 0.25), ring R36.30..R37.90, pads to R39.30 (1.40 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.7 mm3
+   ribs: crest Y 18.30..26.30 (8.00 long), lead-in to Y 29.50, 45 deg end from Y 17.80
+   [check] SmartBottle_v4.3E_Sleeve_D720: bbox X[-40.4, 40.4] Y[0.0, 29.8] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Sleeve_D720: 1 solid body, volume=17200.21
+   [DONE] SmartBottle_v4.3E_Sleeve_D720.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D700 ===  H 6.0, size code 0 notch(es)
+   D70.0: bore R35.30, rib crest R34.75 (rib 0.55 high, interference 0.25), ring R35.30..R36.90, pads to R39.30 (2.40 high)
+   [cut-check] rib lead-in: removed 12.7 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D700: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D700: 1 solid body, volume=2517.62
+   [DONE] SmartBottle_v4.3E_Gauge_D700.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D705 ===  H 6.0, size code 1 notch(es)
+   D70.5: bore R35.55, rib crest R35.00 (rib 0.55 high, interference 0.25), ring R35.55..R37.15, pads to R39.30 (2.15 high)
+   [cut-check] rib lead-in: removed 12.7 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D705: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D705: 1 solid body, volume=2491.11
+   [DONE] SmartBottle_v4.3E_Gauge_D705.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D710 ===  H 6.0, size code 2 notch(es)
+   D71.0: bore R35.80, rib crest R35.25 (rib 0.55 high, interference 0.25), ring R35.80..R37.40, pads to R39.30 (1.90 high)
+   [cut-check] rib lead-in: removed 12.7 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D710: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D710: 1 solid body, volume=2465.43
+   [DONE] SmartBottle_v4.3E_Gauge_D710.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D715 ===  H 6.0, size code 3 notch(es)
+   D71.5: bore R36.05, rib crest R35.50 (rib 0.55 high, interference 0.25), ring R36.05..R37.65, pads to R39.30 (1.65 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D715: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D715: 1 solid body, volume=2440.56
+   [DONE] SmartBottle_v4.3E_Gauge_D715.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D720 ===  H 6.0, size code 4 notch(es)
+   D72.0: bore R36.30, rib crest R35.75 (rib 0.55 high, interference 0.25), ring R36.30..R37.90, pads to R39.30 (1.40 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D720: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D720: 1 solid body, volume=2416.5
+   [DONE] SmartBottle_v4.3E_Gauge_D720.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D725 ===  H 6.0, size code 5 notch(es)
+   D72.5: bore R36.55, rib crest R36.00 (rib 0.55 high, interference 0.25), ring R36.55..R38.15, pads to R39.30 (1.15 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D725: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D725: 1 solid body, volume=2393.23
+   [DONE] SmartBottle_v4.3E_Gauge_D725.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D730 ===  H 6.0, size code 6 notch(es)
+   D73.0: bore R36.80, rib crest R36.25 (rib 0.55 high, interference 0.25), ring R36.80..R38.40, pads to R39.30 (0.90 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D730: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D730: 1 solid body, volume=2370.74
+   [DONE] SmartBottle_v4.3E_Gauge_D730.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D735 ===  H 6.0, size code 7 notch(es)
+   D73.5: bore R37.05, rib crest R36.50 (rib 0.55 high, interference 0.25), ring R37.05..R38.65, pads to R39.30 (0.65 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D735: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D735: 1 solid body, volume=2349.03
+   [DONE] SmartBottle_v4.3E_Gauge_D735.SLDPRT
+
+=== SmartBottle_v4.3E_Gauge_D740 ===  H 6.0, size code 8 notch(es)
+   D74.0: bore R37.30, rib crest R36.75 (rib 0.55 high, interference 0.25), ring R37.30..R38.90, pads to R39.30 (0.40 high)
+   [cut-check] rib lead-in: removed 12.8 mm3
+   [cut-check] rib bottom 45 deg: removed 2.1 mm3
+   ribs: crest Y 0.65..2.50 (1.85 long), lead-in to Y 5.70, 45 deg end from Y 0.15
+   [check] SmartBottle_v4.3E_Gauge_D740: bbox X[-39.3, 39.3] Y[0.0, 6.0] Z[-39.3, 39.3]
+   [check] SmartBottle_v4.3E_Gauge_D740: 1 solid body, volume=2328.08
+   [DONE] SmartBottle_v4.3E_Gauge_D740.SLDPRT
+
+=== SmartBottle_v4.3E_Master_Assembly ===
+
+   Component origins after solve (mm):
+      COTS_ESP32_C3_SuperMini-2                     X= -19.00  Y=  15.00  Z=  -1.50
+      COTS_MPU6050_GY521_Box-2                      X=  20.50  Y=  19.00  Z=   0.00
+      COTS_Qi_Receiver_Coil-2                       X=   0.00  Y=   0.30  Z=   0.00
+      COTS_LiPo_TW102050-2                          X=   0.00  Y=   3.50  Z=   0.00
+      COTS_TP4056_Module-2                          X=   0.00  Y=   7.80  Z=  27.25
+      SmartBottle_v4.3E_Sleeve_D720-2               X=   0.00  Y=  42.00  Z=   0.00
+      SmartBottle_v3.0_Part2_DiffuserRing-2         X=   0.00  Y=  16.80  Z=   0.00
+      SmartBottle_v4.2_Part4_MidChassis-2           X=   0.00  Y=  14.00  Z=   0.00
+      COTS_LoadCell_VLT-LCS002-2                    X=   0.00  Y=  22.00  Z=   0.00
+      SmartBottle_v4.3E_Part1_Cradle-2              X=   0.00  Y=   0.00  Z=   0.00
+      COTS_HX711_35x22-2                            X=   0.00  Y=  10.00  Z= -24.50
+      SmartBottle_v4.2_Part5_Baseplate-2            X=   0.00  Y=   0.00  Z=   0.00
+      COTS_WS2812B_Ring_86x72-2                     X=   0.00  Y=  14.00  Z=   0.00
+
+   Interference check:
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+   [DONE] SmartBottle_v4.3E_Master_Assembly.SLDASM
+
+=== measure SmartBottle_v4.3E_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.3E_Master_Assembly.SLDASM", "title": "SmartBottle_v4.3E_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.3E_Master_Assembly.SLDASM", "type": "assembly"}
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.650   0.350   0.350  OK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+   Sleeve lug top - cup pocket ceiling (up)               45.400   45.000   0.400   0.400  OK
+   Sleeve floor underside - cup floor (seated)            42.000   42.000   0.000   0.000  OK
+   radial (design): pad R39.3 -> cup bore R39.5 = 0.20; lug R40.4 -> pocket R40.7 = 0.30; lug overlap on the bore ledge 0.90; sleeve top Y 71.8 vs rim 72.0
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.3E (STEP/STL), exports/v4.3E/inspection (PNG)

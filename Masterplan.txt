@@ -1,0 +1,665 @@
+SYSTEM SPECIFICATION: SMART HYDRATION MONITORING VESSEL
+
+system_metadata:
+  document_type: "Engineering Master Plan & Technical Specification"
+  target_hardware: "Arduino Nano ESP32"
+  measurement_principle: "Cantilever Strain-Gauge Load Cell with 6-Axis Inertial Gating"
+  feedback_modes: ["Optical (Addressable RGB)", "Haptic (Eccentric Rotating Mass)"]
+  power_architecture: "Inductive Qi Wireless Coupling + Single-Cell LiPo Pouch"
+  budget_cap_krw: 300000
+  committed_cost_krw: 125600
+  contingency_reserve_krw: 174400
+
+
+1. SYSTEM CONSTRAINTS & DESIGN ATTRIBUTES
+
+constraints:
+  food_safety:
+    status: "Strict Isolation"
+    implementation: "Commercial off-the-shelf (COTS) borosilicate glass or Tritan vessel"
+    fluid_contact_surfaces: "COTS Vessel only (Zero contact with additive manufacturing resins/filaments)"
+    vessel_outer_diameter_mm: 73.0
+  enclosure_topology:
+    base_puck_outer_diameter_mm: 86.0
+    base_puck_total_height_mm: 52.0
+    chassis_split: "Two-body decoupled cantilever system (Static Chassis vs. Floating Cradle)"
+    radial_air_gap_mm: 1.0
+    axial_deflection_clearance_mm: 1.5
+  acoustic_profile:
+    audible_buzzer: false
+    ambient_noise_target_db: 0.0
+    feedback_methods: ["WS2812B Light Pipe Projection", "1027 ERM Motor Haptic Pulse"]
+
+
+2. PHYSICAL ARCHITECTURE & LOAD-PATH TOPOLOGY
+
+2.1 Load Path Mechanics
+
+[ Fluid Mass + Tumbler Mass ] 
+            │
+            ▼
+[ Part 1: Floating Cradle ] ──( Rigid Bolt Interface: 2x M3 @ 15.0mm Pitch )
+            │
+            ▼
+[ Part 3: Straight-Bar Load Cell (Live Cantilever End) ]
+            │
+      [ Flexure Zone (17.0mm Strain Neck, Air Gap >= 1.5mm) ]
+            │
+[ Part 3: Straight-Bar Load Cell (Fixed Base End) ] ──( Rigid Anchor: 2x M3 Inserts )
+            │
+            ▼
+[ Part 4: Mid-Chassis (Mechanical Ground) ]
+            │
+            ▼
+[ Part 5: Baseplate ] ──( Desk Surface via 3x Silicone Footpads )
+
+
+2.2 Mathematical Model: Hydrostatic Mass & Gating Logic
+
+Fluid Volume Ingestion
+
+$$m_{\text{water}} = m_{\text{total}} - m_{\text{tare}}$$
+
+$$\text{Volume} = \frac{m_{\text{water}}}{\rho_{\text{water}}} \quad \left[\rho_{\text{water}} \approx 1.00\text{ g/cm}^3 \implies 1.0\text{ g} \equiv 1.0\text{ mL}\right]$$
+
+Inertial Measurement Unit (IMU) Gating Criteria
+
+Weight ADC samples from the HX711 are validated only when the system satisfies strict resting kinematic conditions:
+
+$$\Vert\vec{a}\Vert = \sqrt{a_x^2 + a_y^2 + a_z^2}$$
+
+$$\theta_{\text{tilt}} = \arccos\left(\frac{a_z}{\Vert\vec{a}\Vert}\right) \times \left(\frac{180^\circ}{\pi}\right)$$
+
+$$\text{Sample Valid} \iff \Big(\big\vert{}\Vert\vec{a}\Vert - 1.00g\big\vert{} < 0.04g\Big) \land \Big(\theta_{\text{tilt}} < 2.0^\circ\Big) \quad \forall t \in [t_0, t_0 + 2.0\text{ s}]$$
+
+Intake Event Identification Threshold
+
+$$\Delta V_{\text{consumed}} = V_{\text{pre-lift}} - V_{\text{post-rest}}$$
+
+$$\text{Log Intake Event} \iff \Delta V_{\text{consumed}} \ge 15.0\text{ mL}$$
+
+$$\text{Log Refill Event} \iff \Delta V_{\text{consumed}} \le -30.0\text{ mL}$$
+
+3. COMPONENT ATTRIBUTE SPECIFICATIONS (CAD/DFM)
+
+Part 1: Floating Bottle Cradle
+
+Material: PETG (FDM)
+
+Density / Infill: $35\%$ Gyroid infill, $4$ perimeter shells ($1.6\text{ mm}$ wall)
+
+Envelope Dimensions: Outer Diameter $\varnothing 86.0\text{ mm} \times 22.0\text{ mm}$ Height
+
+Mating Interfaces:
+
+Tumbler Well: $\varnothing 74.0\text{ mm}$ Inner Diameter ($+0.5\text{ mm}$ clearance radial), $16.0\text{ mm}$ Depth, $3.0\text{ mm}$ Floor Thickness
+
+Load Cell Boss (Underside): $14.0\text{ mm} \times 14.0\text{ mm} \times 2.5\text{ mm}$ boss; $2\times$ counterbored clearance holes for M3 SHCS spaced $15.0\text{ mm}$ center-to-center
+
+Diffraction Ring Channel: Annular undercut slot ($\text{ID } 72.0\text{ mm}, \text{OD } 86.0\text{ mm}$, recess depth $3.2\text{ mm}$)
+
+Labyrinth Lip: Outer downward lip ($1.5\text{ mm}$ wall, $4.0\text{ mm}$ axial drop), maintaining a continuous $1.0\text{ mm}$ radial air gap with Part 4
+
+Part 2: Light Diffraction Ring
+
+Material: Optical Cast Clear Polymethyl Methacrylate (PMMA / Acrylic)
+
+Fabrication Method: Laser Cutting & Vector Rastering
+
+Dimensions: Outer Diameter $\varnothing 85.8\text{ mm} \times \text{Inner Diameter } \varnothing 72.2\text{ mm} \times 3.0\text{ mm}$ Plate Thickness
+
+Kerf Offset: $-0.10\text{ mm}$ radial compensation on perimeter cuts
+
+Optical Surface Treatments:
+
+Bottom Face: Optical flame or buffed polish; sits $2.0\text{ mm}$ above WS2812B LEDs
+
+Top Face: Etched concentric grooves ($0.20\text{ mm}$ width, $0.25\text{ mm}$ depth, $1.0\text{ mm}$ pitch) $+ 24\times$ radial scoring lines ($15^\circ$ spacing) for total internal reflection disruption
+
+Part 3: Micro Parallel-Beam Load Cell
+
+Part Type: Standard straight-bar strain gauge flexure
+
+Material: Anodized Aluminum Alloy
+
+Rated Capacity: $1.0\text{ kg}$ ($9.81\text{ N}$); Safe Overload: $120\%$
+
+Dimensions: $47.0\text{ mm} \times 12.0\text{ mm} \times 6.0\text{ mm}$
+
+Mounting Interface:
+
+Fixed End: $2\times$ M3 tapped threads, $15.0\text{ mm}$ pitch (fastened to Part 4)
+
+Live End: $2\times$ M3 tapped threads, $15.0\text{ mm}$ pitch (fastened to Part 1)
+
+Flexure Clearance: Continuous $\ge 1.5\text{ mm}$ open envelope above and below central $17.0\text{ mm}$ strain neck
+
+Part 4: Mid-Chassis & Electronics Enclosure
+
+Material: PETG (FDM)
+
+Envelope Dimensions: Outer Diameter $\varnothing 86.0\text{ mm} \times 26.0\text{ mm}$ Height
+
+Nominal Wall Thickness: $2.4\text{ mm}$
+
+Internal Anchor Features:
+
+Load Cell Pedestal: Solid block ($18.0\text{ mm} \times 16.0\text{ mm} \times 15.0\text{ mm}$) with $2\times$ pockets for M3 heat-set brass inserts ($\varnothing 4.2\text{ mm}$ hole, $6.0\text{ mm}$ depth, $15.0\text{ mm}$ pitch)
+
+LED Tray: Circular shelf ($\text{OD } 86.0\text{ mm}, \text{ID } 72.0\text{ mm}, 3.5\text{ mm}$ depth)
+
+MCU Bay: Dual horizontal snap-rails ($18.5\text{ mm}$ pitch) for Arduino Nano ESP32
+
+IMU Registration: Boss ($21.0\text{ mm} \times 16.0\text{ mm}$) with $2\times \varnothing 2.0\text{ mm}$ locating pins
+
+Haptic Chamber: Cylindrical press-fit pocket ($\varnothing 10.2\text{ mm} \times 2.8\text{ mm}$) positioned on outer perimeter shell
+
+Part 5: Baseplate & Power Tray
+
+Material: PETG (FDM)
+
+Envelope Dimensions: Outer Diameter $\varnothing 86.0\text{ mm} \times 10.0\text{ mm}$ Height
+
+Coil Interface: Bottom floor thickness directly below Qi receiver coil pocket is $1.2\text{ mm} \pm 0.1\text{ mm}$
+
+Internal Cavities:
+
+Qi Coil Well: $\varnothing 49.0\text{ mm} \times 1.5\text{ mm}$ depth recess
+
+Battery Well: $52.0\text{ mm} \times 35.0\text{ mm} \times 6.2\text{ mm}$
+
+TP4056 Well: $18.0\text{ mm} \times 22.0\text{ mm} \times 4.0\text{ mm}$
+
+Fastening: $3\times$ M3 countersunk clearance holes on $\varnothing 72.0\text{ mm}$ bolt circle mating into Part 4 heat-set inserts; $3\times$ recesses for $\varnothing 8.0\text{ mm} \times 1.5\text{ mm}$ silicone adhesive feet
+
+4. ELECTRICAL SCHEMATICS & PIN MAPPING MATRIX
+
+4.1 Master Interconnect Matrix
+
+Controller Pin
+
+Peripheral Device
+
+Signal Protocol
+
+Voltage Level
+
+Electrical Function
+
+Termination / External Circuit
+
+3V3
+
+System Bus
+
+Power Rail
+
+$3.3\text{ V DC}$
+
+Regulated VCC
+
+Direct to VCC of IMU, HX711
+
+GND
+
+System Bus
+
+Ground
+
+$0.0\text{ V}$
+
+Common Reference
+
+Star Ground Topology
+
+GPIO A4
+
+MPU-6050
+
+I2C SDA
+
+$3.3\text{ V Logic}$
+
+Serial Data
+
+Internal $4.7\text{ k}\Omega$ pull-up
+
+GPIO A5
+
+MPU-6050
+
+I2C SCL
+
+$3.3\text{ V Logic}$
+
+Serial Clock
+
+Internal $4.7\text{ k}\Omega$ pull-up
+
+GPIO D2
+
+HX711 ADC
+
+Digital Input
+
+$3.3\text{ V Logic}$
+
+Serial Data Ready / DOUT
+
+Direct line
+
+GPIO D3
+
+HX711 ADC
+
+Digital Output
+
+$3.3\text{ V Logic}$
+
+Shift Clock / PD_SCK
+
+Direct line
+
+GPIO D5
+
+WS2812B Ring
+
+Single-Wire NRZ
+
+$3.3\text{ V / } 5\text{ V}$
+
+Pixel Serial Bitstream
+
+$330\text{ }\Omega$ series damping resistor
+
+GPIO D6
+
+1027 ERM Motor
+
+PWM / Discrete Out
+
+$3.3\text{ V Logic}$
+
+Motor Gate Strobe
+
+2N7002 Gate via $10\text{ k}\Omega$ pulldown
+
+VIN
+
+TP4056 Output
+
+Unregulated VCC
+
+$3.7\text{ V} - 4.2\text{ V}$
+
+System Primary Battery Power
+
+Direct from battery protection PCB
+
+4.2 Actuator Driver Sub-Circuit (Haptic Motor)
+
+                       +3.7V - 4.2V (V_BAT)
+                               │
+                               +───────┐
+                               │       │
+                             ┌─┴─┐     ▲ 1N4148 Flyback Diode
+       1027 ERM Coin Motor   │ M │     │ (Cathode to V_BAT)
+                             └─┬─┘     │
+                               │       │
+                               +───────┘
+                               │
+                           D ┌─┴─┐
+     GPIO D6 ──[ 1kΩ ]───┬───┤   │ 2N7002 N-Channel MOSFET
+                         │   └─┬─┘
+                       [10kΩ]  │ S
+                         │     │
+                        GND   GND
+
+
+5. FINITE STATE MACHINE (FSM) SPECIFICATION
+
+fsm_definitions:
+  clock_source: "ESP32 Internal RTC synchronized via BLE"
+  polling_frequency_hz: 2
+  inactivity_timeout_ms: 2700000 # 45 minutes
+
+states:
+  - id: STATE_DEEP_SLEEP
+    description: "Low power mode; CPU suspended; wake source: 2Hz Timer or IMU Interrupt"
+    transitions:
+      - trigger: "WAKE_TIMER_TICK"
+        next_state: STATE_POLL_KINEMATICS
+
+  - id: STATE_POLL_KINEMATICS
+    description: "Sample MPU-6050 6-axis registers; calculate vector magnitude and tilt"
+    transitions:
+      - condition: "(abs(accel_mag - 1.0) < 0.04) and (tilt_deg < 2.0)"
+        next_state: STATE_SAMPLE_LOADCELL
+      - condition: "(abs(accel_mag - 1.0) >= 0.04) or (tilt_deg >= 2.0)"
+        action: "Set MOTION_FLAG = true; Reset stability counter"
+        next_state: STATE_DEEP_SLEEP
+
+  - id: STATE_SAMPLE_LOADCELL
+    description: "Sample HX711 24-bit ADC across 10 readings; execute median filter"
+    transitions:
+      - condition: "(stability_duration >= 2.0s) and (MOTION_FLAG == true)"
+        action: "Evaluate delta: delta_V = last_stable_weight - current_weight"
+        next_state: STATE_EVALUATE_DELTA
+      - condition: "stability_duration < 2.0s"
+        action: "Increment stability_duration by loop_period"
+        next_state: STATE_DEEP_SLEEP
+
+  - id: STATE_EVALUATE_DELTA
+    description: "Determine consumption validity and update hydration registers"
+    transitions:
+      - condition: "delta_V >= 15.0"
+        action: 
+          - "last_stable_weight = current_weight"
+          - "last_intake_timestamp = current_timestamp"
+          - "MOTION_FLAG = false"
+          - "Trigger Feedback: Optical Green Confirm (WS2812B: 600ms)"
+        next_state: STATE_EVALUATE_SCHEDULE
+      - condition: "delta_V <= -30.0"
+        action:
+          - "last_stable_weight = current_weight (Refill detected)"
+          - "MOTION_FLAG = false"
+        next_state: STATE_EVALUATE_SCHEDULE
+      - condition: "(delta_V < 15.0) and (delta_V > -30.0)"
+        action: "MOTION_FLAG = false (No net liquid change; discard delta)"
+        next_state: STATE_EVALUATE_SCHEDULE
+
+  - id: STATE_EVALUATE_SCHEDULE
+    description: "Compare RTC delta against reminder threshold"
+    transitions:
+      - condition: "(current_timestamp - last_intake_timestamp) >= inactivity_timeout_ms"
+        action:
+          - "Trigger Reminder: Amber Pulse (WS2812B) + 120ms Haptic Buzz (GPIO D6)"
+          - "last_intake_timestamp = current_timestamp"
+        next_state: STATE_DEEP_SLEEP
+      - condition: "(current_timestamp - last_intake_timestamp) < inactivity_timeout_ms"
+        next_state: STATE_DEEP_SLEEP
+
+
+6. BILL OF MATERIALS (BOM) & FINANCIAL SCHEDULE
+
+currency: "KRW"
+budget_allocated: 300000
+total_committed: 125600
+balance_reserve: 174400
+reserve_ratio_percent: 58.13
+
+
+ID
+
+Functional Block
+
+Item Description
+
+Specification / Package
+
+Qty
+
+Unit Cost (KRW)
+
+Extended Cost (KRW)
+
+E01
+
+Compute
+
+Arduino Nano ESP32
+
+ESP32-S3, USB-C, BLE 5.0, 3.3V
+
+1
+
+₩32,000
+
+₩32,000
+
+S01
+
+Sensing
+
+Straight-Bar Load Cell + HX711
+
+1kg rating, 24-bit $\Sigma$-$\Delta$ ADC
+
+1
+
+₩7,000
+
+₩7,000
+
+S02
+
+Kinematics
+
+MPU-6050 Breakout
+
+6-DOF (3-axis Accel + 3-axis Gyro)
+
+1
+
+₩4,000
+
+₩4,000
+
+A01
+
+Optical Output
+
+WS2812B LED Ring
+
+8-pixel circular, $\text{OD } 37.0\text{ mm}$
+
+1
+
+₩5,000
+
+₩5,000
+
+A02
+
+Haptic Output
+
+1027 Coin ERM Motor
+
+$3.0\text{ V DC}, \varnothing 10.0\text{ mm} \times 2.7\text{ mm}$
+
+1
+
+₩3,000
+
+₩3,000
+
+P01
+
+Power Harvester
+
+Qi Receiver Module
+
+5V 1A Inductive Coil + Ferrite
+
+1
+
+₩8,000
+
+₩8,000
+
+P02
+
+Power Regulator
+
+TP4056 LiPo Board
+
+Constant-Current/Constant-Voltage 1A
+
+1
+
+₩1,500
+
+₩1,500
+
+P03
+
+Energy Storage
+
+LiPo Battery Cell
+
+3.7V 1200mAh ($50 \times 34 \times 6\text{ mm}$)
+
+1
+
+₩11,000
+
+₩11,000
+
+M01
+
+Containment
+
+Tritan/Glass Tumbler
+
+COTS, $\varnothing 72.0\text{ mm} \times 500\text{ mL}$
+
+1
+
+₩12,000
+
+₩12,000
+
+F01
+
+Additive Stock
+
+PETG Filament
+
+1.75mm Spool (0.3 kg consumed)
+
+0.3
+
+₩22,000
+
+₩6,600
+
+F02
+
+Subtractive Stock
+
+Cast Acrylic Sheet
+
+$3.0\text{ mm} \times 300 \times 300\text{ mm}$ Clear PMMA
+
+1
+
+₩6,000
+
+₩6,000
+
+H01
+
+Fasteners
+
+M3 Heat-Set Inserts
+
+Brass, Length $5.0\text{ mm}, \text{OD } 4.2\text{ mm}$
+
+10
+
+₩400
+
+₩4,000
+
+H02
+
+Fasteners
+
+M3 Machine Screw Kit
+
+Socket Head & Flat Countersunk (8/12mm)
+
+1
+
+₩5,000
+
+₩5,000
+
+H03
+
+Interface
+
+Silicone Feet
+
+$\varnothing 8.0\text{ mm} \times 1.5\text{ mm}$ Adhesive Pads
+
+3
+
+₩667
+
+₩2,000
+
+X01
+
+External Base
+
+Qi Transmitter Pad
+
+Desktop Induction Pad (10W Standard)
+
+1
+
+₩14,000
+
+₩14,000
+
+E02
+
+Passives/Wiring
+
+Discrete Driver Kit
+
+28 AWG Wire + 2N7002 FET + 1N4148
+
+1
+
+₩4,500
+
+₩4,500
+
+TOTAL
+
+
+
+
+
+
+
+
+
+
+
+₩125,600
+
+7. VERIFICATION & VALIDATION ACCEPTANCE MATRIX
+
+test_suite:
+  - test_id: "TC-M01"
+    name: "Mechanical Cantilever Isolation"
+    procedure: "Apply 5.0 N horizontal side load to tumbler rim; inspect gap with feeler gauge"
+    pass_condition: "Continuous gap >= 0.4 mm around Part 1 to Part 4 labyrinth skirt; zero binding"
+
+  - test_id: "TC-S01"
+    name: "Load Cell Volumetric Linearity"
+    procedure: "Dispense 100 mL, 200 mL, 300 mL, 400 mL, 500 mL water increments using calibrated pipette"
+    pass_condition: "Absolute measurement error <= 3.0 mL across full operational span"
+
+  - test_id: "TC-K01"
+    name: "Dynamic Disturbance Gating"
+    procedure: "Vigorously shake and tilt vessel (> 5.0 deg); place on inclined plane"
+    pass_condition: "Zero spurious hydration delta updates logged while motion or tilt criteria violated"
+
+  - test_id: "TC-P01"
+    name: "Inductive Thermal Dissipation"
+    procedure: "Charge depleted battery (3.4V) at full inductive current for 90 minutes continuously"
+    pass_condition: "Internal LiPo cavity temperature <= 42.0 deg C (measured via infrared thermal probe)"

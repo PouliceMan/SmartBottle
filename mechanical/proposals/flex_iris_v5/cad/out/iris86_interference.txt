@@ -1,0 +1,18 @@
+built in 68 s; volumes mm^3: stick 3403, bridge 1198, plate 12166, crown 26595; valid: stick True, bridge True, plate True, crown True
+mass (solid PLA, upper bound): crown 33 g, plate 15 g, 4 sticks 17 g, 4 bridges 6 g
+stick bounding box (local): x 29.76..41.00, y -26.60..26.60, z 48.50..80.50
+exported STEP/STL
+
+Interference (common volume > 0.05 mm^3), contacts listed separately
+  u 0.0 mm, crown 0 deg, locked: no clashes
+  u 2.1 mm, crown 35 deg, lifted: no clashes
+  u 4.2 mm, crown 70 deg, locked: no clashes
+  u 4.2 mm, crown 70 deg, lifted: no clashes
+  min distance stick0-crown (closed, lifted): 1.80 mm
+  min distance stick0-stick1 (closed, lifted): 1.81 mm
+  min distance bridge0-bridge1 (closed, lifted): 2.19 mm
+  min distance bridge0-crown (closed, lifted): 0.20 mm
+  min distance pin0-crown (closed, lifted): 0.15 mm
+  min distance bridge0-plate (closed, lifted): 0.10 mm
+  min distance stick0-plate (closed, lifted): 0.00 mm
+  min distance stick0-crown (open, locked): 0.40 mm between stick (41.00, 0.00, 52.50) R41.00 and crown (41.40, -0.00, 52.50) R41.40

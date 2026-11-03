@@ -1,0 +1,163 @@
+SmartBottle ring power switch Q2/Q3 (schematics.md §3.6) - ngspice transient
+* Run from this folder:   ngspice -b ring_switch.cir -o ring_switch.log
+* Outputs: ring_switch.log (PASS/FAIL per run), ring_switch_tran.txt (ASCII columns, all runs appended)
+*
+* Timeline (s): GPIO21 (RING_EN) 0 -> 3.3 V at 1m, ring animation current IRING 3m-5m (DIN LOW after 5m,
+* firmware rule), GPIO21 -> 0 V at 7m, end 12m. Battery mode (Q1 on, gate at 0 V via R_PD).
+*
+* Two topologies, selected by parameters (both run by the .control loop):
+*   SOFT=0  rev C as drawn: RPU 10k SYS->gate, Q3 drain straight on the Q2 gate, no Miller cap
+*           (RG2 = 1 mohm, CGD = 1 pF stand in for "absent").
+*   SOFT=1  proposed soft start: RPU 100k, RG2 10k between Q3 drain and Q2 gate, CGD 4.7 nF Q2 gate->drain.
+*           Q2 VGS(on) = -SYS*100k/110k = -0.91*SYS; the Miller cap limits dV/dt at the ring.
+*
+* Assumptions (all assumed, see models.lib for device parameters):
+*  - Cell VB0 + RINT 0.15 ohm; Q1 generic P-FET; SYS 470 uF (ESR 0.1 ohm) + 100 nF + 1 uF SuperMini input.
+*  - ESP32-C3 + sensors constant 40 mA through the LDO model of power_path.cir (no radio bursts here, so the
+*    switch-on droop is not mixed with TX droop). The LDO model has no output capacitor, so 3V3 follows
+*    microsecond SYS spikes 1:1 (pessimistic). GPIO21 output resistance 30 ohm.
+*  - Ring side: 50 mohm wiring, 10 uF (ESR 5 mohm) + 100 nF, quiescent 24 x 1 mA = 24 mA (upper end of the
+*    0.5-1 mA/pixel estimate), animation IRING (150 mA cap, or 1.44 A full-white fault).
+*  - No wiring inductance -> the inrush peak and the ESR spike on SYS are upper bounds.
+*  - DIN back-powering through the WS2812B input clamp is not modelled (firmware drives DIN LOW first).
+
+.include models.lib
+
+.param VB0=3.0
+.param RINT=0.15
+.param IRING=0.15
+.param RDO=1.0
+.param IQ=2m
+.param RPU=10k
+.param RG2=1m
+.param CGD=1p
+
+* ---------------- battery + Q1 (on) ----------------
+VCELL cell 0 {VB0}
+RINT cell bat {RINT}
+RPD inp 0 1k
+M1 bat inp sys PFET_CLASS
+
+* ---------------- SYS rail ----------------
+CSYS sys csyse 470u
+RSYSESR csyse 0 0.1
+CSYSF sys 0 100n
+C5V sys 0 1u
+RS1 sys gpio1 100k
+RS2 gpio1 0 100k
+
+* ---------------- LDO + ESP32-C3 (constant 40 mA) ----------------
+VPROF iprof 0 DC 40m
+BLDO v33x 0 V = max(0, min(3.3, V(sys) - {RDO}*V(iprof)))
+VLDOM v33x v33 0
+BESP v33 0 I = V(iprof)*tanh(V(v33)/0.2)
+BLDOIN sys 0 I = I(VLDOM) + {IQ}
+
+* ---------------- ring switch ----------------
+VG21 gpio 0 PULSE(0 3.3 1m 20n 20n 6m 20m)
+RDRV gpio gpo 30
+RG3 gpo g3 1k
+RG3D g3 0 10k
+M3 g3d g3 0 N2N7002
+RG2 g3d g2 {RG2}
+RPU sys g2 {RPU}
+CGD g2 rd {CGD}
+VQ2M sys q2s 0
+M2 rd g2 q2s PFET_CLASS
+RW rd ring 50m
+CR1 ring cr1e 10u
+RCR1 cr1e 0 5m
+CR2 ring 0 100n
+BRQ ring 0 I = 24m*tanh(V(ring)/0.3)
+VRA ranim 0 PWL(0 0 3m 0 3.01m 1 5m 1 5.01m 0)
+BRA ring 0 I = {IRING}*V(ranim)*tanh(V(ring)/0.3)
+
+* ---------------- helper nodes ----------------
+BVGS2 vgs2 0 V = V(g2)-V(q2s)
+BVDS2 vds2 0 V = V(q2s)-V(rd)
+BISW isw 0 V = I(VQ2M)
+
+.options reltol=1e-3 abstol=1e-9 vntol=1e-6 itl4=50
+
+.control
+set wr_singlescale
+set wr_vecnames
+unset appendwrite
+echo "SmartBottle ring_switch.cir - criteria: R1 Q2 VGS <= -2.5 V when on (RDS(on) rule point),"
+echo "  R2 SYS droop at switch-on <= 0.2 V and 3V3 >= 3.0 V (VB >= 3.4 V), R3 ring rail < 0.5 V 4 ms after off,"
+echo "  R4 Q2 drop <= 50 mV at the 150 mA cap"
+foreach soft 0 1
+  if $soft > 0
+    alterparam RPU = 100k
+    alterparam RG2 = 10k
+    alterparam CGD = 4.7n
+  else
+    alterparam RPU = 10k
+    alterparam RG2 = 1m
+    alterparam CGD = 1p
+  end
+  foreach ir 0.15 1.44
+    foreach vb 3.0 3.4 4.2
+      alterparam VB0 = $vb
+      alterparam IRING = $ir
+      reset
+      tran 0.1u 12m 0 1u
+      meas tran syspre  FIND v(sys)  AT=0.95m
+      meas tran sysmin  MIN  v(sys)  from=1m to=2m
+      meas tran v33min  MIN  v(v33)  from=1m to=2m
+      meas tran iswpk   MAX  v(isw)  from=1m to=1.5m
+      meas tran vg3on   FIND v(g3)   AT=2.5m
+      meas tran vgs2on  FIND v(vgs2) AT=2.5m
+      meas tran vds2an  FIND v(vds2) AT=4.5m
+      meas tran vringan FIND v(ring) AT=4.5m
+      meas tran sysan   MIN  v(sys)  from=3m to=5m
+      meas tran vgs2off FIND v(vgs2) AT=9m
+      meas tran vringof FIND v(ring) AT=11m
+      let droop = syspre - sysmin
+      echo "RUN SOFT=$soft IRING=$ir VB0=$vb"
+      echo "  switch-on: SYS before $&syspre  SYS min $&sysmin  droop $&droop  3V3 min $&v33min  inrush peak [A] $&iswpk"
+      echo "  on: VG(Q3) $&vg3on  VGS(Q2) $&vgs2on ; animation: VDS(Q2) $&vds2an  V(ring) $&vringan  SYS min $&sysan"
+      echo "  off: VGS(Q2) at +2 ms $&vgs2off  V(ring) at +4 ms $&vringof"
+      if vgs2on > -2.5
+        echo "  FAIL R1 Q2 not fully enhanced (VGS > -2.5 V)"
+      else
+        echo "  PASS R1 Q2 enhancement"
+      end
+      if droop > 0.2
+        echo "  FAIL R2 SYS droop > 0.2 V"
+      else
+        echo "  PASS R2 SYS droop"
+      end
+      if $vb > 3.35
+        if v33min < 3.0
+          echo "  FAIL R2 3V3 < 3.0 V at switch-on"
+        else
+          echo "  PASS R2 3V3 at switch-on"
+        end
+      end
+      if vringof > 0.5
+        echo "  FAIL R3 ring rail still > 0.5 V 4 ms after RING_EN LOW"
+      else
+        echo "  PASS R3 turn-off"
+      end
+      if $ir < 0.2
+        if vds2an > 0.05
+          echo "  FAIL R4 Q2 drop > 50 mV at 150 mA"
+        else
+          echo "  PASS R4 Q2 drop"
+        end
+      else
+        echo "  INFO full-white fault case: VDS(Q2) $&vds2an V"
+      end
+      let softcol = 0*time + $soft
+      let vbcol = 0*time + $vb
+      let ircol = 0*time + $ir
+      wrdata ring_switch_tran.txt v(gpio) v(g3) v(g2) v(vgs2) v(sys) v(ring) v(v33) v(isw) softcol vbcol ircol
+      set appendwrite
+    end
+  end
+end
+quit
+.endc
+
+.end

@@ -1,0 +1,194 @@
+
+##### SmartBottle_v4.2 build 2026-10-19 13:09 steps=['part1c', 'part1d', 'testrings']
+
+=== SmartBottle_v4.2_Part1C_GripRing ===  ID 74.0  OD 77.2  H 3.0
+   [check] SmartBottle_v4.2_Part1C_GripRing: bbox X[-38.6, 38.6] Y[0.0, 3.0] Z[-38.6, 38.6]
+   [check] SmartBottle_v4.2_Part1C_GripRing: 1 solid body, volume=1119.04
+   [DONE] SmartBottle_v4.2_Part1C_GripRing.SLDPRT
+
+=== SmartBottle_v4.2_Part1D_FloorTray ===  OD 75.8  wall 1.0  floor 1.0  H 5.0
+   [check] SmartBottle_v4.2_Part1D_FloorTray: bbox X[-37.9, 37.9] Y[0.0, 5.0] Z[-37.9, 37.9]
+   [check] SmartBottle_v4.2_Part1D_FloorTray: 1 solid body, volume=5481.43
+   [DONE] SmartBottle_v4.2_Part1D_FloorTray.SLDPRT
+
+=== SmartBottle_v4.2_TestRing_OD770 ===  (Z-up)
+   [check] SmartBottle_v4.2_TestRing_OD770: bbox X[-38.5, 38.5] Y[-38.5, 38.5] Z[0.0, 3.0]
+   [check] SmartBottle_v4.2_TestRing_OD770: 1 solid body, volume=1046.38
+   [DONE] SmartBottle_v4.2_TestRing_OD770.SLDPRT
+
+=== SmartBottle_v4.2_TestRing_OD772 ===  (Z-up)
+   [check] SmartBottle_v4.2_TestRing_OD772: bbox X[-38.6, 38.6] Y[-38.6, 38.6] Z[0.0, 3.0]
+   [check] SmartBottle_v4.2_TestRing_OD772: 1 solid body, volume=1119.04
+   [DONE] SmartBottle_v4.2_TestRing_OD772.SLDPRT
+
+=== SmartBottle_v4.2_TestRing_OD774 ===  (Z-up)
+   [check] SmartBottle_v4.2_TestRing_OD774: bbox X[-38.7, 38.7] Y[-38.7, 38.7] Z[0.0, 3.0]
+   [check] SmartBottle_v4.2_TestRing_OD774: 1 solid body, volume=1191.9
+   [DONE] SmartBottle_v4.2_TestRing_OD774.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.2 (STEP/STL), exports/v4.2/inspection (PNG)
+
+##### SmartBottle_v4.2 build 2026-10-19 13:10 steps=['part1', 'coupon']
+
+=== SmartBottle_v4.2_Part1_Cradle ===
+   CR-1 groove R38.0->R38.6 at Y 67.2..71.0 (root 3.2, 45 deg flank 0.6, tip land 1.0)
+   thread: Sweep1
+   {"result": "\u2713 Bodies combined (ADD) into 'Combine1'. 1 body(ies) remain.", "id": "feat:Combine1", "operation": "ADD", "type": "combine"}
+   O31 head passage (R3.75 around the screw axis, tip -> counterbore) for Z = [35.0]
+   [check] SmartBottle_v4.2_Part1_Cradle: bbox X[-43.22, 43.22] Y[22.0, 72.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.2_Part1_Cradle: 1 solid body, volume=42685.92
+   [DONE] SmartBottle_v4.2_Part1_Cradle.SLDPRT
+
+=== SmartBottle_v4.2_TestCoupon_Groove ===  (Z-up) band 3.0 + 12 fingers x 8.0, groove as CR-1
+   [check] coupon revolve: bbox X[-39.8, 39.8] Y[-39.8, 39.8] Z[0.0, 11.0]
+   [check] coupon revolve: 1 solid body, volume=4303.06
+   [check] SmartBottle_v4.2_TestCoupon_Groove: bbox X[-39.8, 39.8] Y[-39.8, 39.8] Z[0.0, 11.0]
+   [check] SmartBottle_v4.2_TestCoupon_Groove: 1 solid body, volume=4069.29
+   [DONE] SmartBottle_v4.2_TestCoupon_Groove.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.2 (STEP/STL), exports/v4.2/inspection (PNG)
+
+##### SmartBottle_v4.2 build 2026-10-19 13:15 steps=['part5', 'part4', 'part1', 'part1c', 'part1d', 'part1b', 'asm', 'measure', 'm4check']
+
+=== SmartBottle_v4.2_Part5_Baseplate ===
+   [check] SmartBottle_v4.2_Part5_Baseplate: bbox X[-43.0, 43.0] Y[0.0, 14.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.2_Part5_Baseplate: 1 solid body, volume=56307.25
+   [DONE] SmartBottle_v4.2_Part5_Baseplate.SLDPRT
+
+=== SmartBottle_v4.2_Part4_MidChassis ===
+   [check] SmartBottle_v4.2_Part4_MidChassis: bbox X[-39.5, 39.5] Y[0.0, 24.0] Z[-39.5, 38.57]
+   [check] SmartBottle_v4.2_Part4_MidChassis: 1 solid body, volume=23970.56
+   [DONE] SmartBottle_v4.2_Part4_MidChassis.SLDPRT
+
+=== SmartBottle_v4.2_Part1_Cradle ===
+   CR-1 groove R38.0->R38.6 at Y 67.2..71.0 (root 3.2, 45 deg flank 0.6, tip land 1.0)
+   thread: Sweep1
+   {"result": "\u2713 Bodies combined (ADD) into 'Combine1'. 1 body(ies) remain.", "id": "feat:Combine1", "operation": "ADD", "type": "combine"}
+   [cut-check] Cut-Extrude6 reverse=False: removed 16.0 mm3 (expected 259.8..317.5) -> WRONG, redo
+   [cut-check] Cut-Extrude7 reverse=True: removed 16.0 mm3 (expected 259.8..317.5) -> WRONG, redo
+
+##### SmartBottle_v4.2 build 2026-10-19 16:12 steps=['part1']
+
+=== SmartBottle_v4.2_Part1_Cradle ===
+   CR-1 groove R38.0->R38.6 at Y 67.2..71.0 (root 3.2, 45 deg flank 0.6, tip land 1.0)
+   thread: Sweep1
+   {"result": "\u2713 Bodies combined (ADD) into 'Combine1'. 1 body(ies) remain.", "id": "feat:Combine1", "operation": "ADD", "type": "combine"}
+   [cut-check] counterbore Z 20.0: removed 144.3 mm3 (expected ~144.3, Y 37.8..42.0)
+
+##### SmartBottle_v4.2 build 2026-10-19 16:14 steps=['part1', 'part1b', 'asm', 'measure', 'm4check', 'aids', 'part2']
+
+=== SmartBottle_v4.2_Part1_Cradle ===
+   CR-1 groove R38.0->R38.6 at Y 67.2..71.0 (root 3.2, 45 deg flank 0.6, tip land 1.0)
+   thread: Sweep1
+   {"result": "\u2713 Bodies combined (ADD) into 'Combine1'. 1 body(ies) remain.", "id": "feat:Combine1", "operation": "ADD", "type": "combine"}
+   [cut-check] counterbore Z 20.0: removed 139.1 mm3 (expected ~139.1, Y 37.8..42.0)
+   [cut-check] counterbore Z 35.0: removed 139.1 mm3 (expected ~139.1, Y 37.8..42.0)
+   O31 head passage (R3.75 around the screw axis, tip -> counterbore) for Z = [35.0]
+   [check] SmartBottle_v4.2_Part1_Cradle: bbox X[-43.22, 43.22] Y[22.0, 72.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.2_Part1_Cradle: 1 solid body, volume=42413.63
+   [DONE] SmartBottle_v4.2_Part1_Cradle.SLDPRT
+
+=== SmartBottle_v4.2_Part1B_ClampCollar ===
+   thread: Cut-Sweep1
+   [check] SmartBottle_v4.2_Part1B_ClampCollar: bbox X[-43.43, 43.43] Y[0.0, 30.5] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.2_Part1B_ClampCollar: 1 solid body, volume=22360.02
+   [DONE] SmartBottle_v4.2_Part1B_ClampCollar.SLDPRT
+
+=== SmartBottle_v4.2_Master_Assembly ===
+
+   Component origins after solve (mm):
+      SmartBottle_v4.2_Part5_Baseplate-2            X=   0.00  Y=   0.00  Z=   0.00
+      COTS_WS2812B_Ring_86x72-2                     X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v4.2_Part4_MidChassis-2           X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v3.0_Part2_DiffuserRing-2         X=   0.00  Y=  16.80  Z=   0.00
+      SmartBottle_v4.2_Part1_Cradle-2               X=   0.00  Y=   0.00  Z=   0.00
+      COTS_LoadCell_VLT-LCS002-2                    X=   0.00  Y=  22.00  Z=   0.00
+      SmartBottle_v4.2_Part1D_FloorTray-2           X=   0.00  Y=  42.00  Z=   0.00
+      SmartBottle_v4.2_Part1C_GripRing-2            X=   0.00  Y=  67.20  Z=   0.00
+      SmartBottle_v4.2_Part1B_ClampCollar-2         X=   0.00  Y=  48.00  Z=   0.00
+      COTS_LiPo_TW102050-2                          X=   0.00  Y=   3.50  Z=   0.00
+      COTS_TP4056_Module-2                          X=   0.00  Y=   7.80  Z=  27.25
+      COTS_HX711_35x22-2                            X=   0.00  Y=  10.00  Z= -24.50
+      COTS_Qi_Receiver_Coil-2                       X=   0.00  Y=   0.30  Z=   0.00
+      COTS_ESP32_C3_SuperMini-2                     X= -19.00  Y=  15.00  Z=  -1.50
+      COTS_MPU6050_GY521_Box-2                      X=  20.50  Y=  19.00  Z=   0.00
+
+   Interference check:
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+   [DONE] SmartBottle_v4.2_Master_Assembly.SLDASM
+
+=== measure SmartBottle_v4.2_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.2_Master_Assembly.SLDASM", "title": "SmartBottle_v4.2_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.2_Master_Assembly.SLDASM", "type": "assembly"}
+   body coordinates: part space (+ component transform)
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.650   0.350   0.350  OK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+   grip ring: ledge Y 67.2, ring top Y 70.2, axial clearance to the flank 0.2; ring ID 74.0 vs finger bore 76.0 -> protrudes 1.0; ring OD 77.2 vs groove root 77.2 -> diametral +0.00
+   floor tray: OD 75.8 vs bore 76.0 -> radial clearance 0.10; tumbler stands at Y 43.0
+
+=== O31 M4 head check ===  head D7.0 x 4.0 (ISO 4762 max) at Z (20.0, 35.0)
+   Z 20.0: head outer radius 23.50 vs finger bore R38.0 -> CLEAR
+   Z 35.0: head outer radius 38.50 vs finger bore R38.0 -> BLOCKED by 0.50
+   envelope M4Head_pass_Z20: Y 42.0..80.0
+   envelope M4Head_pass_Z35: Y 42.0..80.0
+   envelope M4Head_seat_Z20: Y 37.8..41.8
+   envelope M4Head_seat_Z35: Y 37.8..41.8
+   v4.1 cradle origin (0.0, 0.0, 0.0)
+   v4.1 cradle vs head envelopes: {"result": "\u26a0 3 interference(s) detected, total overlapping volume 213.53 mm^3. Fix by adjusting mates (edit_mate) or positions.", "count": 3, "interferences": [{"volume_mm3": 90.32, "components": ["SmartBottle_v4.1_Part1_Cradle-2", "M4Head_seat_Z35-2"]}, {"volume_mm3": 90.32, "components": ["SmartBottle_v4.1_Part1_Cradle-2", "M4Head_seat_Z20-2"]}, {"volume_mm3": 32.89, "components": ["SmartBottle_v4.1_Part1_Cradle-2", "M4Head_pass_Z35-2"]}]}
+   v4.2 cradle origin (0.0, 0.0, 0.0)
+   v4.2 cradle vs head envelopes: {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+
+=== SmartBottle_v4.2_TestCoupon_Inserts ===
+   [check] plate: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 2.0]
+   [check] plate: 1 solid body, volume=2176.0
+   [check] bosses: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] bosses: 1 solid body, volume=3971.42
+   [check] pilots: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] pilots: 1 solid body, volume=3721.66
+   [check] clearance holes: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] clearance holes: 1 solid body, volume=3463.86
+   [check] SmartBottle_v4.2_TestCoupon_Inserts: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] SmartBottle_v4.2_TestCoupon_Inserts: 1 solid body, volume=3445.86
+   [DONE] SmartBottle_v4.2_TestCoupon_Inserts.SLDPRT
+
+=== SmartBottle_v4.2_Part5F_FootRing ===
+   ring R38.15..R40.35 (width 2.20) x 1.60 in groove R38.0..R40.5 x 1.2: 0.15 clearance/side, 0.4 proud
+   [check] SmartBottle_v4.2_Part5F_FootRing: bbox X[-40.35, 40.35] Y[-40.35, 40.35] Z[0.0, 1.6]
+   [check] SmartBottle_v4.2_Part5F_FootRing: 1 solid body, volume=868.08
+   [DONE] SmartBottle_v4.2_Part5F_FootRing.SLDPRT
+
+=== re-export SmartBottle_v3.0_Part2_DiffuserRing -> exports/v4.1 ===
+   {"result": "\u2713 Opened part: SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "title": "SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "type": "part"}
+   [check] SmartBottle_v3.0_Part2_DiffuserRing: bbox X[-3.5, 3.5] Y[37.8, 41.8] Z[31.5, 38.5]
+   [check] SmartBottle_v3.0_Part2_DiffuserRing: 1 solid body, volume=153.94
+   [DONE] STEP + STL
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.2 (STEP/STL), exports/v4.2/inspection (PNG)
+
+##### SmartBottle_v4.2 build 2026-10-19 16:23 steps=['part2']
+
+=== re-export SmartBottle_v3.0_Part2_DiffuserRing -> exports/v4.1 ===
+   {"result": "\u2713 Opened part: SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "title": "SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "type": "part"}
+   [check] SmartBottle_v3.0_Part2_DiffuserRing: bbox X[-43.0, 43.0] Y[0.0, 3.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v3.0_Part2_DiffuserRing: 1 solid body, volume=4911.49
+   [DONE] STEP + STL
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.2 (STEP/STL), exports/v4.2/inspection (PNG)
+
+##### SmartBottle_v4.2 build 2026-10-19 17:40 steps=['footring']
+
+   O32 foot ring: R37.95..R40.35 x 1.60: ID 75.90 on the D76.0 groove wall = 0.05 radial grip; OD 80.70 in D81.0 = 0.15 radial clearance; 0.4 proud
+
+=== SmartBottle_v4.2_Part5F_FootRing ===
+   ring R37.95..R40.35 (width 2.40) x 1.60 in groove R38.0..R40.5 x 1.2: 0.15 clearance/side, 0.4 proud
+   [check] SmartBottle_v4.2_Part5F_FootRing: bbox X[-40.35, 40.35] Y[-40.35, 40.35] Z[0.0, 1.6]
+   [check] SmartBottle_v4.2_Part5F_FootRing: 1 solid body, volume=944.59
+   [DONE] SmartBottle_v4.2_Part5F_FootRing.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.2 (STEP/STL), exports/v4.2/inspection (PNG)

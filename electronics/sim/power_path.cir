@@ -1,0 +1,230 @@
+SmartBottle power path rev C (schematics.md §3.1) - ngspice transient
+* Run from this folder:   ngspice -b power_path.cir -o power_path.log
+* Outputs: power_path.log (PASS/FAIL summary per run), power_path_tran.txt (ASCII columns, all runs appended)
+*
+* Timeline of every run (s):
+*   0    - 20m   battery only (ring on per firmware)
+*   20m          USB-C plugged (VUSB through 0.1 ohm cable, straight onto IN+)
+*   80m          USB-C unplugged (open circuit)            -> switchover dip window 80m-120m
+*   120m - 122m  Qi RX output ramps 0 -> VQI (soft start, assumed 2 ms)
+*   170m - 171m  Qi RX output collapses (tumbler base lifted off the pad) -> window 170m-220m
+* ESP32-C3 load: 40 mA base + radio TX bursts to 350 mA, 1 ms every 10 ms (bursts start at 80m, 170m ...).
+*
+* Simplifications (state them in any report):
+*  - TP4056 = behavioural current source IN+ -> BAT: ICHG while V(IN+) > V(BAT) + 0.10 V and V(IN+) > 3.9 V,
+*    tapered to zero near 4.2 V (CV approximated). Headroom 0.10 V and UVLO 3.9 V are assumed, not datasheet.
+*    No thermal regulation, no TEMP pin, no DW01A/FS8205A protection (their ~50 mohm is folded into RINT).
+*  - Cell = ideal source VB0 + RINT (assumed 0.15 ohm, schematics.md §3.8 range 0.1-0.2 ohm). No RC dynamics.
+*  - SuperMini LDO (ME6211-class, assumed) = V(3V3) = min(3.3, V(SYS) - RDO*I_load), RDO = 1 ohm from the
+*    assumed 0.1 V dropout @ 100 mA (schematics.md §3.2) taken as linear. Ground current IQ = 2 mA (SuperMini
+*    overhead, assumed). 1 uF on the 5V pin assumed.
+*  - Ring = constant-current sink on SYS (Q2 drop is in ring_switch.cir). Normal case: 150 mA firmware cap,
+*    off while external power is present. Fault case: 24 x 60 mA = 1.44 A full white, never switched off.
+*  - Qi RX = VQI behind 0.25 ohm (assumed) with 22 uF output capacitance (assumed). No coil coupling.
+
+.include models.lib
+
+* ---------------- parameters (changed by alterparam in .control) ----------------
+.param VB0=3.7
+.param RINT=0.15
+.param IRING=0.15
+.param RFAULT=0
+.param VUSB=5.5
+.param VQI=4.75
+.param RDO=1.0
+.param IQ=2m
+.param ICHG=0.5
+* Mitigation options (defaults = rev C as drawn):
+*   RD3 = series R of an optional Schottky D3 across Q1 (anode BAT, cathode SYS); 1G = not fitted, 1m = fitted
+*   RPDV = gate pull-down R_PD on IN+ (rev C: 1k)
+.param RD3=1G
+.param RPDV=1k
+
+* ---------------- battery + TP4056 ----------------
+VCELL cell 0 {VB0}
+RINT cell bat {RINT}
+BCHG inp bat I = {ICHG}*0.5*(1+tanh((V(inp)-V(bat)-0.10)/0.01))*0.5*(1+tanh((V(inp)-3.9)/0.02))*0.5*(1+tanh((4.2-V(bat))/0.005))
+CIN inp 0 10u
+
+* ---------------- external sources ----------------
+VUSBS usbs 0 {VUSB}
+RUSB usbs usbsw 0.1
+SUSB usbsw inp uctl 0 SWPLUG
+VUCTL uctl 0 PWL(0 0 20m 0 20.001m 1 80m 1 80.001m 0)
+
+VQIS qis 0 PWL(0 0 120m 0 122m {VQI} 170m {VQI} 171m 0)
+RQI qis qi 0.25
+CQI qi 0 22u
+D1 qi inp D1N5819
+
+* ---------------- power path ----------------
+RPD inp 0 {RPDV}
+D2 inp sys D1N5819
+VQ1M bat q1d 0
+M1 q1d inp sys PFET_CLASS
+D3 q1d d3a D1N5819
+RD3 d3a sys {RD3}
+
+* ---------------- VIN_DET divider -> GPIO20 ----------------
+R1 inp vd1 1k
+R2 vd1 gpio20 10k
+R3 gpio20 vd2 10k
+R4 vd2 0 10k
+CG20 gpio20 0 5p
+
+* ---------------- SYS rail ----------------
+CSYS sys csyse 470u
+RSYSESR csyse 0 0.1
+CSYSF sys 0 100n
+C5V sys 0 1u
+RS1 sys gpio1 100k
+RS2 gpio1 0 100k
+CS1 gpio1 0 100n
+
+* ---------------- SuperMini LDO + ESP32-C3 + sensors ----------------
+VPROF iprof 0 PULSE(40m 350m 0 10u 10u 1m 10m)
+BLDO v33x 0 V = max(0, min(3.3, V(sys) - {RDO}*V(iprof)))
+VLDOM v33x v33 0
+BESP v33 0 I = V(iprof)*tanh(V(v33)/0.2)
+BLDOIN sys 0 I = I(VLDOM) + {IQ}
+
+* ---------------- WS2812B ring load ----------------
+VRG rgate 0 PWL(0 1 20m 1 20.001m 0 100m 0 100.001m 1 120m 1 120.001m 0 190m 0 190.001m 1)
+BRING sys 0 I = {IRING}*({RFAULT} + (1-{RFAULT})*V(rgate))*tanh(V(sys)/0.3)
+
+* ---------------- helper nodes for measurements ----------------
+BVGS1 vgs1 0 V = V(inp)-V(sys)
+BIQ1 iq1 0 V = I(VQ1M)
+BIUSB iusb 0 V = I(VUSBS)
+
+.options reltol=1e-3 abstol=1e-9 vntol=1e-6 itl4=50
+
+.control
+set wr_singlescale
+set wr_vecnames
+unset appendwrite
+echo "SmartBottle power_path.cir - criteria: P1 V(3V3)>=3.0 V for VB>=3.4 V (steady + switchover),"
+echo "  P2 I(Q1) into BAT > -100 uA on external power, P3 GPIO20 <= 3.6 V and >= 2.475 V, GPIO20 LOW after unplug,"
+echo "  P4 GPIO1 <= 2.5 V on battery, P5 Q1 VGS > 0 (off) on external power"
+foreach fault 0 1
+  foreach vb 3.0 3.4 3.7 4.2
+    alterparam VB0 = $vb
+    alterparam RFAULT = $fault
+    if $fault > 0
+      alterparam IRING = 1.44
+    else
+      alterparam IRING = 0.15
+    end
+    reset
+    tran 10u 220m 0 20u
+    meas tran v33bat   MIN v(v33)    from=1m   to=19m
+    meas tran sysbat   MIN v(sys)    from=1m   to=19m
+    meas tran v33unp   MIN v(v33)    from=80m  to=120m
+    meas tran sysunp   MIN v(sys)    from=80m  to=120m
+    meas tran v33qoff  MIN v(v33)    from=170m to=220m
+    meas tran g20max   MAX v(gpio20) from=25m  to=79m
+    meas tran g20minq  MIN v(gpio20) from=130m to=169m
+    meas tran g20low   MAX v(gpio20) from=110m to=119m
+    meas tran g1bat    MAX v(gpio1)  from=1m   to=19m
+    meas tran g1max    MAX v(gpio1)  from=0    to=220m
+    meas tran irevusb  MIN v(iq1)    from=25m  to=79m
+    meas tran irevqi   MIN v(iq1)    from=130m to=169m
+    meas tran irevunp  MIN v(iq1)    from=80m  to=120m
+    meas tran vgsusb   MIN v(vgs1)   from=25m  to=79m
+    meas tran vgsqi    MIN v(vgs1)   from=130m to=169m
+    meas tran iusbpk   MIN v(iusb)    from=20m  to=25m
+    echo "RUN fault=$fault VB0=$vb"
+    echo "  3V3 min: battery $&v33bat  unplug $&v33unp  Qi-off $&v33qoff ; SYS min battery $&sysbat unplug $&sysunp"
+    echo "  GPIO20: max(USB) $&g20max  min(Qi) $&g20minq  after-unplug $&g20low ; GPIO1 battery $&g1bat max $&g1max"
+    echo "  I(Q1) min [A, <0 = into BAT]: USB $&irevusb  Qi $&irevqi  unplug $&irevunp ; VGS(Q1) min USB $&vgsusb Qi $&vgsqi"
+    echo "  USB plug-in peak current [A, negative = out of source] $&iusbpk"
+    if $vb > 3.35
+      if v33bat < 3.0
+        echo "  FAIL P1 steady battery 3V3 < 3.0 V"
+      else
+        echo "  PASS P1 steady battery"
+      end
+      if v33unp < 3.0
+        echo "  FAIL P1 switchover dip after USB unplug (3V3 < 3.0 V)"
+      else
+        echo "  PASS P1 switchover after USB unplug"
+      end
+      if v33qoff < 3.0
+        echo "  FAIL P1 switchover dip after Qi loss (3V3 < 3.0 V)"
+      else
+        echo "  PASS P1 switchover after Qi loss"
+      end
+    else
+      echo "  INFO P1 not required: VB0 below the 3.4 V firmware cutoff"
+    end
+    if irevusb < -100u
+      echo "  FAIL P2 reverse current into BAT on USB"
+    else
+      echo "  PASS P2 USB"
+    end
+    if irevqi < -100u
+      echo "  FAIL P2 reverse current into BAT on Qi"
+    else
+      echo "  PASS P2 Qi"
+    end
+    if g20max > 3.6
+      echo "  FAIL P3 GPIO20 above 3.6 V"
+    else
+      echo "  PASS P3 GPIO20 max"
+    end
+    if g20minq < 2.475
+      echo "  FAIL P3 GPIO20 below VIH on Qi"
+    else
+      echo "  PASS P3 GPIO20 min (Qi)"
+    end
+    if g20low > 0.825
+      echo "  FAIL P3 GPIO20 not LOW 30 ms after unplug"
+    else
+      echo "  PASS P3 GPIO20 LOW after unplug"
+    end
+    if g1bat > 2.5
+      echo "  FAIL P4 GPIO1 above 2.5 V on battery"
+    else
+      echo "  PASS P4 GPIO1 on battery"
+    end
+    if vgsusb < 0
+      echo "  FAIL P5 Q1 VGS < 0 on USB"
+    else
+      echo "  PASS P5 Q1 off on USB"
+    end
+    let vbcol = 0*time + $vb
+    let faultcol = 0*time + $fault
+    wrdata power_path_tran.txt v(sys) v(inp) v(bat) v(v33) v(gpio20) v(gpio1) v(vgs1) v(iq1) vbcol faultcol
+    set appendwrite
+  end
+end
+* ---- mitigation study for the switchover dip (normal case, ring cap): 1 = D3 Schottky across Q1,
+* ---- 2 = R_PD 470 ohm, 3 = both (D3 + 470 ohm).
+alterparam RFAULT = 0
+alterparam IRING = 0.15
+foreach mit 1 2 3
+  if $mit = 2
+    alterparam RD3 = 1G
+  else
+    alterparam RD3 = 1m
+  end
+  if $mit > 1
+    alterparam RPDV = 470
+  else
+    alterparam RPDV = 1k
+  end
+  foreach vb 3.4 3.7
+    alterparam VB0 = $vb
+    reset
+    tran 10u 220m 0 20u
+    meas tran v33unp   MIN v(v33)    from=80m  to=120m
+    meas tran v33qoff  MIN v(v33)    from=170m to=220m
+    meas tran irevusb  MIN v(iq1)    from=25m  to=79m
+    meas tran irevqi   MIN v(iq1)    from=130m to=169m
+    echo "MITIGATION $mit VB0=$vb: 3V3 min unplug $&v33unp  Qi-off $&v33qoff ; I(Q1+D3) min USB $&irevusb Qi $&irevqi"
+  end
+end
+quit
+.endc
+
+.end

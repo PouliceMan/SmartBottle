@@ -1,0 +1,67 @@
+FLEX-STICK IRIS v5 — layout, kinematics and clash check (2026-11-03)
+Stick inner circle rho 48.06 (centre -10.56 on the mid-axis); foot polar 31.0 -> alpha 24.50 deg; end alpha 31.05 deg
+Span between foot centres L = 41.0; k_stick 60.6, k_bridge 452.9, k_eff 53.4 N/mm per stick, 214 N/mm total
+Crown: 70.0 deg for 4.2 mm -> du/dtheta 3.44 mm/rad; 120 teeth -> 0.180 mm = 38 N of clamp per tooth
+
+[A] Stick layer (Y 52.5-72.5)
+  min gap between neighbouring stick ends over the stroke: 2.30 mm (need > 0.5)
+  max stick radius over the stroke: 41.00 (crown wall R41.4) -> clearance 0.40
+  contact (rigid stick): u_c where the middle touches, and the smallest gap elsewhere at that moment
+   Ø70: u_c 2.50, crown  41.7 deg; min gap away from the middle 0.177
+   Ø72: u_c 1.50, crown  25.0 deg; min gap away from the middle 0.159
+   Ø74: u_c 0.50, crown   8.3 deg; min gap away from the middle 0.142
+  contact spreading: free gap ~ LIFT*(2e)^2, bent shape 1-w ~ 6e^2 near the middle (e = s/L), so the contact
+  stays central while LIFT_radial > 1.5*delta_s (delta_s = stick bending only; the bridge moves the stick rigidly)
+   P 25 N/stick: delta_s 0.41, sigma 11.3 MPa, LIFT/delta_s 2.91; min gap outside the central 10 % +0.007 (central contact)
+   P 30 N/stick: delta_s 0.50, sigma 13.6 MPa, LIFT/delta_s 2.42; min gap outside the central 10 % +0.005 (central contact)
+   P 35 N/stick: delta_s 0.58, sigma 15.9 MPa, LIFT/delta_s 2.08; min gap outside the central 10 % +0.004 (central contact)
+
+[B] Guide plate (Y 50.0-52.5): foot slots
+  min web between slots 5.66 (need >= 1.2); slot to post boss 11.51
+  slots reach R41.44 vs plate edge R41.2: open notches at the edge
+  tumbler Ø70 base ring (3 mm wide) supported on 83 % solid plate
+  tumbler Ø74 base ring (3 mm wide) supported on 73 % solid plate
+
+[C] Bridge layer (Y 47.2-49.8)
+  min bridge-bridge gap 2.19; bridge to crown wall 0.80; bridge to post boss 2.30; bridge min radius 23.30
+
+[D] Crown floor (Y 43.0-45.5): 4 cam slots, 3 post windows, face-gear ring
+  cam slot web 7.72; cam to window 5.85; window to window 8.77
+  cam slots reach R33.15 (teeth ring from R37.0); windows from R14.20 (crown bore R8.3) -> inner ring 5.90 wide
+  cam pressure angle beta 7.2 deg at the inner end (self-locking if < atan(mu) = 14.0)
+  face-gear ring overlaps the M4 counterbores by 9.8 mm^2 -> interrupt the cradle teeth at 90 deg +-10 deg
+
+[E] Clamp, holding, torque (straight-beam stiffness; real curved, end-restrained sticks are stiffer)
+  Ø70: clamp per tooth after contact 4, 43, 81, 120, 158, 197 N; first >= 100 N: 120 N -> pull-out 30 N, twist 1.05 N*m, stick sigma 13.6 MPa, crown torque ~1.32 N*m (dry)
+  Ø72: clamp per tooth after contact 26, 64, 103, 141, 180, 218 N; first >= 100 N: 103 N -> pull-out 26 N, twist 0.92 N*m, stick sigma 11.6 MPa, crown torque ~1.16 N*m (dry)
+  Ø74: clamp per tooth after contact 9, 47, 85, 124, 162, 201 N; first >= 100 N: 124 N -> pull-out 31 N, twist 1.15 N*m, stick sigma 14.1 MPa, crown torque ~1.43 N*m (dry)
+  bridge bending at P 30 N/stick (straight-beam upper bound): 15.7 MPa along the layers (the curved bridge with slot-restrained feet acts partly as an arch, so lower)
+  tilt: pivot at the outer bottom edge (x 41.0), feet at x 33.3 -> arm 7.7 mm
+   pad 15-27 (grip zone only): centroid 21 -> M 669 N*mm/stick, couple 86 N/stick (43 N per foot screw), tilt slop 1.5 deg = 0.54 mm at the pad
+     extra sliding drag under the stick edge, dry PLA: 22 N/stick = 72 % of the clamp -> crown torque x1.72
+     extra sliding drag under the stick edge, PTFE: 9 N/stick = 29 % of the clamp -> crown torque x1.29
+     foot root (6 x 4.2) bending across the layers 5.1 MPa
+     stick wall bending across the layers, moment spread over 10 mm per half: plain wall 2.2 -> 41 MPa; flared base 5.0 -> 8 MPa (just above the 4 mm flare the moment is 76 % of it: 32 MPa in the plain wall)
+     stick wall bending across the layers, moment spread over 20 mm per half: plain wall 2.2 -> 21 MPa; flared base 5.0 -> 4 MPa (just above the 4 mm flare the moment is 76 % of it: 16 MPa in the plain wall)
+   pad 4-20 (if the tumbler is cylindrical low down): centroid 12 -> M 399 N*mm/stick, couple 52 N/stick (26 N per foot screw), tilt slop 1.5 deg = 0.31 mm at the pad
+     extra sliding drag under the stick edge, dry PLA: 13 N/stick = 43 % of the clamp -> crown torque x1.43
+     extra sliding drag under the stick edge, PTFE: 5 N/stick = 17 % of the clamp -> crown torque x1.17
+     foot root (6 x 4.2) bending across the layers 3.1 MPa
+     stick wall bending across the layers, moment spread over 10 mm per half: plain wall 2.2 -> 25 MPa; flared base 5.0 -> 5 MPa (just above the 4 mm flare the moment is 60 % of it: 15 MPa in the plain wall)
+     stick wall bending across the layers, moment spread over 20 mm per half: plain wall 2.2 -> 12 MPa; flared base 5.0 -> 2 MPa (just above the 4 mm flare the moment is 60 % of it: 7 MPa in the plain wall)
+  pin: 60 N on a Ø3.0 pin over 2.3 mm of slot -> bearing 8.7 MPa on PLA
+
+[F] Vertical stack (assembly Y)
+  cradle floor top (existing v4.2 lower cradle)           42.0
+  cradle face teeth tips                                  42.9
+  crown floor (locked, resting on the teeth): bottom/top  (43.0, 45.5)
+  crown lift for unlocking                                1.5
+  bridge pin tip (locked: 2.3 in slot; lifted: 2.5)       43.2
+  bridges                                                 (47.2, 49.8)
+  guide-plate bosses (crown up-stop when lifted)          47.0
+  guide plate                                             (50.0, 52.5)
+  sticks = tumbler base plane                             (52.5, 80.5)
+  contact pad (15-27 above the plate)                     (67.5, 79.5)
+  crown rim                                               81.0
+
+RESULT: ALL CHECKS PASS

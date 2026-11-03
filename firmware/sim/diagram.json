@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "author": "SmartBottle firmware (EQI2008)",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c3-devkitm-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "imu1", "top": -150, "left": -200, "attrs": {} },
+    { "type": "wokwi-hx711", "id": "hx1", "top": -160, "left": 120, "attrs": { "type": "5kg" } },
+    { "type": "wokwi-led-ring", "id": "ring1", "top": 160, "left": 260, "attrs": { "pixels": "24" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 220, "left": -220, "attrs": { "color": "blue", "label": "TARE" } },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": 60, "left": -320, "attrs": { "value": "620" } },
+    { "type": "wokwi-slide-switch", "id": "vin1", "top": 300, "left": 40, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledEn", "top": 280, "left": 180, "attrs": { "color": "green", "label": "RING_EN" } },
+    { "type": "wokwi-resistor", "id": "rEn", "top": 360, "left": 170, "rotate": 90, "attrs": { "value": "330" } }
+  ],
+  "connections": [
+    [ "imu1:VCC", "esp:3V3.1", "red", [] ],
+    [ "imu1:GND", "esp:GND.1", "black", [] ],
+    [ "imu1:SDA", "esp:4", "blue", [] ],
+    [ "imu1:SCL", "esp:5", "yellow", [] ],
+    [ "imu1:INT", "esp:0", "purple", [] ],
+
+    [ "hx1:VCC", "esp:3V3.1", "red", [] ],
+    [ "hx1:GND", "esp:GND.1", "black", [] ],
+    [ "hx1:DT", "esp:7", "green", [] ],
+    [ "hx1:SCK", "esp:10", "orange", [] ],
+
+    [ "ring1:VCC", "esp:5V.1", "red", [] ],
+    [ "ring1:GND", "esp:GND.1", "black", [] ],
+    [ "ring1:DIN", "esp:6", "green", [] ],
+
+    [ "btn1:1.l", "esp:3", "blue", [] ],
+    [ "btn1:2.l", "esp:GND.1", "black", [] ],
+
+    [ "pot1:VCC", "esp:3V3.1", "red", [] ],
+    [ "pot1:GND", "esp:GND.1", "black", [] ],
+    [ "pot1:SIG", "esp:1", "violet", [] ],
+
+    [ "vin1:1", "esp:GND.1", "black", [] ],
+    [ "vin1:2", "esp:RX", "white", [] ],
+    [ "vin1:3", "esp:3V3.1", "red", [] ],
+
+    [ "ledEn:A", "esp:TX", "green", [] ],
+    [ "ledEn:C", "rEn:1", "black", [] ],
+    [ "rEn:2", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

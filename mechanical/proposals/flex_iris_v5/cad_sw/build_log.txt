@@ -1,0 +1,7 @@
+SolidWorks 33.5.0
+[plate] pan-head M3: counterbore bottom Y49.90, hex recess top Y48.30 -> web 1.60 mm under the head; hex corner wall in the boss 2.38 mm
+[plate] bodies 1, volume 13215 mm^3, rebuild errors none
+[plate] faces: plane 46, cylinder 17
+[plate] dimensions linked to globals: 25; numeric (not linked): 0 []
+[plate] bbox (-41.2, 46.7, -41.2, 41.2, 52.5, 41.2)
+[plate] save: {'SLDPRT': (True, 0), 'STEP': (True, 0)}

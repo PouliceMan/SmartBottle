@@ -1,0 +1,122 @@
+
+##### SmartBottle_v4.1 build 2026-10-17 19:21 steps=['part5', 'part4']
+
+=== SmartBottle_v4.1_Part5_Baseplate ===
+   [check] SmartBottle_v4.1_Part5_Baseplate: bbox X[-43.0, 43.0] Y[0.0, 14.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.1_Part5_Baseplate: 1 solid body, volume=56307.25
+   [DONE] SmartBottle_v4.1_Part5_Baseplate.SLDPRT
+
+=== SmartBottle_v4.1_Part4_MidChassis ===
+   [check] SmartBottle_v4.1_Part4_MidChassis: bbox X[-39.5, 39.5] Y[0.0, 24.0] Z[-39.5, 38.57]
+   [check] SmartBottle_v4.1_Part4_MidChassis: 1 solid body, volume=23970.56
+   [DONE] SmartBottle_v4.1_Part4_MidChassis.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.1 (STEP/STL), exports/v4.1/inspection (PNG)
+
+##### SmartBottle_v4.1 build 2026-10-17 19:24 steps=['part1', 'part1c', 'part1b', 'asm', 'measure']
+
+=== SmartBottle_v4.1_Part1_Cradle ===
+   thread: Sweep1
+   {"result": "\u2713 Bodies combined (ADD) into 'Combine1'. 1 body(ies) remain.", "id": "feat:Combine1", "operation": "ADD", "type": "combine"}
+   [check] SmartBottle_v4.1_Part1_Cradle: bbox X[-43.22, 43.22] Y[22.0, 72.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.1_Part1_Cradle: 1 solid body, volume=43205.19
+   [DONE] SmartBottle_v4.1_Part1_Cradle.SLDPRT
+
+=== SmartBottle_v4.1_Part1C_TPU_Liner ===
+   [check] SmartBottle_v4.1_Part1C_TPU_Liner: bbox X[-38.0, 38.0] Y[0.0, 30.0] Z[-38.0, 38.0]
+   [check] SmartBottle_v4.1_Part1C_TPU_Liner: 1 solid body, volume=10985.39
+   [DONE] SmartBottle_v4.1_Part1C_TPU_Liner.SLDPRT
+
+=== SmartBottle_v4.1_Part1B_ClampCollar ===
+   thread: Cut-Sweep1
+   [check] SmartBottle_v4.1_Part1B_ClampCollar: bbox X[-43.43, 43.43] Y[0.0, 30.5] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.1_Part1B_ClampCollar: 1 solid body, volume=22360.02
+   [DONE] SmartBottle_v4.1_Part1B_ClampCollar.SLDPRT
+
+=== SmartBottle_v4.1_Master_Assembly ===
+
+   Component origins after solve (mm):
+      SmartBottle_v4.1_Part5_Baseplate-2            X=   0.00  Y=   0.00  Z=   0.00
+      SmartBottle_v4.1_Part1C_TPU_Liner-2           X=   0.00  Y=  42.00  Z=   0.00
+      SmartBottle_v4.1_Part1B_ClampCollar-2         X=   0.00  Y=  48.00  Z=   0.00
+      COTS_TP4056_Module-2                          X=   0.00  Y=   7.80  Z=  27.25
+      COTS_LiPo_TW102050-2                          X=   0.00  Y=   3.50  Z=   0.00
+      COTS_HX711_35x22-2                            X=   0.00  Y=  10.00  Z= -24.50
+      COTS_Qi_Receiver_Coil-2                       X=   0.00  Y=   0.30  Z=   0.00
+      COTS_WS2812B_Ring_86x72-2                     X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v3.0_Part2_DiffuserRing-2         X=   0.00  Y=  16.80  Z=   0.00
+      SmartBottle_v4.1_Part4_MidChassis-2           X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v4.1_Part1_Cradle-2               X=   0.00  Y=   0.00  Z=   0.00
+      COTS_LoadCell_VLT-LCS002-2                    X=   0.00  Y=  22.00  Z=   0.00
+      COTS_ESP32_C3_SuperMini-2                     X= -19.00  Y=  15.00  Z=  -1.50
+      COTS_MPU6050_GY521_Box-2                      X=  20.50  Y=  19.00  Z=   0.00
+
+   Interference check:
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+   [DONE] SmartBottle_v4.1_Master_Assembly.SLDASM
+
+=== measure SmartBottle_v4.1_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.1_Master_Assembly.SLDASM", "title": "SmartBottle_v4.1_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.1_Master_Assembly.SLDASM", "type": "assembly"}
+   body coordinates: part space (+ component transform)
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.800   0.200   0.350  CHECK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.1 (STEP/STL), exports/v4.1/inspection (PNG)
+
+##### SmartBottle_v4.1 build 2026-10-17 19:31 steps=['measure']
+
+=== measure SmartBottle_v4.1_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.1_Master_Assembly.SLDASM", "title": "SmartBottle_v4.1_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.1_Master_Assembly.SLDASM", "type": "assembly"}
+   body coordinates: part space (+ component transform)
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.650   0.350   0.350  OK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.1 (STEP/STL), exports/v4.1/inspection (PNG)
+
+##### SmartBottle_v4.1 print aids 2026-10-19 12:43 steps=['coupon', 'footring', 'part2']
+
+=== SmartBottle_v4.1_TestCoupon_Inserts ===
+   [check] plate: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 2.0]
+   [check] plate: 1 solid body, volume=2176.0
+   [check] bosses: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] bosses: 1 solid body, volume=3971.42
+   [check] pilots: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] pilots: 1 solid body, volume=3721.66
+   [check] clearance holes: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] clearance holes: 1 solid body, volume=3463.86
+   [check] SmartBottle_v4.1_TestCoupon_Inserts: bbox X[-34.0, 34.0] Y[-8.0, 8.0] Z[0.0, 6.5]
+   [check] SmartBottle_v4.1_TestCoupon_Inserts: 1 solid body, volume=3445.86
+   [DONE] SmartBottle_v4.1_TestCoupon_Inserts.SLDPRT
+
+=== SmartBottle_v4.1_Part5F_TPU_FootRing ===
+   ring R38.15..R40.35 (width 2.20) x 1.60 in groove R38.0..R40.5 x 1.2: 0.15 clearance/side, 0.4 proud
+   [check] SmartBottle_v4.1_Part5F_TPU_FootRing: bbox X[-40.35, 40.35] Y[-40.35, 40.35] Z[0.0, 1.6]
+   [check] SmartBottle_v4.1_Part5F_TPU_FootRing: 1 solid body, volume=868.08
+
+##### SmartBottle_v4.1 print aids 2026-10-19 12:47 steps=['footring', 'part2']
+
+=== SmartBottle_v4.1_Part5F_FootRing ===
+   ring R38.15..R40.35 (width 2.20) x 1.60 in groove R38.0..R40.5 x 1.2: 0.15 clearance/side, 0.4 proud
+   [check] SmartBottle_v4.1_Part5F_FootRing: bbox X[-40.35, 40.35] Y[-40.35, 40.35] Z[0.0, 1.6]
+   [check] SmartBottle_v4.1_Part5F_FootRing: 1 solid body, volume=868.08
+   [DONE] SmartBottle_v4.1_Part5F_FootRing.SLDPRT
+
+=== re-export SmartBottle_v3.0_Part2_DiffuserRing -> exports/v4.1 ===
+   {"result": "\u2713 Opened part: SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "title": "SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "path": "C:\\Users\\poulv\\OneDrive - Danmarks Tekniske Universitet\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT", "type": "part"}
+   [check] SmartBottle_v3.0_Part2_DiffuserRing: bbox X[-43.0, 43.0] Y[0.0, 3.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v3.0_Part2_DiffuserRing: 1 solid body, volume=4911.49
+   [DONE] STEP + STL

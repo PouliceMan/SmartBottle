@@ -1,0 +1,6 @@
+# Wokwi project for the SmartBottle digital side (see README.md). Paths are relative to this file and match
+# arduino-cli compile ... --output-dir firmware/sim/build
+[wokwi]
+version = 1
+firmware = 'build/SmartBottle.ino.merged.bin'
+elf = 'build/SmartBottle.ino.elf'

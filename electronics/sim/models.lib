@@ -1,0 +1,45 @@
+* SmartBottle device models for ngspice (included by power_path.cir and ring_switch.cir)
+* No vendor-downloaded models are used. Sources of every parameter set are stated below.
+*
+* ---------------------------------------------------------------------------
+* 1N5819 Schottky (D1, D2)
+* Core SPICE parameters copied from the QSPICE install on this PC:
+*   C:\Program Files\QSPICE\Schottky.txt, line ".model 1N5819 D Is=3u Rs=38m Eg=.69 XTI=2 N=1. Cjo=125p
+*   m=11 Vj=200 NBV=4000 IBV=1.1m BV=40 GP=1u TGp1=.04 mfg="ON Semiconductor" Vrev=40 Iave=1"
+* QSPICE-only parameters (NBV, GP, TGp1, mfg, Vrev, Iave) removed for ngspice.
+* Gives VF ~ 0.27 V @ 0.1 A, 0.34 V @ 0.6 A, 0.37 V @ 1 A (typical-curve fit, not the datasheet maximum).
+.model D1N5819 D (Is=3u Rs=38m N=1 Eg=0.69 Xti=2 Cjo=125p M=11 Vj=200 BV=40 IBV=1.1m)
+*
+* Conservative corner (assumed): same Is/N, Rs raised to 0.225 ohm so VF = 0.45 V @ 0.6 A, the value
+* electronics/schematics.md rev C §3.1 uses for D1. Swap D1N5819 -> D1N5819_HI to run the worst case.
+.model D1N5819_HI D (Is=3u Rs=0.225 N=1 Eg=0.69 Xti=2 Cjo=125p M=11 Vj=200 BV=40 IBV=1.1m)
+*
+* ---------------------------------------------------------------------------
+* Q1 / Q2: generic P-FET built to the AO3401A-class SELECTION RULE (components_datasheets.md §8),
+* NOT an AO3401A model. All values assumed:
+*   Vto = -1.3 V      worst end of the rule's VGS(th) window (-0.5 ... -1.3 V)
+*   Kp  = 10.4 A/V2   chosen so RDS(on) = 1/(Kp*(|VGS|-|Vto|)) + Rd + Rs = 0.100 ohm at VGS = -2.5 V
+*                     (= the rule's limit). Gives 0.077 ohm at -3.0 V, 0.054 ohm at -4.2 V.
+*   Rd = Rs = 10 mohm, Rg = 5 ohm, lambda = 0.01      assumed
+*   Cgs 600 pF, Cgd 50-300 pF, Cjo 200 pF             assumed order of magnitude for a SOT-23 20 V P-FET
+*   Body diode Is = 10 pA, N = 1.1, Rb = 20 mohm      assumed generic Si junction: VF ~ 0.68 V @ 0.2 A
+* Replace with the bought part's vendor model when it is known (bench step B0 / O38).
+.model PFET_CLASS VDMOS (pchan Vto=-1.3 Kp=10.4 lambda=0.01 Rd=10m Rs=10m Rg=5
++ Cgs=600p Cgdmin=50p Cgdmax=300p a=0.5 Is=10p N=1.1 Rb=20m Cjo=200p)
+*
+* ---------------------------------------------------------------------------
+* Q3 2N7002 N-FET
+* Core VDMOS parameters copied from C:\Program Files\QSPICE\NMOS.txt (".model 2N7002 VDMOS Vto=1.6 Kp=.16
+* lambda=.02 Rg=100 Rd=.1 Rs=.4 eta=.1 Vtotc1=-3m Cgs=100p Cgdmin=15p Cgdmax=30p Is=40f Rb=150m Cjo=17p
+* RonX=1.7 ... A=.3 ... mfg="ON Semiconductor""). QSPICE-only parameters (eta, Vtotc1, RonX, Rs/Rd TC,
+* Vds, Ids, Ron, Qg, mfg) removed for ngspice.
+.model N2N7002 VDMOS (Vto=1.6 Kp=0.16 lambda=0.02 Rg=100 Rd=0.1 Rs=0.4
++ Cgs=100p Cgdmin=15p Cgdmax=30p a=0.3 Is=40f Rb=150m Cjo=17p)
+*
+* Worst-case threshold corner (assumed class maximum VGS(th) = 2.5 V, verify on the bought part).
+.model N2N7002_HIVT VDMOS (Vto=2.5 Kp=0.16 lambda=0.02 Rg=100 Rd=0.1 Rs=0.4
++ Cgs=100p Cgdmin=15p Cgdmax=30p a=0.3 Is=40f Rb=150m Cjo=17p)
+*
+* ---------------------------------------------------------------------------
+* Plug/unplug switch for USB-C (an unplugged connector is an open circuit, not a 0 V source)
+.model SWPLUG SW (VT=0.5 VH=0.1 RON=0.05 ROFF=1G)

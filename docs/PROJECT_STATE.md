@@ -1,0 +1,141 @@
+# SmartBottle — Project State (single source of truth)
+
+**Owner:** Orchestrator. Experts propose changes to this file in their report; the orchestrator applies them.
+**Rule:** If any other document disagrees with this file, this file wins and the other document is wrong.
+**Last updated:** 2026-11-03
+
+---
+
+## 1. Milestones
+
+| Date | Milestone | Status |
+|---|---|---|
+| 2026-10-12 | CAD v4 built (SolidWorks, Python-scripted) | Done |
+| 2026-10-19 (Mon) | Progress presentation in EQI2008 class | Past (outcome / teacher feedback not recorded yet) |
+| ≤2026-10-26 | DeviceMart order received | **Arrived**; nothing printed yet |
+| **2026-10-26** | **Stage 2 day 1 (no printing):** B0 incoming inspection incl. load-cell hole check for M3, bench B1/B7/B5/B4/B6 on USB, B2 if a soldering station is free; decisions O39–O41. Live checklist + results: https://claude.ai/artifact/XfJxBAatWybw56hSa6oNpb (db collection `progress`, one doc per step id) | In progress |
+| **2026-10-28** | **First print, 3 × H2S, 3 h slot:** plates A/B/C of v4.3E (operator sheet, archived: `mechanical/archive/print/TODAY_2026-10-28.md`), then gauge-ring fit test → sleeve rebuild to the real tumbler OD | In progress |
+| After FETs arrive | B2b power path, B3 battery MCU, ring switch, main sketch on battery | Blocked on parts (O38) |
+
+---
+
+## 2. Current baseline (what is true now)
+
+### 2.1 Product concept
+Hydration monitor base: a COTS tumbler (Ø70–74 mm) sits in a floating cradle that rests only on a
+straight-bar load cell. An IMU gates weight samples to rest periods. Feedback via a WS2812B light ring
+and the phone app (BLE). Power: 1-cell LiPo + TP4056 (USB-C) + Qi wireless RX. Fluid touches only the COTS tumbler.
+
+### 2.2 Mechanical — CAD v4.3E concept E, v4.2 kept as fallback (authoritative: `mechanical/v4_design_review.md`, §13 for v4.3E)
+Rows marked *(v4.2)* describe the collet fallback only; v4.3E replaces the collet/collar/grip ring with a crush-rib sleeve (see "Current CAD").
+
+| Item | Value |
+|---|---|
+| CAD tool | **SolidWorks 2025, driven by Python** (current: `mechanical/scripts/build_smartbottle_v4_3E.py`, built on the v4.2/v4.1/v4/v3 builders). **Onshape is no longer used.** |
+| Outer diameter | Ø86 mm |
+| Base (Part 5) height | 14 mm (grown to fit TW102050 battery) |
+| Total height | 72 mm at finger tips; collar top 78.5 open / 72.5 clamped |
+| Grip *(v4.2)* | Adjustable collet: 12 fingers × 1.8 mm × 20 mm, 20° cone, RH thread P3, **PLA**. The TPU grip ring is dropped; proposal (O39): **NBR O-ring in the unchanged finger-tip groove** (CS 1.5/2.0/2.5 → contact ID ≈74.2/73.2/72.2, chosen from T3). Grip range ≈Ø70.3–73.6 (design); PLA hard constraints H1–H4 in `mechanical/custom_parts_dfm.md` |
+| Load cell | VLT-LCS002, real size **80 × 12.7 × 12.7 mm**, fixed end **M5**, live end **M4** |
+| Overload stop | 0.35 mm gap under live end (measured in v4.2 assembly: 0.350) |
+| Lift-off stop | Bayonet keys in Part 4 keyways; 0.4 mm up gap (measured in v4.2: 0.400); key down gap 1.0 so keys never carry compression |
+| Skirt radial gap | ≈1.0 mm; skirt ↔ load-cell corner 0.9 mm in v4.1 (adequacy to be checked on the first PLA print, O9) |
+| Current CAD | **v4.3E concept E** (2026-10-28): `build_smartbottle_v4_3E.py`. v4.2 lower half (boss face 12.70, keys, skirt, M4 counterbores, O31 scallop) + rigid PLA cup (bore Ø79, wall 3.5) + swappable sleeve (8 crush ribs, 0.25 interference, twist-lock lugs, 0.4 play), default ID Ø72.0; rebuild `--tumbler-od <OD>`. 0 interferences, gaps 0.350 / 0.400 / 1.000 / 1.000. Height 72.0. Exports `cad_models/exports/v4.3E/`. Parts 1B collar / 1C grip ring / 1D tray not used. v4.2 kept as fallback |
+| Materials | **All printed parts PLA** (user decision 2026-10-26; no ASA, no TPU). Elastomer functions move to COTS O-rings / rubber feet (O39, to buy) |
+| Parts *(v4.2)* | Part 1 Cradle, Part 1B Clamp collar, Part 1C grip element (**pending O39**: NBR O-ring proposed), Part 1D floor tray (PLA, same STL, pending approval), Part 2 Diffuser ring (v3 file reused), Part 4 Mid-chassis, Part 5 Baseplate, Part 5F foot element (**pending O39**: O-ring CS 2.0 or 4 rubber feet), test parts: insert coupon, PLA groove coupon. TPU test plate dropped |
+| Print projects | **Today (2026-10-28), 3 × H2S, `build_print_projects_v4_3E.py`:** A cradle 2 h 44 / 66.2 g (3 walls, 15 %, 0.10 at 12.4–13.0, 0.28 above 23.4) · B Part 5 + diffuser + insert coupon + gauge Ø70.0–71.5, 2 h 38 / 60.9 g · C Part 4 + sleeve Ø72 + gauge Ø72.0–74.0, 2 h 24 / 60.8 g · spare sleeve-only ≈49 min. Times are Orca estimates incl. ≈6 min simulated start, excl. real heat-up/calibration. Verified in G-code: cradle 12.70 and Part 4 7.65 on layer tops. v4.2 PLA set (5 projects) kept in `mechanical/print/`, ASA/TPU in `mechanical/archive/print/` |
+| Fixings | M4×10 ×2 / M5×10 ×1 **not bought**. M3-only study (`mechanical/proposals/m3_only_fixings.md`): **feasible with changes but degraded** — one M3 + nut + washer per end only (fixed Z −20: no CAD change, M3×18 max, Ø9 washer; live Z +20: M3×20, Part 4 pad notch + nut access), ≈500 N preload at 0.3–0.4 N·m, PLA bearing limits the joint, live-end yaw held only by friction (≈0.3 N·m). Blind cell holes would rule it out. Recommendation: M3 for bench/first fit, buy M4/M5 for the product (O40) |
+
+### 2.3 Electronics
+| Item | Value |
+|---|---|
+| MCU | **ESP32-C3 SuperMini** (headers pre-soldered, ~12 mm tall). *Not* Arduino Nano ESP32. |
+| Weighing | VLT-LCS002 1 kg + HX711 module (35 × 22 mm) |
+| IMU | MPU-6050 (GY-521), I²C |
+| Light | WS2812B 24-LED ring, **ID 71 mm** |
+| Power | TW102050 LiPo 1000 mAh (50 × 20 × 10) · TP4056 USB-C (27.5 × 16.5) · Qi 5 V 1 A set (coil ≈Ø40, RX PCB size unknown) |
+| OLED | **Dropped** (2026-10-12) — no exterior surface left |
+| Buzzer | **Not allowed** (silent product requirement) |
+
+### 2.4 Budget
+₩300,000 cap · DeviceMart order ₩83,916 (incl. dropped OLED ₩10,780) · planned extras ₩6,000 (**estimate**: M4×10 ×2, M5×10 ×1, shipping ₩3,000, which is ₩0 if bought in person; filament from lab stock) · reserve ₩210,084 (estimate). Lab-bin parts (FETs, diodes, adapters, resistors) ≤ ₩4,500 if all must be bought → worst-case reserve ₩205,584 (estimate). O-rings for O39 not yet priced. Source: `procurement/bom_financial_schedule.md` (`sync_bom.py`).
+
+---
+
+## 3. Decision log (append only, newest last)
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-10-0x | MCU = ESP32-C3 SuperMini (Option B) | BLE, small, cheap |
+| 2026-10-12 | Keep v2 collet/clamp-collar architecture; LED ring on Part 5 under the diffuser | Fits Ø86 |
+| 2026-10-12 | Adjustable collet + one fixed TPU liner for Ø70–73 tumblers | One part fits the target tumbler range |
+| 2026-10-12 | Cradle/collar in ABS/ASA; base in PLA | PETG not available |
+| 2026-10-12 | Bayonet lift-off stop | Load cell in tension when the tumbler is lifted |
+| 2026-10-12 | Keep the ordered TW102050 battery; Part 5 → 14 mm | Already ordered |
+| 2026-10-12 | Keep ordered 80 mm load cell; M5/M4 fixings | Already ordered |
+| 2026-10-12 | Drop the OLED | No exterior surface |
+| 2026-10-17 | CAD = SolidWorks via Python; Onshape abandoned | Pipeline in place |
+| 2026-10-17 | All project files in English | SKKU course |
+| 2026-10-17 | Agent team set up (see `CLAUDE.md`) | Orchestrated work |
+| 2026-10-17 | FSM idle mode = light sleep (not deep sleep) | ESP32-C3 deep sleep wipes RAM, which would lose tare and state |
+| 2026-10-17 | Pin map rev B (`interfaces.md` §2); no level shifter; ring powered from VBAT | Keeps strapping pins free; 3.3 V logic meets V_IH at VBAT |
+| 2026-10-17 | Lift-off (bayonet) gap 0.4 mm (was 1.0) | Protects the load cell in tension, matching the 0.35 mm down stop |
+| 2026-10-17 | ERM motor and LDR dropped | Not in kit/order; haptics in a static base adds little; LDR needs a window and sees its own LEDs |
+| 2026-10-17 | TP4056 charge current 500 mA (R_PROG 2.4 kΩ) | 1 A = 1C and ~1.3 W of heat next to the load cell |
+| 2026-10-17 | Intake accuracy requirement R5 = ±5 mL | Margin over the ±2.1 mL worst-case estimate |
+| 2026-10-17 | Button: short press = LED ring shows today's progress (~3 s); long press = tare | OLED gone; ring is the only display |
+| 2026-10-17 | Print on lab Bambu Lab single-nozzle printers (enclosed X1E/H2S for ASA); filament from lab stock | Available; every part is single-material, so no multi-material is needed |
+| 2026-10-19 | Lab fleet is material-locked (lab notice): **X1C No.03–10 + H2S No.11–13 = PLA only**; **X1C No.01–02 = TPU only**; **H2S No.14 = ASA/ABS only** (single machine). Not X1E. Parts 2/4/5 + coupon → PLA machines; liner + foot ring → No.01–02; cradle + collar → No.14 (one plate). Slicer: OrcaSlicer proposed (polyholes, tolerance test, finer support control), Bambu Studio as fallback. Installed 2026-10-19: OrcaSlicer 2.4.2, Bambu Studio 02.08.02.61, both with X1C + H2S profiles | No.14 is the only ASA machine, so book it early; PrusaSlicer has no Bambu/H2S profiles |
+| 2026-10-19 | **CAD v4.2:** the slotted 30 mm TPU liner is replaced by a TPU grip ring (Part 1C, 1.6 × 3.0 section, ID Ø74) in a 0.6 mm groove inside the finger tips, plus a TPU floor tray (new Part 1D, Ø75.8 × 5, 1 mm walls). Proposal: `mechanical/proposals/tpu_liner_redesign.md` | The teacher flagged the liner as unprintable: 12 free-standing 20 × 1 mm flaps, ~3,000 retractions. Ring + tray scored 4.30 vs 2.50 for the current liner |
+| 2026-10-19 | v4.2 also fixes two v4.0/v4.1 bugs: the M4 counterbores were cut upward into the band wall (the heads would have stood 4 mm proud); now Ø7.9 × 4.2 downward. O31: the outer M4 head was blocked 0.5 mm by the R38 bore; fixed with an R3.75 vertical scallop. Fit the M4 screws before the tray and ring | Found during the liner study; CAD check with head envelopes: v4.1 had 3 interferences (213.5 mm³), v4.2 has 0 |
+| 2026-10-19 | User decisions: **O32** foot ring = grip fit (ID 0.1 mm undersize, glue only as fallback) · **O12** runtime target B = LED-ring power switch (GPIO21), ≈8 days · **O24/O28** block weighing while charging and keep the pre-charge baseline, so a drink taken while charging is still counted · **O9** keep the 0.9 mm skirt ↔ load-cell clearance, feeler-gauge it on the first ASA print · **O26** daily goal 2000 mL default, adjustable from the app over BLE · **O27** midnight reset from BLE time sync, 24 h-after-boot fallback | All the recommended options; closes O9, O12, O24, O26, O27, O28, O32 |
+| 2026-10-19 | **O34 BLE radio-on policy approved:** the radio is on only while charging (+120 s after unplugging), for 120 s after boot or a short button press, and while an app is connected (≤5 min on battery). The app syncs on the charger or after a button tap | The core has no automatic light sleep with BLE up; about 0.8 mAh per battery window keeps the ≈8-day target |
+| 2026-10-19 | O33 closed: firmware implements the decisions (compiles; not on hardware), foot ring is a 0.05 mm radial grip fit (`FOOT_RING_GRIP`, Part 5F ID Ø75.90), and the systems docs are updated (R17–R19, TC-P03/P04/U02 added) | All 2026-10-19 decisions are now in code, CAD and docs |
+| 2026-10-26 | **All printed parts PLA** (user). ASA (H2S No.14) and TPU (X1C No.01–02) dropped. The PLA cradle conditions become hard constraints H1–H4 (`custom_parts_dfm.md`); new R20 (PLA ≤ 50 °C near heat sources) + TC-M08 hot fill. No printing on 2026-10-26: day 1 is bench work with the received parts | Lab/material availability |
+| 2026-10-22 | **PLA fallback for Cradle + Collar** (superseded 2026-10-26: PLA is now primary) on H2S No.11–13 if No.14 is unavailable. Allowed only if the tumbler OD ≳ 72 mm (T3), the collar is tightened to snug only, and the T2-PLA finger flex test passes. Hybrid PLA collar + ASA cradle allowed. Conditions: `mechanical/custom_parts_dfm.md` §PLA fallback | ASA was chosen only because PETG was unavailable. PLA finger root ≈52 MPa at full travel vs ≈30–40 MPa interlayer strength (assumed) |
+| 2026-10-28 | **Concept E (swappable crush-rib sleeve in a rigid PLA cup) is the cradle for the first print** (user request). Removes the PLA finger-root risk (H3/H4) and the collar/grip ring. Sleeve is sized to the tumbler by gauge rings + one-command rebuild. 3 walls on the cradle accepted to fit the 3 h slot (4 walls = 2 h 48) | All-PLA collet margin poor (≈52 MPa vs 30–40 MPa); 3 h printer slot |
+| 2026-11-03 | Remove all Onshape tooling from the project (user); folder cleanup Phase A before sharing the project with the group on GitHub. Phase B (same day, `mechanical/` only, `proposals/` untouched): one `mechanical/archive/`, superseded v4.0/v4.1/v2/v3 CAD + exports archived, slide images → `presentation/cad_infographics/` + `presentation/renders/`; v4.3E (13/13) and v4.2 (15/15) assemblies open with 0 missing references | Onshape was inefficient and unused since 2026-10-17; its keys must never reach a shared repo |
+| 2026-11-03 | **Group repository:** git repo in this folder, history database outside OneDrive at `C:\dev\git\SmartBottle.git` (`.git` is a pointer file); to be published as a private GitHub repo. Group members dong-hoon, kyung-won, min-Joo write only in `team/members/<name>/`; `team/shared/` (GOALS, DECISIONS, ALIGNMENT) changes only by PR approved by all; `/team-sync` skill writes the alignment report. Setup guide `team/SETUP.md` | Shared view of everyone's work without editing each other's files; OneDrive can corrupt a `.git` folder |
+
+---
+
+## 4. Known contradictions
+
+The onboarding pass on 2026-10-17 resolved C1–C8: the Onshape, 52 mm, PETG, OLED and buzzer references are gone, the BOM is updated, and the old expert review, `.agents/` and `backup_da/` are deleted. `Masterplan.txt` is historical. Items from the old expert review that are still open were moved to §5.
+
+| # | Where | Issue | Owner |
+|---|---|---|---|
+| C9 | `procurement/bom_financial_schedule.md` §2.1 | Lists P5 "silicone thermal pad over the Qi coil", but O18 decided no conductive pad; P-FET ×2 + 2N7002 are missing from the BOM | **closed 2026-10-26** |
+| C10 | `electronics/bench_test_plan.md` B2.4 / B8 vs R11 / TC-P01 | Cell temperature limit 45 °C vs requirement 42 °C. R11 (42 °C) wins | **closed 2026-10-26** |
+| C11 | `interfaces.md` §1 / CAD (HX711 pocket 4 mm) vs O18 guidance (5 mm) | Settle with the measured module height (B0.3) | mechanical + electronics |
+| C12 | Tare switch: lab-kit tactile switches are 12 × 12 mm; Part 5 pocket is 8 × 8 × 11.2 | Kit switch for the breadboard only; buy a 6 × 6 tall-plunger switch or change the pocket (O37) | mechanical + systems |
+| C13 | `electronics/STATUS.md` still asks for the O12 runtime decision | Decided 2026-10-19 (option B) | **closed 2026-10-26** |
+
+---
+
+## 5. Open issues (cross-domain)
+
+| # | Issue | Owner |
+|---|---|---|
+| O1 | Qi RX PCB size unknown → needs a pocket | mechanical (after the parts arrive) |
+| O2 | HX711 seat: proposed Part 5 pocket 36×23×4 on −Z side — electronics to confirm the 4 mm height incl. wiring | mechanical + electronics |
+| O4 | Only one M5 screw holds the load-cell fixed end — check stiffness on the first print | mechanical |
+| O5 | AMTEC Spredsert hole size → print a test coupon | mechanical |
+| O7 | Monday presentation content | orchestrator |
+| O8 | Both stops are unloaded design values. Measure the load cell's deflection at 1 kg (Stage 2), then retune the 0.35/0.4 mm gaps | mechanical + bench |
+| O13 | **Safety:** power path designed (P-FET + 1N5819, `schematics.md` rev C); verify at bench step B2b. Buy the P-FETs/diodes if the lab bins don't have them | electronics |
+| O42 | **Simulation (2026-10-28), not run in ngspice/Wokwi yet:** `electronics/sim/` (SPICE, cross-checked in QSPICE + `run_checks.py`) found (a) slow Qi loss → 3V3 dips to 2.8–2.9 V for 5–8 ms via the Q1 body diode; fix candidate D3 1N5819 across Q1; (b) ring switch-on inrush 9–21 A / 2 µs, SYS droop 0.5–1.0 V; fix candidate soft start (100 kΩ pull-up, 10 kΩ gate R, 4.7 nF C_GD). Also marginal: 3V3 at 2.94 V on a 350 mA radio burst at 3.4 V cell; GPIO20 52 mV under 3.6 V at 5.5 V USB. **Rule:** ring off while VIN_DET HIGH (full white on external power overloads D2/Qi RX). `firmware/sim/` = Wokwi digital sim (`-DSMARTBOTTLE_SIM`). **Decision:** adopt D3 + soft start as rev D (+1 1N5819, 4.7 nF, 100 kΩ to O38)? | user, then electronics |
+| O14 | **Safety:** never connect SuperMini USB and the battery together until the USB/5 V diode is verified (bench step B0.6) | electronics (bench) |
+| O16 | HX711 filter + cable rules designed (100 nF across A+/A−, ≤80 mm twisted, clamp ≤10 mm from the fixed end); mechanical needs to add the cable clip | mechanical (bench step B4) |
+| O18 | Thermal (1.3–2.0 W while charging on Qi): **no conductive pad**; ≥3 mm gap between the heat sources and the load cell/HX711; TP4056 at the outer wall with vents; load cell ≥10 mm outside the coil footprint; room for a ~15×20 mm power-path perfboard; HX711 pocket depth 5 mm | mechanical — next CAD round |
+| O29 | IMU mounting axis: +Z up assumed in firmware → confirm in CAD Part 4 | mechanical |
+| O20 | All-PLA (2026-10-26): confirm PLA filament is supplied by the lab, the booking rules for X1C No.03–10 / H2S No.11–13, and the 0.4 mm nozzle | user |
+| O36 | **Superseded by v4.3E:** grip range is set by the sleeve ID, rebuilt per tumbler OD (gauge rings Ø70–74). R2 remains open only if one sleeve must fit several tumblers | closed 2026-10-28 |
+| O35 | The BLE library leaks ~0.5 kB per radio window (estimated, ~40 kB per 8-day cycle; a reboot clears it). Measure on the bench before fixing. Also check RING_EN default-off (10 kΩ gate pull-down) and the VIN_DET threshold at bench step B2b | firmware + electronics (bench) |
+| O30 | TPU tests T1/T2 no longer apply (all-PLA). Still run: T3 tumbler OD at 25–29 mm, T2-PLA groove coupon + finger flex, O-ring fit trials (O39), T4/T5 on the first PLA cradle | mechanical + user |
+| O23 | Onshape removed from the project (2026-11-03): `.mcp/`, `mcp_config.json`, `.env`, `.env.template` in the Recycle Bin; `onshape` entry removed from Antigravity's `~/.gemini/config/mcp_config.json` (backup `mcp_config.backup-20261103-154125.json` there still holds the keys). Still open: **revoke the keys in Onshape**, then delete that backup | user |
+| O37 | Tare switch does not fit the Part 5 pocket (C12) → buy a 6 × 6 mm tall-plunger tact switch, or redesign the pocket in v4.3 | mechanical + user |
+| O38 | **Missing parts (2026-10-26):** M4×10 ×2, M5×10 ×1 (confirm threads at B0.9 first), P-FET AO3401A-class ×2, 2N7002 ×1, 1N5819 ×2, SOT-23 adapters, 2.4 kΩ ×2, 100 kΩ ×2. Ask the lab bins first, then buy; prices → `sync_bom.py` | user + systems |
+| O39 | **Decision:** replacements for the TPU parts — grip ring → NBR-70 O-ring in the existing groove (CS from T3), floor tray → same STL in PLA, foot ring → O-ring CS 2.0 or 4 self-adhesive rubber feet ≤ 1.5 mm. O-rings must be bought (`v4_design_review.md` §12.2) | user |
+| O40 | **Decision:** fix the load cell with M3 (bench/prototype only, degraded) or buy M4×10 ×2 + M5×10 ×1 (recommended for the product). First measure the cell: holes per end, through or blind, thread, pitch | user (after B0) |
+| O41 | **Concept E selected for the first print (2026-10-28).** Confirm after fit test: pull-out ≥ 20 N (estimate 30–90 N, μ assumed), insertion force acceptable, twist-lock holds. Open item E-3 (detent) in `v4_design_review.md` §13 | mechanical (test), user (confirm) |
