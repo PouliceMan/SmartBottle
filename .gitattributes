@@ -1,0 +1,10 @@
+# Consistent line endings for Windows teammates; never diff or merge CAD binaries
+* text=auto
+*.SLDPRT binary
+*.SLDASM binary
+*.SLDDRW binary
+*.3mf binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.bin binary
