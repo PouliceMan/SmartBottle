@@ -14,6 +14,8 @@
 |---|---|
 | Before you start | **Fetch origin → Pull** (gets everyone's latest work) |
 | Your own folder `team/members/<you>/` | Work freely. Then **Commit** (short message) → **Push** |
+| At least twice a week | Update your `team/members/<you>/STATUS.md` (template inside: doing now, done, blocked, next). `/team-sync` builds the team report from it |
+| Course dates and grading | See `team/shared/COURSE.md`; add new announcements there by pull request |
 | Anything in `team/shared/` (goals, decisions) | *Branch → New branch* → edit → **Commit** → **Publish branch** → **Create pull request**. Everyone reviews; merge when approved |
 | To see where the group agrees or conflicts | Ask Claude: `/team-sync` (it writes `team/shared/ALIGNMENT.md`; submit it as a pull request) |
 

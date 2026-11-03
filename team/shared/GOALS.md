@@ -31,7 +31,9 @@ Full list with verification methods: [`docs/system_specification.md`](../../docs
 |---|---|---|
 | 2026-10-19 | Progress presentation | done |
 | 2026-10-28 | First PLA print (v4.3E) + fit test | Poul |
-| _add course deadlines here by PR_ | | |
+| 2026-11-06 23:59 | Course video W09 (attendance, each member) | all |
+| 2026-12-01 | **Tier 0 prototype complete** (proposed by Poul; see `docs/PROJECT_STATE.md` §2.5) | all |
+| *not announced* | Final presentation / demo (course, see `COURSE.md`) | all |
 
 ## 4. Who does what
 | Member | Area | Workspace |
