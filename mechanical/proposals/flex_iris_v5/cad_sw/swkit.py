@@ -56,12 +56,20 @@ def restore_prefs(app):
 
 
 class Part:
-    def __init__(self, app, name, globals_):
+    def __init__(self, app, name, globals_, open_path=None):
+        """open_path: continue an existing part (a scratch copy; save() writes it to the target folder under name)"""
         self.app, self.name = app, name
         script_prefs(app)
-        tmpl = app.GetUserPreferenceStringValue(8)             # swDefaultTemplatePart
-        app.NewDocument(tmpl, 0, 0, 0)
-        self.m = app.ActiveDoc
+        if open_path:
+            e = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
+            w = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
+            self.m = app.OpenDoc6(str(open_path), 1, 1, "", e, w)   # silent
+            if self.m is None:
+                raise RuntimeError(f"open {open_path} failed: {e.value}")
+        else:
+            tmpl = app.GetUserPreferenceStringValue(8)         # swDefaultTemplatePart
+            app.NewDocument(tmpl, 0, 0, 0)
+            self.m = app.ActiveDoc
         self.ext, self.sm, self.fm = self.m.Extension, self.m.SketchManager, self.m.FeatureManager
         self.eq = P(self.m, "GetEquationMgr")
         self.g = dict(globals_)
@@ -234,15 +242,18 @@ class Part:
         """with snapping off, segment ends drawn at the same coordinates stay separate points: merge them explicitly.
         Each merge re-solves the sketch and invalidates the point objects, so the points are fetched again every time."""
         merged = 0
+        tried = set()              # a group that refuses to merge (arc centres of an offset) is tried once, not 200 times
         for _ in range(200):
             sk = P(self.sm, "ActiveSketch")
             groups = {}
             for sp in P(sk, "GetSketchPoints2") or []:
                 key = (round(P(sp, "X") * 1e6), round(P(sp, "Y") * 1e6))     # 1 um grid
                 groups.setdefault(key, []).append(sp)
-            pts = next((g for g in groups.values() if len(g) > 1), None)
-            if pts is None:
+            key = next((k for k, g in groups.items() if len(g) > 1 and k not in tried), None)
+            if key is None:
                 break
+            tried.add(key)
+            pts = groups[key]
             self.m.ClearSelection2(True)
             for sp in pts:
                 sp.Select4(True, NOTHING)
@@ -348,14 +359,33 @@ class Part:
         self.log.append(f"feature {label}")
         return label
 
-    def extrude(self, sketch, depth, label, down=False, merge=True, depth_expr=None):
+    def extrude(self, sketch, depth, label, down=False, merge=True, depth_expr=None, draft=None, draft_expr=None):
+        """draft: inward draft angle in degrees on every side wall (the section shrinks along the extrusion)"""
         self.m.ClearSelection2(True)
         self.sel(sketch, "SKETCH")
-        f = self.fm.FeatureExtrusion3(True, False, down, 0, 0, depth * MM, 0, False, False, False, False, 0, 0,
-                                      False, False, False, False, merge, True, True, 0, 0, False)
+        f = self.fm.FeatureExtrusion3(True, False, down, 0, 0, depth * MM, 0, bool(draft), False, False, False,
+                                      math.radians(draft or 0), 0, False, False, False, False, merge, True, True, 0, 0,
+                                      False)
         self._named(f, label, "extrude")
         self._link_feat_dim(f"D1@{label}", depth, depth_expr)
+        if draft and draft_expr:
+            self.link_angle(label, draft, draft_expr)
         return label
+
+    def link_angle(self, feature, value_deg, expr):
+        """link the angular dimension of a feature (its name is not fixed) to an expression"""
+        f = self.m.FeatureByName(feature)
+        d = P(f, "GetFirstDisplayDimension")
+        while d is not None:
+            dim = P(d, "GetDimension2", 0)
+            if abs(math.degrees(P(dim, "SystemValue")) - value_deg) < 1e-3:
+                nm = "@".join(P(dim, "FullName").split("@")[:2])     # FullName ends in @<part>.Part: not valid in an equation
+                self.eq.Add2(-1, f'"{nm}" = {expr}', True)
+                self.links += 1
+                return True
+            d = f.GetNextDisplayDimension(d)
+        self.unlinked.append(f"{feature}: draft angle")
+        return False
 
     def cut(self, sketch, label, depth=None, down=True, through_both=False, depth_expr=None):
         self.m.ClearSelection2(True)
@@ -396,6 +426,14 @@ class Part:
             self.sel(ft, "BODYFEATURE", append=True, mark=4)
         f = self.fm.FeatureCircularPattern5(n, 2 * math.pi, False, "NULL", geometry, True, False, False, False, False,
                                             1, 0, "NULL", False)
+        if f is None and geometry:         # a geometry pattern refuses seeds that merge into side walls: full feature solve
+            self.m.ClearSelection2(True)
+            self.sel(ax, "AXIS", mark=1)
+            for ft in features:
+                self.sel(ft, "BODYFEATURE", append=True, mark=4)
+            f = self.fm.FeatureCircularPattern5(n, 2 * math.pi, False, "NULL", False, True, False, False, False, False,
+                                                1, 0, "NULL", False)
+            self.log.append(f"feature {label}: geometry pattern refused, full pattern used")
         self._named(f, label, "circular pattern")
         if n_expr:
             self.eq.Add2(-1, f'"D1@{label}" = {n_expr}', True)
