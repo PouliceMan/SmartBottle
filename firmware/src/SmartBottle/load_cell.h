@@ -23,6 +23,8 @@ class LoadCell {
   float countsPerGram() const { return countsPerGram_; }
   int32_t offset() const { return offset_; }
   int32_t lastRaw() const { return raw_.count() ? raw_.newest() : 0; }
+  float newestGrams() const { return (float)((double)(lastRaw() - offset_) / countsPerGram_); }  // one sample, net
+  bool poweredDown() const { return down_; }
 
   void powerDown();
   void powerUp();
@@ -32,4 +34,5 @@ class LoadCell {
   float countsPerGram_ = LC_DEFAULT_COUNTS_PER_G;
   int32_t offset_ = 0;
   bool calibrated_ = false;
+  bool down_ = false;
 };

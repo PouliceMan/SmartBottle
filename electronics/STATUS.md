@@ -1,59 +1,51 @@
 # Electronics — STATUS
 
-**Updated:** 2026-10-28 · Owner: electronics-expert
+**Updated:** 2026-11-03 · Owner: electronics-expert
 
 ## Current state
-- **DeviceMart parts arrived 2026-10-26; nothing measured yet.** Next: **B0 incoming inspection**, then the Day 1 steps
-  (`bench_test_plan.md`): B1, B2 (kit R_PROG), B4, B5, B6.1–3, B7, B8.1. Blocked on O38 parts: B2b, B3, B6.4, B8.2–3, B9.
-- Pin map **rev C** in `schematics.md` §1 (source of truth, unchanged): GPIO0 IMU INT · 1 SYS ADC · 3 button · 4/5 I²C ·
-  6 WS2812B DIN · 7 HX711 DOUT · 10 HX711 PD_SCK · **20 VIN_DET** · **21 RING_EN**. GPIO2/8/9 and 18/19 carry nothing external.
-- **SPICE sim set `electronics/sim/` (2026-10-28):** `power_path.cir`, `ring_switch.cir` (ngspice, `.control` + `wrdata`),
-  `models.lib`, `run_checks.py` (Python hand check, runs), `README.md`. ngspice is **not installed** (download needs user
-  OK). The decks were cross-checked in the locally installed **QSPICE** (converted copy) and with `run_checks.py`. The two agree within ≈ 40 mV.
-- **Sim findings (all device values assumed):**
-  1. Slow loss of Qi → SYS on the Q1 body diode ≈ VB − 0.6 V for 5–8 ms → 3V3 2.80 V (VB 3.4) / 2.90 V (VB 3.7). Fix
-     candidate **D3** Schottky across Q1 (BAT→SYS): 3.01 V at 3.7 V. Fast USB unplug is fine (≤ 0.1 V dip).
-  2. A 350 mA burst at VB 3.4 V → 3V3 ≈ 2.94 V (assumed 1 Ω LDO dropout) → cutoff may need 3.5 V (B3 decides).
-  3. The rev C ring hard switch gives a 9–21 A / ≈ 2 µs inrush and a 0.5–1.0 V SYS spike. Fix candidate **soft start**: R_PU 100 k,
-     10 k gate series, 4.7 nF gate–drain → 0.3–0.5 A, droop ≤ 63 mV, V_GS(on) −2.71 V at SYS 3.0 V.
-  4. Passes: no reverse current into BAT (≤ 1 µA) · Q1 off on external power · VIN_DET 2.59–3.55 V (only 52 mV under the 3.6 V
-     limit at 5.5 V USB-C) · GPIO1 ≤ 2.1 V on battery · Q2 fully on at SYS 3.0 V, 9–14 mV drop at 150 mA.
-  5. Full white on external power would overload D2 (1.8 A) and the Qi RX (2.3 A), so "ring off while VIN_DET HIGH" is safety-relevant.
-- O12 option B (ring switch, GPIO21) decided; not built (no FETs). Charging 500 mA (R_PROG 2.4 kΩ; kit fallback 2.33 kΩ).
-- O13 power path on paper (`schematics.md` §3.1), verify at B2b. O16 HX711 filter + cable rules §3.7. O18 thermal §3.8
-  (cell ≤ 42 °C pass, ≥ 45 °C abort; PLA contact ≤ 45 °C).
-- Bench SYS divider = 2 × 10 kΩ (≈ 190 µA → disconnect it for sleep-current runs). All numbers are `assumed`/`datasheet` until measured.
+- **Tier 0 (by 2026-12-01) = rev Z, zero purchase** (`schematics.md` §3.1.0): system on TP4056 OUT+ (SYS = VBAT ≤ 4.2 V),
+  no power path, ring always on SYS with firmware all-off, VIN_DET divider (1 k + 10 k / 2 × 10 k) from the TP4056 IN+ point,
+  SYS divider 3 + 3 × 10 kΩ on GPIO1, GPIO21 unconnected (reserved). USB-C charging only. All parts in hand.
+- **Charging: stock 1 A** (R_PROG 1.2 kΩ, no swap), termination 100 mA, ≈ 1.3 h, charger ≥ 2 A. First charge supervised,
+  stop at cell ≥ 42 °C. Qi charging = Tier 2 (RX and D1 overloaded at ≈ 1.1 A).
+- Thermal at 1 A on USB-C: TP4056 0.8–1.45 W (peak at the start of CC), base total ≈ 1.1–1.95 W, ΔT_air ≈ 6–16 K (assumed).
+- Pin map rev C in `schematics.md` §1 unchanged in function: GPIO0 IMU INT · 1 SYS ADC · 3 button · 4/5 I²C · 6 DIN ·
+  7 HX711 DOUT · 10 PD_SCK · 20 VIN_DET · 21 RING_EN (Tier 2 only). GPIO2/8/9 and 18/19 carry nothing external.
+- Tier 2 (documented, not built): rev C P-FET power path (§3.1.1), ring switch (§3.6), rev D D3 + soft start, Qi charging.
+- Bench plan reordered for Tier 0 (`bench_test_plan.md`): B0 → B1 → B4 → B5 → B7 → B2 (1 A) → **B2Z** (termination with a
+  38 mA load) → B3 → B6 → B8.3Z (USB-C charge in the PLA base) → B9. No scope: brownout counts (`esp_reset_reason()`, 20 trials).
+- DeviceMart parts arrived 2026-10-26. Measured so far: cell label + 3.93 V rest; TP4056 "4056 V107" with DW01A + FS8205A (visual).
+- SPICE set `electronics/sim/` (QSPICE-checked, ngspice not installed) applies to the Tier 2 circuit only.
 
 ## Open tasks
-- [ ] **Decision (user):** fit D3 and/or the ring soft start (rev D candidates). This adds 1 × 1N5819, 1 × 4.7 nF, 1 × 100 kΩ
-      (+ 10 kΩ from the kit) to O38
-- [ ] Run `ngspice -b` on both decks once ngspice is installed. Confirm the syntax and that the results match the QSPICE numbers
-- [ ] **B0** incoming inspection: envelopes → mechanical; TP4056 IN−/OUT− continuity; **B0.6 SuperMini VBUS→5V diode** (O14)
-- [ ] B2 R_PROG swap; B2.4 full-charge temperature log · B4 HX711 noise/linearity · B5 IMU axis (O29)
-- [ ] B6.1–3 ring capped + all-off current · obtain O38 parts (P-FET ×2, 2N7002, 1N5819 ×2–3, SOT-23 adapters, 2.4 kΩ, 100 kΩ)
-- [ ] After parts: B2b incl. **slow Qi fade** test (B2b.4b), B3 incl. **3V3 min under BLE bursts at 3.4/3.5 V**,
-      B6.4 incl. SYS/3V3 scope at the RING_EN edge, VIN_DET threshold (O35)
-- [ ] Replace the generic P-FET in `sim/models.lib` with the bought part's vendor model; rerun
-- [ ] B8 thermal in the PLA base; B9 interference + charge-induced zero drift · O2/C11 HX711 pocket height (B0.3)
+- [ ] **B0**, esp. B0.4 (IN+ solder point, CC resistors) and **B0.6 VBUS → 5V diode** (O14)
+- [ ] B2 1 A charge log (10 A jack, tape patches) · B2Z termination with load
+- [ ] B3 Tier 0 MVF current: **runtime risk**, estimate 43–62 mA always-awake → 14–20 h < 1-day target (§2.6)
+- [ ] B6 ring all-off current (sets runtime) · B8.3Z closed-base charge (R11, R20) · B9 drift after charging (COOLDOWN)
+- [ ] O2/C11 HX711 pocket height (B0.3) · harness plan for the Ø86 × 14 mm base (cut SuperMini headers, solder wires)
+- [ ] Tier 2 only: Qi with an input limit, power path, ring switch, rev D, ngspice run, vendor P-FET model
 
 ## Hard-won facts / gotchas
 - Strapping GPIO2/8/9: nothing may pull them LOW at reset. GPIO8 = blue LED, GPIO9 = BOOT.
 - Deep-sleep wake only on GPIO0–5; ADC1 only GPIO0–4. GPIO21 = UART0 TX toggles during ROM boot.
-- WS2812B V_IH = 0.7 × VDD: OK on battery (≤ 4.2 V), NOT on external power (SYS ≈ 4.4–5.3 V).
-- Never power the ring from the SuperMini 3V3 LDO. Never charge on the stock 1.2 kΩ R_PROG (1 A, ≈ 1.3 W).
-- Without the power path, do not charge with a load on TP4056 OUT (termination never sees the cell current alone).
-- A Schottky in the battery path costs ≈ 0.35 V → use the P-FET. On Qi, SYS ≈ 3.6–4.3 V → detect charging via VIN_DET, not the SYS ADC.
-- The Q1 handover speed is set by **C_IN × R_PD on IN+**, not by the 470 µF. A charging TP4056 drains C_IN quickly (fast
-  handover). A slow source fade or a terminated charger does not (slow handover on the body diode).
-- The rev C ring switch-on spike comes from **ESR × inrush**, not from charge sharing (60–90 mV). Wiring inductance helps on the real board.
-- Ring switch: drive DIN LOW before cutting ring power. Keep the 470 µF before the switch.
-- Sleep floor dominates runtime; active events ≈ 4 mAh/day. No metal near the Qi coil; no conductive pad toward the load cell.
-- Never connect SuperMini USB while SYS feeds its 5V pin (until B0.6).
+- WS2812B V_IH = 0.7 × VDD: OK whenever VDD ≤ 4.2 V → always OK in rev Z; NOT on rev C external power (4.4–5.3 V).
+- Never power the ring from the SuperMini 3V3 LDO.
+- Rev Z: average system load ≤ 50 mA while VIN_DET is HIGH (ring off, HX711 down) or the TP4056 never terminates.
+  Micro-cycling 4.05–4.2 V while plugged in is accepted.
+- **Rev Z wires SYS to the cell: flash only with the battery unplugged** (a SuperMini VBUS diode would charge the cell
+  directly from USB).
+- TP4056 has no input current limit: laptop USB ports sag or trip at 1 A. Use the meter's 10 A jack for charge current.
+- IR thermometer reads glossy pouch/IC low → measure on a tape patch.
+- VIN_DET at 5.5 V input = 3.55 V, only 0.05 V under the 3.6 V GPIO limit → no chargers above 5.5 V.
+- MVF build (BLE + sleep off) with the ring floor drains the cell in under a day unless current is trimmed.
+- Rev C (Tier 2): handover speed set by C_IN × R_PD on IN+; slow Qi fade sits on the Q1 body diode; ring inrush is ESR × inrush.
+- No metal near the Qi coil; no conductive pad toward the load cell; TP4056 ≥ 5 mm from the LiPo (assumed).
 - Long OneDrive paths break QSPICE/Windows exes → run sims from `%TEMP%\sbsim` / `%TEMP%\sbq`.
 
 ## Key files
-- `electronics/proposals/custom_pcb_feasibility.md`: Feasibility study for custom carrier PCB (architecture, costs ₩35k–₩75k, wiring replacement, timeline)
-- `electronics/schematics.md`: pin map (§1), power budget (§2), power path + sim findings (§3.1), ring switch + soft start (§3.6), HX711 (§3.7), thermal (§3.8)
-- `electronics/components_datasheets.md`: tagged parameters, lab-bin list, P-FET selection rule (§8)
-- `electronics/bench_test_plan.md`: Day 1 table, B0–B9 (B2b.4 slow-fade, B3 burst-dropout, B6.4 switch-on scope added)
-- `electronics/sim/`: `README.md` (how to run, criteria, limits), `power_path.cir`, `ring_switch.cir`, `models.lib`, `run_checks.py`
+- `electronics/schematics.md`: pin map (§1), power budget + 1 A charging (§2), rev Z (§3.1.0), rev C Tier 2 (§3.1.1),
+  ring switch Tier 2 (§3.6), HX711 (§3.7), thermal at 1 A (§3.8)
+- `electronics/bench_test_plan.md`: Tier 0 order, gotchas, B0–B9 (B2Z new, Tier 2 steps marked)
+- `electronics/components_datasheets.md`: tagged parameters, kit parts, Tier 2 parts list (§8)
+- `electronics/sim/`: Tier 2 power-path and ring-switch decks, `run_checks.py`
+- `electronics/proposals/custom_pcb_feasibility.md`: custom carrier PCB study (not pursued for Tier 0)

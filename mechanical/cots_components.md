@@ -13,20 +13,19 @@ DeviceMart numbers are carried over from the earlier catalog; check them against
 | E01 | ESP32-C3 SuperMini (15193215) | ~22.5 × 18, ~12 tall with soldered headers | Part 4 pocket 18.5 × 23 × 1 | `COTS_ESP32_C3_SuperMini` | assumed |
 | A01 | WS2812B 24-LED ring (1326932) | OD 86, **ID 71**, 2.8 | On Part 5, under Part 2; Part 4 spigot Ø70 | `COTS_WS2812B_Ring_86x72` (file name is old; geometry per listing) | assumed (listing) |
 | A02 | 1027 coin ERM | Ø10 × 2.7 | **Dropped 2026-10-17** — pocket removed in v4.1 | `COTS_ERM_1027` (unused) | dropped |
-| P01 | Qi 5 V 1 A RX/TX set (12242275) | RX coil ≈Ø40 × 1.2; **RX PCB unknown** | Coil in Part 5 underside recess Ø49 × 1.5; PCB pocket missing (O1) | `COTS_Qi_Receiver_Coil` | open |
-| P02 | TP4056 USB-C (14480641) | 27.5 × 16.5 | Part 5 pocket 18.5 × 28.5 × 6.2, USB-C window +Z | `COTS_TP4056_Module` | assumed |
+| P01 | Qi 5 V 1 A RX/TX set (12242275) | RX coil ≈Ø40 × 1.2; **RX PCB unknown** | Coil in Part 5 underside recess Ø49 × 1.5; PCB pocket missing (O1). **Tier 2 only** (2026-11-03): Tier 0 charges from USB-C | `COTS_Qi_Receiver_Coil` | open |
+| P02 | TP4056 USB-C "4056 V107" (14480641) | 27.5 × 16.5; height incl. USB-C receptacle **to measure**. Charges at the **stock 1 A** (2026-11-03, USB-C only): dissipation (5 V − V_bat)·1 A ≈ **0.8–2.0 W** (2.0 W at V_bat 3.0 V) | Part 5 pocket 18.5 × 28.5 × 6.2 under the load-cell live end, USB-C window +Z. Next CAD round: E-6 (stand-offs + vent, `v4_design_review.md` §13.8) | `COTS_TP4056_Module` | assumed |
 | P03 | LiPo TW102050 1000 mAh (1376863) | 50 × 20 × 10 (+ PCM) | Part 5 pocket 56 × 22 × 10.5, centred | `COTS_LiPo_TW102050` | assumed (listing) |
-| B01 | Tactile tare button | Ø7.2 port | Part 5 +X port, switch pocket 8 × 8 × 12 | — | assumed |
-| M01 | Tumbler | Ø70–73 at the grip zone (≈27 mm above its base); PLA cradle needs OD ≳ 72 with contact ID 74 (H1, §12) | On the floor tray (Y 43), gripped by the groove element (TPU ring dropped 2026-10-26) | `COTS_Tumbler_500mL` (not in v4 assembly) | assumed |
+| B01 | Tactile tare button: **kit 12 × 12 mm** (user 2026-11-03, O37) | body + plunger height **to measure** | Part 5 +X port Ø7.2, pocket 8 × 8 × 11.2 (v4.1) **too small**: enlarge in the next CAD round | — | open |
+| M01 | Tumbler | Ø70–74.6 accepted by the v4.3E cup; OD at 17–25 mm above its base sets the sleeve (gauge rings, T3) | v4.3E: stands on the sleeve floor (Y 43.2), gripped by the 8 sleeve crush ribs; sleeve rebuilt with `--tumbler-od <D>` | `COTS_Tumbler_500mL` (not in v4 assembly) | assumed (default D 72.0) |
 
 ## Fasteners and hardware
 
 | Item | Qty | Use | Status |
 |---|---|---|---|
-| M5 × 10 SHCS | 1 | load-cell fixed end, from below (max ≈18 long) | **to buy** (not in the order, O38) |
-| M4 × 10 SHCS | 2 | cradle → live end, from the tumbler floor (max ≈15 long) | **to buy** (not in the order, O38) |
-| M3 kit (16034645): stainless SHCS M3, 12 lengths 4–30, + M3 nuts | 1 kit | M3 × 16 ×4 Part 5 → Part 4; M3-only load-cell option (`proposals/m3_only_fixings.md`) | **arrived 2026-10-26**; lengths, nut size and washers (none listed) not checked. SHCS only, so no low-head screws |
-| M3 washers ISO 7089 (Ø7) ×2, ISO 7093 (Ø9) ×1 | — | only for the M3-only load-cell option | **to buy if that option is chosen** (unless the kit has them) |
+| M5 × 10 SHCS | 1 | load-cell fixed end, from below (max ≈18 long) | **in hand (2026-11-03, O40 closed)**; cell thread still to check at B0 |
+| M4 × 10 SHCS | 2 | cradle → live end, from the cup floor with the sleeve out (max ≈15 long) | **in hand (2026-11-03)**; cell thread still to check at B0 |
+| M3 kit (16034645): stainless SHCS M3, 12 lengths 4–30, + M3 nuts | 1 kit | M3 × 16 ×4 Part 5 → Part 4 | **arrived 2026-10-26**; lengths, nut size and washers (none listed) not checked. The M3-only load-cell study (`proposals/m3_only_fixings.md`) is history |
 | AMTEC Spredsert M3 × 5 press-in insert (1067969) | 10 (4 used) | Part 4 bosses, Ø4.2 × 6 pilot | **arrived 2026-10-26**; OD/length not measured; hole size to verify (O5) |
 | Non-slip foot | 1 | Part 5 underside groove R38–40.5 × 1.2 | TPU foot ring (5F) **dropped 2026-10-26 (all-PLA)**. Proposal: COTS NBR O-ring CS 2.0, ID ≈ 74–75 in the groove, or self-adhesive rubber feet (`v4_design_review.md` §12.2) — **to buy if approved** |
 | Grip element in the finger-tip groove | 1 | replaces the TPU grip ring 1C | **Proposal:** COTS NBR-70 O-ring, CS 1.5 / 2.0 / 2.5 chosen from the tumbler OD, ID ≈ 72.5–75 (§12.2) — **to buy if approved** |

@@ -1,6 +1,6 @@
 # SmartBottle — Wokwi simulation (digital side only)
 
-**Status (2026-10-28):** files written, sim build compiles, `diagram.json` / scenarios / `wokwi.toml` parse.
+**Status (2026-11-03):** optional (Tier 0 is bench-first). Files written, sim build compiles, `diagram.json` / scenarios / `wokwi.toml` parse.
 **Never run:** no wokwi-cli, VS Code extension or Wokwi account was available. Everything marked
 **verify in Wokwi** is from memory of the Wokwi part docs, not checked.
 
@@ -13,9 +13,9 @@
 | Button debounce, short press (progress), long press (tare, NVS write) | Real ADC nonlinearity and eFuse calibration (the pot is an ideal 0–3.3 V source) |
 | IMU rest gate and tilt gate (move the MPU-6050 sliders) | MPU-6050 motion interrupt on GPIO0 (probably not modelled; the 1 s software check covers it) |
 | Classifier: baseline, DRINK, REFILL, drift, disturbance (HX711 weight slider) | Current draw, ring current cap in mA, light/deep-sleep currents, battery runtime |
-| Charging lock + 120 s cool-down (VIN_DET slide switch) | BLE (Wokwi has no BLE radio; the sim build never starts it) |
+| Charging lock + cool-down rule: ≥ 120 s, exit when two 60 s rest readings differ < 0.5 g, max 20 min (VIN_DET slide switch) | BLE (Wokwi has no BLE radio; the sim build never starts it) |
 | Battery states NO_SENSE / BATTERY / LOW_BATT / shutdown (pot on GPIO1) | Light sleep (disabled in the sim build), the real deep-sleep wake |
-| RING_EN on/off (LED on GPIO21), ring colours/animations | ROM boot blip on GPIO21 is shown but its electrical effect is not |
+| Ring colours/animations; RING_EN LED on GPIO21 only with `-DSMARTBOTTLE_HW_REV_C` (default rev Z never drives GPIO21) | ROM boot blip on GPIO21 is shown but its electrical effect is not |
 
 ## 2. Board and wiring
 
@@ -75,12 +75,13 @@ cd %TEMP%
 "C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe" compile ^
   --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc --warnings all ^
   --build-property "compiler.cpp.extra_flags=-DSMARTBOTTLE_SIM" ^
-  --output-dir "<FW>\sim\build" "<FW>\src\SmartBottle"
+  --build-path "%TEMP%\sbb_sim" --output-dir "<FW>\sim\build" "<FW>\src\SmartBottle"
 ```
 
 This writes `build/SmartBottle.ino.merged.bin` and `build/SmartBottle.ino.elf`, the paths in `wokwi.toml`.
 `build/` is generated; do not flash it to real hardware (BLE off, sim scale). The hardware build is the same command
-without `--build-property` and `--output-dir`.
+without `--build-property` and `--output-dir`. Add `-DSMARTBOTTLE_HW_REV_C` inside the same property
+(space-separated) to see the RING_EN LED switch.
 
 ## 5. Run
 
@@ -112,5 +113,5 @@ weight, the slide switch and the potentiometer. Treat these as manual until chec
 | Sip | baseline at 500 g → set 450 g → move the IMU (accel X 0.3, then 0) | `[EVT] DRINK 50.0 mL` (exact value depends on the counts/g) |
 | Refill | 450 g → 700 g → move the IMU | `[EVT] REFILL ...` |
 | Drift | change the weight by 5 g, do not move the IMU, wait 60 s | `[EVT] drift ... absorbed` |
-| Charging | slide `vin1` to 3V3 → back | `[FSM] ... -> CHARGING`, `COOLDOWN`, after 120 s `cool-down done` |
+| Charging | slide `vin1` to 3V3 → back, do not touch the weight | `[FSM] ... -> CHARGING`, `[THERM] charge`, `COOLDOWN`, `[THERM] cool` every 60 s, at 120 s `cool-down done ... (weight stable)` |
 | Low battery | pot to ≈ 1.6 V for > 5 s | `[PWR] VBAT below shutdown limit`, `[SIM] deep sleep emulated`; button restarts |

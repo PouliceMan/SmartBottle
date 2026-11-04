@@ -44,7 +44,7 @@ Overall: Ø86 × 72 mm to the finger tips; 78.5 mm to the collar top when open.
 | 1D Floor tray (v4.2) | TPU | OD 75.8, 1.0 floor and wall, 5.0 tall; covers the M4 heads |
 | 2 Diffuser | PLA, natural/translucent (assumed; PETG unavailable) | unchanged v3 part |
 | 4 Mid-chassis | PLA | 3 mm wall (R36.5–39.5), 2 mm floor; fixed-end pedestal with one M5 clearance hole + Ø10 × 5 counterbore from below; overload stop under the live end; fixed-end wall window 13.2 × 7.5; live-end U-notch; L-shaped bayonet keyways; 4 insert bosses Ø9 with Ø4.2 × 6 pilots; IMU boss + 2 Ø2 pins; ESP32 pocket 18.5 × 23 × 1; wire holes; LED-ring wire notch |
-| 5 Baseplate | PLA | TW102050 pocket 56 × 22 × 10.5 (centred); TP4056 pocket 18.5 × 28.5 × 6.2 to the +Z wall; HX711 pocket 36 × 23 × 4 on −Z; ERM Ø10.2 × 2.8 pocket; tactile-switch pocket 8 × 8 × 12; underside: Qi recess Ø49 × 1.5, non-slip groove (R38–40.5 × 1.2), 4 × M3 clearance + Ø6.5 × 3.2 head recesses on PCD Ø59.1; USB-C window 9.5 × 4 (+Z), button port Ø7.2 (+X) |
+| 5 Baseplate | PLA | *(as built in v4.1/v4.2, used unchanged by v4.3E)* TW102050 pocket 56 × 22 × 10.5 (centred); TP4056 pocket 18.5 × 28.5 × 6.2 to the +Z wall (under the live end); HX711 pocket 36 × 23 × 4 on −Z; ERM pocket **removed in v4.1**; tactile-switch pocket 8 × 8 × 11.2 (**too small for the kit 12 × 12 switch, O37**); underside: Qi recess Ø49 × 1.5, non-slip groove (R38–40.5 × 1.2), 4 × M3 clearance + Ø6.5 × 3.2 head recesses at (±21.6, ±20.9), PCD Ø60.1; USB-C window 9.5 × 4 (+Z), button port Ø7.2 (+X) |
 
 ## 3. Load path and clearances (the weighing junction)
 
@@ -91,7 +91,7 @@ Assumptions: fingers treated as straight cantilevers fixed at the threaded band,
 | 3 No lift-off stop | **Added** bayonet keys — but see N1. |
 | 4 Load-cell geometry unverified | Real 80 mm cell modelled from the listing; **measure on arrival**. |
 | 5 Battery mismatch | **Resolved:** Part 5 grown to 14 mm for TW102050. |
-| 6 Qi coil under LiPo | **Open:** 2.0 mm of PLA between the coil recess and the battery pocket; ferrite backing must be confirmed. |
+| 6 Qi coil under LiPo | **Deferred to Tier 2 (2026-11-03):** Tier 0 charges from USB-C only, so the coil is not fitted. Still open for Tier 2: 2.0 mm of PLA between the coil recess and the battery pocket; ferrite backing must be confirmed. |
 | 7 Condensation path | **v4.2:** the ring diverts run-down water out through the finger slits; the floor tray catches the rest; O17 drip edge on the skirt. Not tested (T5). |
 | 8 HX711 seat | **Resolved in CAD:** Part 5 pocket on −Z (proposed to close O2 after measuring). |
 | 9 ERM in static base | **Open (O3):** pocket kept in Part 5. |
@@ -351,7 +351,7 @@ reach R39.3. At D = 74.6 the pads have zero height, so the script refuses a larg
 - **Assembly order:** Part 5/4 + load cell as in v4.2 → cradle bayonet (−12° in, +12° to lock) → **live-end screws from the cup floor
   with the sleeve out** → sleeve (lugs into the slots, push, turn CCW) → tumbler. The hex key goes straight down the Ø79 bore:
   30 mm from the rim to the floor plus the 4.2 counterbore, so use a key arm ≥ 40 mm long (3 mm hex for M4 ISO 4762).
-- **M3 compatibility (D2 open):** the cradle side takes an M3 without changes. The Ø4.5 hole clears it, and the Ø7.9 × 4.2
+- **M3 compatibility (history: M4/M5 are in hand and used since 2026-11-03, O40 closed):** the cradle side takes an M3 without changes. The Ø4.5 hole clears it, and the Ø7.9 × 4.2
   counterbore holds an M3 SHCS (dk 5.5, k 3.0) on an ISO 7089 Ø7 × 0.5 washer: the stack is 3.5, so the head sits 0.7 below the floor
   and the sleeve still sits flat. The washer is mandatory (`proposals/m3_only_fixings.md` §5). Location is then only ±0.5 radial
   (washer in the counterbore, M3 in Ø4.5). That uses up half of the 0.9–1.0 skirt clearances, so centre the cradle before tightening
@@ -412,4 +412,22 @@ from vertical, lugs on the bed, 0.4 bottom chamfer against elephant foot.
 - **E-2** Sleeve-lock feel: the 0.2 pad clearance and the 0.3/0.5 lug clearances are FDM guesses. Adjust `PAD_CLEAR` / `SLOT_CLEAR` after the first fit.
 - **E-3** No detent against a CW twist (unlock). Add a 0.3 radial detent bump in the pocket if the sleeve unlocks in use.
 - **E-4** Drip path through the Ø4.5 holes (T5).
-- **E-5** D2: an M3 at the live end needs the Part 4 pad notch (not in Part 4 v4.2). Buy the M4 screws or change Part 4.
+- **E-5** Closed 2026-11-03: M4/M5 screws are in hand and used at the load cell (O40). The M3-only study is history.
+- **E-6 (next CAD round) — TP4056 at 1 A.** The prototype charges at the stock 1 A from USB-C only (2026-11-03). Dissipation
+  (5 V − V_bat)·1 A ≈ 0.8–2.0 W. The pocket sits under the live end: 2.0 PLA (Part 4 floor, Y 14–16) plus ≈ 6 air to the cell
+  (Y 22), so O18's ≥ 3 mm gap holds, and the overload pad (Z 20–32) is the only PLA column above it.
+  *Order-of-magnitude estimate, all values assumed:* board ↔ still air 1/(h·A) with h ≈ 10 W/m²K and A = 2 × 27.5 × 16.5 mm² gives
+  ≈ 110 K/W; conduction through the 7.8 mm PLA pocket floor (k ≈ 0.15 W/m·K, ≈ 450 mm² contact) is ≈ 100 K/W. A PCB lying on the
+  PLA can therefore run far above 50 °C, which would break R20 locally (and the TP4056 may thermally limit its current: check the
+  datasheet). Whole base: outer area ≈ 0.022 m² → ≈ 5.7 K/W, so ΔT ≈ 11 K at 2 W, with a time constant ≈ 15 min (≈ 165 J/K): the
+  load cell needs well over 120 s after charging to settle (firmware COOLDOWN).
+  Proposed change: **1.5 mm rib stand-offs** under the PCB (pocket deeper by 1.5 if the measured module height needs it), a
+  **vent grille in the +Z wall next to the USB-C window**, no PLA touching the IC. A quick test variant can use Orca negative parts
+  for the vent slots. Acceptance: **B8 log, pocket floor and Part 4 floor underside ≤ 50 °C** (R20); fallback 0.5 A input limit.
+- **E-7 (next CAD round) — tare switch:** enlarge the Part 5 switch pocket for the kit 12 × 12 switch (O37). Measure the body and
+  plunger height first.
+- **O44 option (not decided) — wiring fit.** The Ø86 × 14 base has no pocket for a perfboard or the Qi RX, the SuperMini is ≈ 12 tall,
+  and a stray wire touching the cradle or the cell shunts the load. Options for the next CAD round: (a) one open electronics bay
+  instead of the tight pockets, (b) Part 5 height 14 → 20 (one parameter), (c) a connector between Part 4 and Part 5 so the halves
+  separate for debugging (the team solders wires straight onto the boards; no Dupont, no fine SMD). Build the harness on the printed
+  Part 5 first, then decide.

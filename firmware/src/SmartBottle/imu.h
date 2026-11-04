@@ -27,6 +27,7 @@ class Imu {
 
   bool consumeMotionInterrupt(); // reads + clears the latched INT_STATUS (INT pin goes LOW again)
   void sleep();                  // MPU-6050 sleep mode (shutdown)
+  bool readTempC(float& c);      // die temperature (thermal proxy, IMU_TEMP_LOG); false if unavailable
 
  private:
   bool readAccel(float a[3]);

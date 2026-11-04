@@ -15,7 +15,9 @@
 | ≤2026-10-26 | DeviceMart order received | **Arrived**; nothing printed yet |
 | **2026-10-26** | **Stage 2 day 1 (no printing):** B0 incoming inspection incl. load-cell hole check for M3, bench B1/B7/B5/B4/B6 on USB, B2 if a soldering station is free; decisions O39–O41. Live checklist + results: https://claude.ai/artifact/XfJxBAatWybw56hSa6oNpb (db collection `progress`, one doc per step id) | In progress |
 | **2026-10-28** | **First print, 3 × H2S, 3 h slot:** plates A/B/C of v4.3E (operator sheet, archived: `mechanical/archive/print/TODAY_2026-10-28.md`), then gauge-ring fit test → sleeve rebuild to the real tumbler OD | In progress |
-| After FETs arrive | B2b power path, B3 battery MCU, ring switch, main sketch on battery | Blocked on parts (O38) |
+| After FETs arrive | B2b power path, B3 battery MCU, ring switch, main sketch on battery | **Superseded 2026-11-03:** Tier 0 needs no FETs (§2.5); this is Tier 2 only |
+| **2026-12-01** | **Tier 0 prototype complete** (§2.5): assembled base on battery, USB-C charging, weighing + tare + ring, MVF firmware | Target (user, 2026-11-03) |
+| Course final demo / report | Date not known yet | **Unknown: user to supply** |
 
 ---
 
@@ -34,7 +36,7 @@ Rows marked *(v4.2)* describe the collet fallback only; v4.3E replaces the colle
 | CAD tool | **SolidWorks 2025, driven by Python** (current: `mechanical/scripts/build_smartbottle_v4_3E.py`, built on the v4.2/v4.1/v4/v3 builders). **Onshape is no longer used.** |
 | Outer diameter | Ø86 mm |
 | Base (Part 5) height | 14 mm (grown to fit TW102050 battery) |
-| Total height | 72 mm at finger tips; collar top 78.5 open / 72.5 clamped |
+| Total height | **72.0 mm (v4.3E cup rim)**. *(v4.2 fallback: 72 at finger tips; collar top 78.5 open / 72.5 clamped)* |
 | Grip *(v4.2)* | Adjustable collet: 12 fingers × 1.8 mm × 20 mm, 20° cone, RH thread P3, **PLA**. The TPU grip ring is dropped; proposal (O39): **NBR O-ring in the unchanged finger-tip groove** (CS 1.5/2.0/2.5 → contact ID ≈74.2/73.2/72.2, chosen from T3). Grip range ≈Ø70.3–73.6 (design); PLA hard constraints H1–H4 in `mechanical/custom_parts_dfm.md` |
 | Load cell | VLT-LCS002, real size **80 × 12.7 × 12.7 mm**, fixed end **M5**, live end **M4** |
 | Overload stop | 0.35 mm gap under live end (measured in v4.2 assembly: 0.350) |
@@ -43,8 +45,8 @@ Rows marked *(v4.2)* describe the collet fallback only; v4.3E replaces the colle
 | Current CAD | **v4.3E concept E** (2026-10-28): `build_smartbottle_v4_3E.py`. v4.2 lower half (boss face 12.70, keys, skirt, M4 counterbores, O31 scallop) + rigid PLA cup (bore Ø79, wall 3.5) + swappable sleeve (8 crush ribs, 0.25 interference, twist-lock lugs, 0.4 play), default ID Ø72.0; rebuild `--tumbler-od <OD>`. 0 interferences, gaps 0.350 / 0.400 / 1.000 / 1.000. Height 72.0. Exports `cad_models/exports/v4.3E/`. Parts 1B collar / 1C grip ring / 1D tray not used. v4.2 kept as fallback |
 | Materials | **All printed parts PLA** (user decision 2026-10-26; no ASA, no TPU). Elastomer functions move to COTS O-rings / rubber feet (O39, to buy) |
 | Parts *(v4.2)* | Part 1 Cradle, Part 1B Clamp collar, Part 1C grip element (**pending O39**: NBR O-ring proposed), Part 1D floor tray (PLA, same STL, pending approval), Part 2 Diffuser ring (v3 file reused), Part 4 Mid-chassis, Part 5 Baseplate, Part 5F foot element (**pending O39**: O-ring CS 2.0 or 4 rubber feet), test parts: insert coupon, PLA groove coupon. TPU test plate dropped |
-| Print projects | **Today (2026-10-28), 3 × H2S, `build_print_projects_v4_3E.py`:** A cradle 2 h 44 / 66.2 g (3 walls, 15 %, 0.10 at 12.4–13.0, 0.28 above 23.4) · B Part 5 + diffuser + insert coupon + gauge Ø70.0–71.5, 2 h 38 / 60.9 g · C Part 4 + sleeve Ø72 + gauge Ø72.0–74.0, 2 h 24 / 60.8 g · spare sleeve-only ≈49 min. Times are Orca estimates incl. ≈6 min simulated start, excl. real heat-up/calibration. Verified in G-code: cradle 12.70 and Part 4 7.65 on layer tops. v4.2 PLA set (5 projects) kept in `mechanical/print/`, ASA/TPU in `mechanical/archive/print/` |
-| Fixings | M4×10 ×2 / M5×10 ×1 **not bought**. M3-only study (`mechanical/proposals/m3_only_fixings.md`): **feasible with changes but degraded** — one M3 + nut + washer per end only (fixed Z −20: no CAD change, M3×18 max, Ø9 washer; live Z +20: M3×20, Part 4 pad notch + nut access), ≈500 N preload at 0.3–0.4 N·m, PLA bearing limits the joint, live-end yaw held only by friction (≈0.3 N·m). Blind cell holes would rule it out. Recommendation: M3 for bench/first fit, buy M4/M5 for the product (O40) |
+| Print projects | First print 2026-10-28 on 3 × H2S (`build_print_projects_v4_3E.py`): A cradle · B Part 5 + diffuser + insert coupon + gauges Ø70.0–71.5 · C Part 4 + sleeve Ø72 + gauges Ø72.0–74.0; spare sleeve-only project. **Results not recorded (O45).** Post-print tests and assembly order: `mechanical/print/TEST_SHEET_v4.3E.md`. Slicer data: `custom_parts_dfm.md` §1.5 |
+| Fixings | **M4/M5 in hand (2026-11-03):** M5×10 at the fixed end, M4×10 ×2 at the live end, fitted before the sleeve. The M3-only study (`mechanical/proposals/m3_only_fixings.md`) is history. Still measure the cell threads at B0 |
 
 ### 2.3 Electronics
 | Item | Value |
@@ -53,12 +55,26 @@ Rows marked *(v4.2)* describe the collet fallback only; v4.3E replaces the colle
 | Weighing | VLT-LCS002 1 kg + HX711 module (35 × 22 mm) |
 | IMU | MPU-6050 (GY-521), I²C |
 | Light | WS2812B 24-LED ring, **ID 71 mm** |
-| Power | TW102050 LiPo 1000 mAh (50 × 20 × 10) · TP4056 USB-C (27.5 × 16.5) · Qi 5 V 1 A set (coil ≈Ø40, RX PCB size unknown) |
+| Power | TW102050 LiPo 1000 mAh (50 × 20 × 10; label: 3.7 V 1000 mAh 3.7 Wh, no charge rating; 3.93 V rest on 2026-11-03) · TP4056 USB-C "4056 V107" with DW01A + FS8205A protection (27.5 × 16.5), **stock 1 A** · Qi 5 V 1 A set (coil ≈Ø40, RX PCB size unknown; Tier 2 only) |
+| Power architecture | **Tier 0 = "rev Z", zero purchase:** system runs from TP4056 OUT (no P-FET power path), ring always powered from SYS = VBAT with firmware all-off, VIN_DET divider kept (kit resistors), no ring switch (GPIO21 unconnected but reserved), USB-C charging only. Rev C power path + ring switch stay documented as Tier 2 |
+| Tare switch | Kit 12 × 12 mm tactile switch (user 2026-11-03); Part 5 pocket to be enlarged in the next CAD round |
+| Soldering capability | Wires soldered directly to module pads/headers: yes. Fine-pitch / 0603 SMD rework: no. Designs must not require it |
 | OLED | **Dropped** (2026-10-12) — no exterior surface left |
 | Buzzer | **Not allowed** (silent product requirement) |
 
 ### 2.4 Budget
-₩300,000 cap · DeviceMart order ₩83,916 (incl. dropped OLED ₩10,780) · planned extras ₩6,000 (**estimate**: M4×10 ×2, M5×10 ×1, shipping ₩3,000, which is ₩0 if bought in person; filament from lab stock) · reserve ₩210,084 (estimate). Lab-bin parts (FETs, diodes, adapters, resistors) ≤ ₩4,500 if all must be bought → worst-case reserve ₩205,584 (estimate). O-rings for O39 not yet priced. Source: `procurement/bom_financial_schedule.md` (`sync_bom.py`).
+₩300,000 cap · DeviceMart order ₩83,916 (incl. dropped OLED ₩10,780) → reserve after order 1 ₩216,084 · M4/M5 screws in hand, ≈₩3,000 (**estimate**, cost not recorded) → reserve ₩213,084 (estimate) · Tier 0 buys no further electrical parts · Tier 2 optional parts ≤ ₩4,400 → worst case ₩208,684 (estimate). Filament from lab stock. Source: `procurement/bom_financial_schedule.md` (`sync_bom.py`, updated 2026-11-03).
+
+### 2.5 Build target: tiers (user, 2026-11-03)
+Aim for an easy target first and build on it if time allows. Each tier must keep the next one possible (pins GPIO20/21 reserved, firmware feature flags, CAD parametric). CAD is **not frozen**: the sleeve lock is still being iterated.
+
+| Tier | Content | Target |
+|---|---|---|
+| **0 (MVP)** | v4.3E base assembled with the real tumbler; battery powered, USB-C charging at 1 A; rev Z power; HX711 weighing with button tare (long press) and progress on the ring (short press); drink/refill events in the serial log; firmware `SMARTBOTTLE_MVF` build (BLE and sleep off, IMU optional; without the IMU a degraded load-cell-only rest gate is used and TC-S02 is not claimed), default hardware rev Z (`-DSMARTBOTTLE_HW_REV_C` = Tier 2). Tests: TC-I01, M01, M06, S01, P01 (USB), P02, U01 | **2026-12-01** |
+| 1 | IMU rest gating tuned (TC-S02, K01, E01); BLE events shown in nRF Connect (no custom app); light sleep; daily total in NVS | if time |
+| 2 | Qi charging; rev C power path + ring switch (needs FETs/diodes, SOT-23 work) for ≈8-day runtime; custom app | stretch |
+
+Requirements relaxed for Tier 0 (systems to apply): R18 runtime → measure and report, target ≥ 1 day; Qi parts of R11/R17/R20 → Tier 2; drop test (TC-M05 drop) last or omitted; TC-M08 hot fill simplified.
 
 ---
 
@@ -96,6 +112,8 @@ Rows marked *(v4.2)* describe the collet fallback only; v4.3E replaces the colle
 | 2026-10-28 | **Concept E (swappable crush-rib sleeve in a rigid PLA cup) is the cradle for the first print** (user request). Removes the PLA finger-root risk (H3/H4) and the collar/grip ring. Sleeve is sized to the tumbler by gauge rings + one-command rebuild. 3 walls on the cradle accepted to fit the 3 h slot (4 walls = 2 h 48) | All-PLA collet margin poor (≈52 MPa vs 30–40 MPa); 3 h printer slot |
 | 2026-11-03 | Remove all Onshape tooling from the project (user); folder cleanup Phase A before sharing the project with the group on GitHub. Phase B (same day, `mechanical/` only, `proposals/` untouched): one `mechanical/archive/`, superseded v4.0/v4.1/v2/v3 CAD + exports archived, slide images → `presentation/cad_infographics/` + `presentation/renders/`; v4.3E (13/13) and v4.2 (15/15) assemblies open with 0 missing references | Onshape was inefficient and unused since 2026-10-17; its keys must never reach a shared repo |
 | 2026-11-03 | **Group repository:** git repo in this folder, history database outside OneDrive at `C:\dev\git\SmartBottle.git` (`.git` is a pointer file); to be published as a private GitHub repo. Group members dong-hoon, kyung-won, min-Joo write only in `team/members/<name>/`; `team/shared/` (GOALS, DECISIONS, ALIGNMENT) changes only by PR approved by all; `/team-sync` skill writes the alignment report. Setup guide `team/SETUP.md` | Shared view of everyone's work without editing each other's files; OneDrive can corrupt a `.git` folder |
+| 2026-11-03 | **Prototype charges at the stock 1 A (R_PROG 1.2 kΩ kept)** (user); supersedes the 2026-10-17 500 mA decision for the prototype. Conditions: the first charge is supervised with a cell-temperature log and stopped at ≥ 42 °C (R11); charge from USB-C, not Qi, until B8 has run (Qi RX is 5 V 1 A); weighing stays locked while charging (O24/O28). Fallback if a condition fails: limit the input current to 0.5 A (bench supply) or swap R_PROG to 2.4 kΩ. Cell label read 2026-11-03: TW102050 3.7 V 1000 mAh 3.7 Wh, KC mark, no charge-current rating printed; rest voltage 3.93 V | The team cannot rework the 0603-size R_PROG with the lab tools. 1 A = 1C, a common maximum for pouch LiPos (generic, not datasheet); a prototype sees few cycles. Heat ≈ 1.3 W in the TP4056 near PLA and the load cell is handled by the lock and the B8 test |
+| 2026-11-03 | **Tiered build target (§2.5), Tier 0 by 2026-12-01; zero-purchase "rev Z" power architecture; Qi charging moved to Tier 2; no custom app (nRF Connect for Tier 1); MVF firmware build; 12 × 12 kit tare switch; M4/M5 screws in hand (O40 closed: M4/M5); CAD not frozen** (user) | Expert feasibility review 2026-11-03: Qi at 1 A overloads the RX (≈1.1 A) and gives 2.2–3.8 W in the base; power path and ring switch need SOT-23 work and a scope to validate; no app exists; 4 weeks left. Cost of rev Z: runtime ≈1–3 days instead of ≈8 (ring quiescent ≈12–24 mA, assumed) |
 
 ---
 
@@ -108,7 +126,7 @@ The onboarding pass on 2026-10-17 resolved C1–C8: the Onshape, 52 mm, PETG, OL
 | C9 | `procurement/bom_financial_schedule.md` §2.1 | Lists P5 "silicone thermal pad over the Qi coil", but O18 decided no conductive pad; P-FET ×2 + 2N7002 are missing from the BOM | **closed 2026-10-26** |
 | C10 | `electronics/bench_test_plan.md` B2.4 / B8 vs R11 / TC-P01 | Cell temperature limit 45 °C vs requirement 42 °C. R11 (42 °C) wins | **closed 2026-10-26** |
 | C11 | `interfaces.md` §1 / CAD (HX711 pocket 4 mm) vs O18 guidance (5 mm) | Settle with the measured module height (B0.3) | mechanical + electronics |
-| C12 | Tare switch: lab-kit tactile switches are 12 × 12 mm; Part 5 pocket is 8 × 8 × 11.2 | Kit switch for the breadboard only; buy a 6 × 6 tall-plunger switch or change the pocket (O37) | mechanical + systems |
+| C12 | Tare switch: lab-kit tactile switches are 12 × 12 mm; Part 5 pocket is 8 × 8 × 11.2 | Decided 2026-11-03: change the pocket for the 12 × 12 switch (O37) | mechanical |
 | C13 | `electronics/STATUS.md` still asks for the O12 runtime decision | Decided 2026-10-19 (option B) | **closed 2026-10-26** |
 
 ---
@@ -123,8 +141,8 @@ The onboarding pass on 2026-10-17 resolved C1–C8: the Onshape, 52 mm, PETG, OL
 | O5 | AMTEC Spredsert hole size → print a test coupon | mechanical |
 | O7 | Monday presentation content | orchestrator |
 | O8 | Both stops are unloaded design values. Measure the load cell's deflection at 1 kg (Stage 2), then retune the 0.35/0.4 mm gaps | mechanical + bench |
-| O13 | **Safety:** power path designed (P-FET + 1N5819, `schematics.md` rev C); verify at bench step B2b. Buy the P-FETs/diodes if the lab bins don't have them | electronics |
-| O42 | **Simulation (2026-10-28), not run in ngspice/Wokwi yet:** `electronics/sim/` (SPICE, cross-checked in QSPICE + `run_checks.py`) found (a) slow Qi loss → 3V3 dips to 2.8–2.9 V for 5–8 ms via the Q1 body diode; fix candidate D3 1N5819 across Q1; (b) ring switch-on inrush 9–21 A / 2 µs, SYS droop 0.5–1.0 V; fix candidate soft start (100 kΩ pull-up, 10 kΩ gate R, 4.7 nF C_GD). Also marginal: 3V3 at 2.94 V on a 350 mA radio burst at 3.4 V cell; GPIO20 52 mV under 3.6 V at 5.5 V USB. **Rule:** ring off while VIN_DET HIGH (full white on external power overloads D2/Qi RX). `firmware/sim/` = Wokwi digital sim (`-DSMARTBOTTLE_SIM`). **Decision:** adopt D3 + soft start as rev D (+1 1N5819, 4.7 nF, 100 kΩ to O38)? | user, then electronics |
+| O13 | **Tier 2 only (2026-11-03).** Tier 0 uses rev Z (no power path). Rev Z safety: keep the system load ≤ 50 mA while charging (ring off, HX711 powered down) so the TP4056 terminates; flash only with the battery unplugged (O14) | electronics |
+| O42 | **Simulation (2026-10-28), not run in ngspice/Wokwi yet:** `electronics/sim/` (SPICE, cross-checked in QSPICE + `run_checks.py`) found (a) slow Qi loss → 3V3 dips to 2.8–2.9 V for 5–8 ms via the Q1 body diode; fix candidate D3 1N5819 across Q1; (b) ring switch-on inrush 9–21 A / 2 µs, SYS droop 0.5–1.0 V; fix candidate soft start (100 kΩ pull-up, 10 kΩ gate R, 4.7 nF C_GD). Also marginal: 3V3 at 2.94 V on a 350 mA radio burst at 3.4 V cell; GPIO20 52 mV under 3.6 V at 5.5 V USB. **Rule:** ring off while VIN_DET HIGH (full white on external power overloads D2/Qi RX). `firmware/sim/` = Wokwi digital sim (`-DSMARTBOTTLE_SIM`). **Decided 2026-11-03:** rev D (D3 + soft start) deferred to Tier 2; not applicable to rev Z | electronics |
 | O14 | **Safety:** never connect SuperMini USB and the battery together until the USB/5 V diode is verified (bench step B0.6) | electronics (bench) |
 | O16 | HX711 filter + cable rules designed (100 nF across A+/A−, ≤80 mm twisted, clamp ≤10 mm from the fixed end); mechanical needs to add the cable clip | mechanical (bench step B4) |
 | O18 | Thermal (1.3–2.0 W while charging on Qi): **no conductive pad**; ≥3 mm gap between the heat sources and the load cell/HX711; TP4056 at the outer wall with vents; load cell ≥10 mm outside the coil footprint; room for a ~15×20 mm power-path perfboard; HX711 pocket depth 5 mm | mechanical — next CAD round |
@@ -134,8 +152,12 @@ The onboarding pass on 2026-10-17 resolved C1–C8: the Onshape, 52 mm, PETG, OL
 | O35 | The BLE library leaks ~0.5 kB per radio window (estimated, ~40 kB per 8-day cycle; a reboot clears it). Measure on the bench before fixing. Also check RING_EN default-off (10 kΩ gate pull-down) and the VIN_DET threshold at bench step B2b | firmware + electronics (bench) |
 | O30 | TPU tests T1/T2 no longer apply (all-PLA). Still run: T3 tumbler OD at 25–29 mm, T2-PLA groove coupon + finger flex, O-ring fit trials (O39), T4/T5 on the first PLA cradle | mechanical + user |
 | O23 | Onshape removed from the project (2026-11-03): `.mcp/`, `mcp_config.json`, `.env`, `.env.template` in the Recycle Bin; `onshape` entry removed from Antigravity's `~/.gemini/config/mcp_config.json` (backup `mcp_config.backup-20261103-154125.json` there still holds the keys). Still open: **revoke the keys in Onshape**, then delete that backup | user |
-| O37 | Tare switch does not fit the Part 5 pocket (C12) → buy a 6 × 6 mm tall-plunger tact switch, or redesign the pocket in v4.3 | mechanical + user |
-| O38 | **Missing parts (2026-10-26):** M4×10 ×2, M5×10 ×1 (confirm threads at B0.9 first), P-FET AO3401A-class ×2, 2N7002 ×1, 1N5819 ×2, SOT-23 adapters, 2.4 kΩ ×2, 100 kΩ ×2. Ask the lab bins first, then buy; prices → `sync_bom.py` | user + systems |
+| O37 | **Decided 2026-11-03:** use the kit 12 × 12 switch → enlarge the Part 5 pocket in the next CAD round (measure the switch body + plunger height first) | mechanical |
+| O38 | **Closed for Tier 0 (2026-11-03):** M4/M5 in hand; no electrical purchase for Tier 0 (rev Z). P-FET ×2, 2N7002, 1N5819 ×2, SOT-23 adapters, 100 kΩ ×2 are Tier 2 only | systems (BOM) |
 | O39 | **Decision:** replacements for the TPU parts — grip ring → NBR-70 O-ring in the existing groove (CS from T3), floor tray → same STL in PLA, foot ring → O-ring CS 2.0 or 4 self-adhesive rubber feet ≤ 1.5 mm. O-rings must be bought (`v4_design_review.md` §12.2) | user |
-| O40 | **Decision:** fix the load cell with M3 (bench/prototype only, degraded) or buy M4×10 ×2 + M5×10 ×1 (recommended for the product). First measure the cell: holes per end, through or blind, thread, pitch | user (after B0) |
+| O40 | **Closed 2026-11-03: M4/M5 in hand and used.** (Was: fix the load cell with M3 (bench/prototype only, degraded) or buy M4×10 ×2 + M5×10 ×1 (recommended for the product). First measure the cell: holes per end, through or blind, thread, pitch.) Still measure the threads at B0 | closed |
+| O43 | **1 A charging (2026-11-03):** update the docs that still say 500 mA / 2.4 kΩ (`electronics/schematics.md`, `bench_test_plan.md` B2, `components_datasheets.md`, power budget in `interfaces.md` §3, BOM, the Wiring Manual artifact). Re-check with 1 A: TP4056 dissipation and O18 thermal layout, Qi RX overload when charging on Qi, the COOLDOWN length after charging (120 s may be short), B8 PLA ≤ 50 °C (R20). Review 2026-11-03 found: TP4056 0.8–1.45 W on USB-C (peak at the start of CC); Qi at 1 A overloads the RX (Qi → Tier 2); COOLDOWN → exit on weight stability, max 20 min (assumed); mechanical proposes 1.5 mm stand-offs + a vent next to USB-C. **Docs updated 2026-11-03 in all four domains; firmware part done** (cool-down rule in `cooldown_rule.h`, charging-load rule, `[THERM]` log; MVF/full/SIM compile, 0 warnings). Remaining: measure at B2/B8 (system current while charging ≤ 50 mA, termination, cool-down constants) | electronics, systems, firmware, mechanical |
+| O44 | **Wiring fit in the Ø86 × 14 mm base** (expert review 2026-11-03, high risk): SuperMini ≈12 mm tall with headers; no Qi RX / perfboard pocket. Options for the next CAD round: one open electronics bay, Part 5 height 14 → 20 mm (one parameter), connectors (JST) between Part 4 and Part 5. Build the harness on a printed Part 5 first. Not decided | mechanical + user |
+| O46 | **Tier 0 runtime below target** (electronics 2026-11-03, estimate): MVF build (BLE + sleep off) with the ring always powered draws ≈43–62 mA → ≈14–20 h on 850 mAh, under the ≥ 1-day target. Options: 80 MHz CPU + IMU unpowered (measure at B3), pull light sleep into Tier 0, or accept < 1 day for Tier 0. Decide after the B3 current measurement | user, after bench B3 |
+| O45 | **Print-day results 2026-10-28 not recorded** (gauge ratings, gaps, sleeve fit) | user → mechanical |
 | O41 | **Concept E selected for the first print (2026-10-28).** Confirm after fit test: pull-out ≥ 20 N (estimate 30–90 N, μ assumed), insertion force acceptable, twist-lock holds. Open item E-3 (detent) in `v4_design_review.md` §13 | mechanical (test), user (confirm) |

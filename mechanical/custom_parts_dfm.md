@@ -1,7 +1,8 @@
 # Custom Parts — DFM & Print Specification (CAD v4.3E concept E + v4.2, all-PLA from 2026-10-26)
 
-**2026-10-28: concept E (v4.3E) is the print set for today: §1.5 and "Part 1E / 1S / gauge" below.** The v4.2 collet sections
-(Part 1, 1B, hard constraints H1–H4, 1C/1D) remain valid for the collet alternative only.
+**Concept E (v4.3E) is the current print set: §1.5 and "Part 1E / 1S / gauge" below.** Post-print tests and assembly:
+`print/TEST_SHEET_v4.3E.md`. The v4.2 collet sections (Part 1, 1B, hard constraints H1–H4, 1C/1D, Appendix A) remain valid for
+the collet alternative only.
 
 Geometry source: `scripts/build_smartbottle_v4_3E.py` (concept E cradle, sleeve, gauge rings, assembly) and
 `scripts/build_smartbottle_v4_2.py` (all other parts, test parts; it imports the v4.1/v4 builders and
@@ -93,7 +94,9 @@ to `tree_strong` is the main reason the plate time dropped from 4 h 40 to 3 h 48
 ### 1.5 Print set for 2026-10-28: concept E on 3 × H2S No.11–13 (PLA, ≤ 3 h per printer)
 Script: `scripts/build_print_projects_v4_3E.py` (system python; plates `A B C`, or `--sleeve <D>`). Profiles `m_h2s.json`, `p_h2s.json`
 (0.20 Standard), `f_pla_h2s.json` (Generic PLA @BBL H2S, max 12 mm³/s), Textured PEI. Common overrides as in §1.3 (4 walls, gyroid 30 %,
-precise wall). Operator sheet (2026-10-28, archived): `archive/print/TODAY_2026-10-28.md`. Times are Orca's *total estimated time*; it includes the simulated
+precise wall). Operator sheet (2026-10-28, archived): `archive/print/TODAY_2026-10-28.md`.
+**Result of the 2026-10-28 print day: not recorded (O45).** Which plates printed, gauge ratings, gaps and sleeve fit are unknown;
+record them with `print/TEST_SHEET_v4.3E.md`. Times are Orca's *total estimated time*; it includes the simulated
 start G-code (≈ 5.6 min = total − model time), but not the real heat-up or the H2S's own calibrations. Target ≤ 2 h 45 per plate.
 
 | Plate / project (`mechanical/print/`) | Parts | Est. total (model) | Filament | Layer heights | Per-object G-code checks |
@@ -240,7 +243,7 @@ replacements: `v4_design_review.md` §12.2.
 | Overhang | **Diffuser clamp face** = underside of the 1.8 flat flange land at **5.8**: an unsupported flat overhang. Check flatness; scrape/sand droop. |
 | Post-print | Feeler-gauge **overload gap 0.35** and **lift-off gap 0.40** (± 0.05; shim/sand to suit). Check the M5 seat bridge and the clamp face (O4: single-M5 stiffness). |
 | Inserts | 4 × AMTEC Spredsert M3 × 5 into Ø4.2 × 6 pilots (opening at the bed) at (±21.6, ±20.9). Final pilot Ø from the coupon (O5). Polyholes as for the coupon. |
-| Fixed end | One M5 × 10 from below (Ø5.5 clearance, Ø10 × 5 counterbore); the wall window carries the moment (O4). M3-only alternative (M5/M4 screws not in hand): `proposals/m3_only_fixings.md`. |
+| Fixed end | One M5 × 10 from below (Ø5.5 clearance, Ø10 × 5 counterbore); the wall window carries the moment (O4). M4/M5 in hand since 2026-11-03 (O40 closed); the M3-only study is history. |
 
 ## Part 5 — Baseplate (PLA)
 
@@ -250,7 +253,8 @@ replacements: `v4_design_review.md` §12.2.
 | Orientation | **−90° about X: upside down** (top face on the bed). |
 | Bridges | Pocket floors become **bridges of 18.5–23** (LiPo pocket floor at 10.5, HX711 at 4.0, TP4056 at 6.2). Fine in PLA with Orca's bridge detection; **no support, but bridged**, not "support-free". Qi recess is then on top (no 49 mm bridge). |
 | Off-grid | 10.5 and 12.5 — not critical, no modifier. |
-| Critical | 2.0 between the Qi recess and the battery pocket. M3 hole ↔ HX711 pocket 1.9, switch floor 1.6. |
+| Critical | 2.0 between the Qi recess and the battery pocket. M3 hole ↔ HX711 pocket 1.9, switch floor 1.6. **TP4056 at 1 A (0.8–2.0 W, 2026-11-03):** the module PCB must not lie flat on the PLA pocket floor and no PLA may touch the IC. Until E-6 (stand-offs + vent, `v4_design_review.md` §13.8) is in the CAD, lift the PCB on two ≈ 1.5 mm spacer strips under its edges (e.g. cut from a print brim, IC area kept free) if the pocket depth allows (measure the module height first), and run B8 (pocket floor ≤ 50 °C, R20). |
+| Next CAD round | E-6 1.5 rib stand-offs + vent grille next to the USB-C window (a test can use Orca negative parts) · E-7 switch pocket for the kit 12 × 12 switch (measure first) · O44 wiring-fit option, not decided |
 | Pockets | LiPo 56 × 22 × 10.5 · TP4056 18.5 × 28.5 × 6.2 · HX711 36 × 23 × 4 *(assumed envelope)* · switch 8 × 8 × 11.2. |
 | Ports | USB-C window 9.5 × 4 (+Z), button port Ø7.2 (+X): check against the real TP4056 and switch. |
 | Foot | Underside groove R38–40.5 × 1.2. What goes into it is pending (§12.2: COTS O-ring or adhesive rubber feet). Keep it ≤ ≈ 1 mm proud so the Qi coupling distance does not grow. |
@@ -267,11 +271,20 @@ replacements: `v4_design_review.md` §12.2.
 
 ## Print order (all PLA)
 
-**Concept E (2026-10-28):** plates A/B/C in parallel (§1.5) → gauge rings on the tumbler → `--tumbler-od <D>` sleeve → T4 pull-out
-and insertion → T5 drips. The collet order below applies only if the v4.2 collet is printed instead.
+Concept E (v4.3E). Procedures, pass criteria and the results table: `print/TEST_SHEET_v4.3E.md`.
 
-1. Insert test coupon (X1C) → O5. Groove coupon (H2S) → **H3 flex test** + groove-insert fit.
+1. Plates A/B/C in parallel on H2S No.11–13 (§1.5). If 2026-10-28 printed them, do not reprint: record the results first (O45).
+2. Insert coupon → O5 pilot Ø → Spredserts into Part 4.
+3. Cradle: lap the boss → assemble Part 4 + load cell (M5 fixed end) + cradle → feeler-gauge 0.35 / 0.40 / 1.0 / ≥ 0.9.
+4. T3 gauge rings on the tumbler → `--tumbler-od <D>` (Claude runs the rebuild) → sleeve-only print (≈ 49 min).
+5. Live-end M4 screws with the sleeve out → sleeve lock → T4 pull-out (2 L bottle) and insertion → T5 drips.
+6. Part 5 fit of the real modules + B8 temperatures at 1 A (E-6). Reprint only the part that failed; prefer short test pieces
+   over full 3 h plates.
+
+## Appendix A — v4.2 collet print order (fallback only)
+
+1. Insert test coupon → O5. Groove coupon (H2S) → **H3 flex test** + groove-insert fit.
 2. Measure the tumbler OD (T3) → **H1**. Only if H1 and H3 pass: cradle + collar (H2S, one plate) → thread fit and grip on the real tumbler (T4), then the drip test (T5).
 3. Part 4 + load cell → 0.35 overload gap, 0.4 lift-off gap, fixed-end stiffness (O4).
-4. Diffuser; Part 5 once the Qi RX PCB and the HX711 have been measured (O1, O2).
+4. Diffuser; Part 5 once the HX711 has been measured (O2).
 5. Floor tray / grip element / foot: after the §12.2 decision.
