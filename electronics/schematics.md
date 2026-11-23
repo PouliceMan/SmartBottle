@@ -1,8 +1,12 @@
 # SmartBottle — Schematics, Pin Map & Power
 
-**Owner:** electronics-expert · **Last updated:** 2026-10-28 (rev C unchanged; SPICE/hand-check findings added to §3.1/§3.6,
-rev D candidates D3 + ring soft start pending decision) · 2026-10-17 rev C: power path, VIN detect, ERM/LDR dropped, 500 mA charge
+**Owner:** electronics-expert · **Last updated:** 2026-11-03: **Tier 0 = rev Z** (zero purchase: system on TP4056 OUT,
+no power path, no ring switch, stock 1 A charging, USB-C only). Rev C power path, ring switch and rev D (D3 + soft start)
+are kept below, labelled **Tier 2**. · 2026-10-28 SPICE findings (§3.1/§3.6) · 2026-10-17 rev C.
 **§1 is the source of truth for the pin map.** `docs/interfaces.md` §2 and the firmware must mirror it.
+
+**Tiers (PROJECT_STATE §2.5):** Tier 0 (by 2026-12-01) is built only from parts already in hand, with wires soldered to module
+pads/headers and no fine-pitch SMD work. Tier 2 needs P-FETs, a 2N7002, 1N5819s and SOT-23 work.
 
 Value tags: `datasheet` (manufacturer datasheet) · `listing` (DeviceMart listing) · `assumed` (not verified — bench
 measurement requested) · `measured` (Stage 2 bench).
@@ -19,7 +23,7 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | GPIO | Function | Dir | Circuit | Notes |
 |---|---|---|---|---|
 | **0** | MPU-6050 INT (motion wake) | in | GY-521 INT pin direct | ADC1_CH0, deep-sleep-wake capable (GPIO0–5). INT push-pull, active HIGH by default |
-| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). Bench: 2× 10 kΩ |
+| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (no 100 kΩ in hand):** 3 × 10 kΩ in series top + 3 × 10 kΩ bottom (≈ 65 µA at 3.9 V). Bench: 2 × 10 kΩ |
 | **2** | *spare — do not load* | — | leave unconnected | **Strapping pin** (keep HIGH at reset) |
 | **3** | Button (short = progress, long = tare) | in | switch to GND, internal pull-up | Active LOW. Deep-sleep-wake capable. Debounce ≥ 30 ms |
 | **4** | I²C SDA | i/o | GY-521 SDA (4.7 kΩ pull-up on GY-521, `assumed`) | MPU-6050 at 0x68 is the only I²C device |
@@ -28,12 +32,13 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | **7** | HX711 DOUT | in | direct | |
 | **10** | HX711 PD_SCK | out | direct | |
 | **20** | **VIN_DET** (external power present) | in | TP4056 IN+ → 1 kΩ + 10 kΩ → GPIO20 → 2 × 10 kΩ → GND | HIGH = Qi or USB-C present. Input at boot (UART0 RX), not strapping. New in rev C |
-| **21** | **RING_EN** (ring switch, §3.6; fitted per O12 option B) | out | 1 kΩ → N-FET gate, 10 kΩ gate→GND | HIGH = ring powered. UART0 TX toggles during ROM boot → ring power blips harmlessly (no data). New in rev C |
+| **21** | **RING_EN**: **Tier 0: unconnected, reserved.** Tier 2: ring switch §3.6 | out | Tier 2: 1 kΩ → N-FET gate, 10 kΩ gate→GND | HIGH = ring powered. UART0 TX toggles during ROM boot → ring power blips harmlessly (no data). Firmware: no-ring-switch build flag in Tier 0 |
 | 8 | Onboard blue LED (active LOW) | out | on SuperMini | **Strapping pin.** Status LED only; nothing external |
 | 9 | BOOT button | — | on SuperMini | **Strapping pin.** Do not use |
 | 18 / 19 | USB D− / D+ | — | native USB-Serial-JTAG | Do not use (kills flashing/serial) |
 
-Power pins: **5V pin ← SYS rail** (power-path output, §3.1), 3V3 pin → sensor rail, GND → star point (§3.4).
+Power pins: **5V pin ← SYS rail** (Tier 0 rev Z: SYS = TP4056 OUT+ = VBAT; Tier 2: power-path output, §3.1), 3V3 pin →
+sensor rail, GND → star point (§3.4).
 
 ### 1.2 Changes vs earlier revisions and why
 
@@ -62,7 +67,9 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 
 ### 2.1 Assumptions
 - Cell TW102050, 1000 mAh, **VBAT = 3.0–4.2 V** (`listing`). No boost converter, no 5 V rail in the product.
-- **SYS rail** (power-path output, §3.1): on battery SYS = VBAT − I·R_DS(on) (≤ 50 mV); on external power SYS ≈ 4.15–4.7 V.
+- **SYS rail, Tier 0 (rev Z, §3.1):** SYS = TP4056 OUT+ = VBAT minus the FS8205A protection-FET drop (a few tens of mV,
+  `assumed`), **≤ 4.2 V at all times, also while charging**.
+- **SYS rail, Tier 2 (rev C power path, §3.1):** on battery SYS = VBAT − I·R_DS(on) (≤ 50 mV); on external power SYS ≈ 4.15–4.7 V.
 - ESP32-C3 + sensors on the SuperMini's onboard LDO (ME6211-class, 500 mA, `assumed` — read marking). Ring on SYS.
 
 ### 2.2 Per-load currents
@@ -78,23 +85,38 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 | WS2812B ring, **all pixels off** | SYS | 12–24 mA | — | assumed (~0.5–1 mA/pixel) — **measure B6** |
 | WS2812B ring, capped animation | SYS | 30–60 mA | **≤ 150 mA** (firmware cap) | assumed |
 | WS2812B full white, uncapped | SYS | — | ≈ 1.44 A | rule of thumb — never allowed |
-| SYS divider (2 × 100 kΩ) | SYS | 21 µA | — | Ohm's law |
+| SYS divider, Tier 2 (2 × 100 kΩ) | SYS | 21 µA | — | Ohm's law |
+| SYS divider, Tier 0 (3 + 3 × 10 kΩ) | SYS | ≈ 65 µA at 3.9 V | — | Ohm's law |
+| VIN_DET divider (only while USB-C is plugged in) | IN+ | ≈ 0.16 mA at 5 V | — | Ohm's law (31 kΩ) |
 
 ### 2.3 WS2812B brightness cap (firmware requirement)
 - Hard cap: **total ring current ≤ 150 mA** (brightness ≤ 64/255 **and** a power limiter, e.g. FastLED
   `setMaxPowerInVoltsAndMilliamps(4, 150)`). Prefer single-channel colours, not white.
-- **Ring off while VIN_DET = HIGH.** Reason (rev C): on external power SYS ≈ 4.4–4.7 V on USB, so V_IH = 0.7 × SYS
-  ≈ 3.1–3.3 V ≥ the 3.3 V GPIO high → data is unreliable. (Charge termination is no longer the reason — §3.1 fixes that.)
+- **Ring off while VIN_DET = HIGH** (both tiers; the reason differs):
+  - *Tier 0 (rev Z):* the ring hangs on the charger output. Any ring current adds to what the TP4056 sees, so the charger
+    would not terminate (§3.1 rev Z, load ≤ 50 mA while charging). Data level is fine in rev Z because SYS ≤ 4.2 V.
+  - *Tier 2 (rev C):* on external power SYS ≈ 4.4–4.7 V on USB, so V_IH = 0.7 × SYS ≈ 3.1–3.3 V ≥ the 3.3 V GPIO high →
+    data is unreliable.
 - **Ring off below SYS = 3.5 V** (WS2812B VDD min 3.5 V, `datasheet`).
 
 ### 2.4 Can the SuperMini LDO feed the ring? **No.**
 3.3 V < WS2812B VDD min; ring current spikes would land on the HX711 supply; LDO dissipation ≈ 0.45 W at peak.
 
-### 2.5 Charging — **500 mA, decided 2026-10-17**
-- TP4056: I_BAT = 1200 V / R_PROG (`datasheet`). Module default R_PROG = 1.2 kΩ → 1 A (`listing`).
-- **R_PROG = 2.4 kΩ → 500 mA (0.5 C)**. Kit-only fallback: 1 kΩ + 1 kΩ + 330 Ω in series = 2.33 kΩ → 515 mA. Swap: bench step B2.
-- Charge time ≈ 2.5 h (estimate). Termination at I_PROG/10 = **50 mA** (`datasheet`) — now unaffected by the system
-  load thanks to the power path (§3.1).
+### 2.5 Charging — **stock 1 A, USB-C only (decided 2026-11-03; supersedes the 2026-10-17 500 mA decision)**
+- TP4056: I_BAT = 1200 V / R_PROG (`datasheet`). Module "4056 V107" default R_PROG = 1.2 kΩ → **1 A = 1C** (`listing`;
+  verify the "122" marking at B2.1). **No R_PROG swap:** it is 0603-size, beyond the team's tools.
+- Termination at I_PROG/10 = **100 mA** (`datasheet`). Pre-charge below ≈ 2.9 V at I_PROG/10 (`datasheet`, verify).
+  Recharge restarts at ≈ 4.05 V (`datasheet` typical, verify).
+- Charge time ≈ 1.2–1.5 h from the 3.4 V cutoff (`assumed` CC + CV estimate). From the measured 3.93 V rest ≈ 1 h.
+- **Input:** USB-C wall charger rated **≥ 2 A at 5 V**. The TP4056 has no input current limit; a laptop port (0.5–0.9 A)
+  sags or trips. If a C-to-C cable gives no 5 V, the module may lack CC resistors → use an A-to-C cable (verify B0.4).
+- **Qi charging is Tier 2.** At 1 A the Qi RX would carry 1.0 A + system ≈ 1.04–1.12 A > its 1 A rating (`listing`), and D1
+  (1N5819, 1 A average, `datasheet`) would be at its limit. Heat in the base 2.2–3.8 W (§3.8) → R20 fails.
+- Conditions (decision log 2026-11-03): first charge supervised with a temperature log, **stop at cell ≥ 42 °C** (R11);
+  weighing locked while charging. Fallback: 0.5 A current-limited bench supply on the input, or an R_PROG swap by a
+  skilled helper (practise on the spare TP4056 module first).
+- Cell: TW102050 label 3.7 V 1000 mAh 3.7 Wh, KC, **no charge-current rating** → 1C is a generic pouch-LiPo maximum,
+  `assumed`, not a datasheet value.
 
 ### 2.6 Runtime estimate (O12) — decides the ring switch
 
@@ -111,6 +133,12 @@ wake-on-motion, HX711 powered down. Day profile: 8 drinks × 15 s awake + 3 s ri
 | **C** B + remove red power LEDs on SuperMini and GY-521 | 0.7 – 1.2 – 2.2 mA | ≈ 33 | **15 – 26 – 40 days** |
 
 **Decided 2026-10-19 (O12): option B** (ring power switch, RING_EN on GPIO21, ≈ 8 days). Option C not chosen.
+**2026-11-03: Tier 0 builds option A** (no ring switch, zero purchase): ≈ 1.2–2.5 days, charge nightly. R18 is relaxed for
+Tier 0 to "measure and report, target ≥ 1 day" (PROJECT_STATE §2.5). Option B returns in Tier 2.
+**Warning, Tier 0 MVF build (BLE and sleep off, MCU always awake):** the table above assumes light sleep. Always awake:
+MCU 20–25 mA + HX711 + bridge ≈ 4.8 mA (if sampled continuously) + GY-521 ≈ 5 mA + SuperMini 1–3 mA + ring all-off
+12–24 mA ≈ **43–62 mA → 850 mAh lasts ≈ 14–20 h, below the 1-day target** (all `assumed`). To reach ≥ 1 day: 80 MHz CPU,
+`delay()`-paced loop (saving `assumed`, measure), leave the GY-521 unpowered if the IMU is not used, or enable light sleep (Tier 1). Measure at B3.
 "Charge every night on the Qi pad" → option A is acceptable. Script that produced these numbers: report of 2026-10-17
 (Python, mid case = 18 mA ring, 1 mA MCU+BLE, 2 mA SuperMini, 1.1 mA GY-521).
 
@@ -118,10 +146,47 @@ wake-on-motion, HX711 powered down. Day profile: 8 drinks × 15 s awake + 3 s ri
 
 ## 3. Circuit notes
 
-### 3.1 Power path with load sharing (O13) — **P-MOSFET + Schottky**
+### 3.1 Power architecture
+
+#### 3.1.0 Tier 0 — rev Z, zero purchase (decided 2026-11-03, build this)
+```
+                 USB-C (≥ 2 A wall charger) ── TP4056 "4056 V107" (stock 1 A, DW01A + FS8205A)
+                                                │ IN+ pad ── 1 kΩ + 10 kΩ ── GPIO20 (VIN_DET) ── 2 × 10 kΩ ── GND
+TW102050 ── B+ / B− ────────────────────────────┤
+                                                │ OUT+ = SYS (= VBAT, ≤ 4.2 V) ──┬── SuperMini 5V pin (LDO → 3V3 → HX711, GY-521)
+                                                │                                ├── ring VDD (470 µF + 100 nF at the ring feed)
+                                                │                                └── 3 × 10 kΩ ── GPIO1 ── 3 × 10 kΩ ── GND (+100 nF)
+                                                └ OUT− = star ground (ring, SuperMini, HX711 returns separately)
+GPIO6 ── 330 Ω ── ring DIN · GPIO21 not connected (reserved) · Qi RX not wired in (Tier 2)
+```
+**Diagrams:** [block diagram](diagrams/rev_z_overview.svg) · [full wiring](diagrams/rev_z_full_wiring.svg) (PNG 2× renders alongside). If they ever disagree with this file, the text here wins.
+**Parts:** all in hand (DeviceMart order + kit resistors 330 Ω / 1 kΩ / 10 kΩ + 100 nF / 10 µF / 470 µF). No FET, no diode.
+**Assembly:** wires soldered to the TP4056 pads (B+, B−, OUT+, OUT−, and the IN+/VBUS pad or the USB-C VBUS test point for
+VIN_DET; identify at B0.4). No SMD parts are added or removed.
+
+**How it works and what it costs:**
+- The system load hangs on the charger output. The TP4056 sees cell + system current, and it terminates when the
+  **total** falls below 100 mA. Rule: **average system load ≤ 50 mA while VIN_DET is HIGH** (ring off, HX711 powered down;
+  serial/BLE allowed). The charger then terminates at a cell current of ≈ 50–70 mA, so the cell ends close to full. With a
+  load > 100 mA it would never terminate and would hold the cell at 4.2 V indefinitely.
+- After termination the system runs from the cell. The cell falls to the ≈ 4.05 V recharge threshold, and the charger
+  restarts. This **micro-cycling between ≈ 4.05 and 4.2 V while plugged in is accepted for the prototype** (few cycles).
+- SYS ≤ 4.2 V at all times → the 3.3 V WS2812B data meets V_IH = 0.7 × VDD even while charging (better than rev C).
+- VIN_DET still works (resistors only): 5.0–5.5 V on IN+ → 3.23–3.55 V on GPIO20 (≤ 3.6 V abs max, only 0.05 V margin
+  at 5.5 V; do not use chargers above 5.5 V).
+- GPIO1 does **not** read the rest voltage while charging (it reads the CV voltage) → firmware shows "charging" and reads
+  VBAT after unplugging, same as rev C.
+- **Lost vs rev C:** ≈ 8-day runtime (ring quiescent always on, §2.6), Qi charging, seamless supply handover (none needed).
+- **Backfeed (O14) is still a hazard:** if the SuperMini has a VBUS → 5V diode, laptop USB would push ≈ 4.7 V straight into
+  the cell through OUT+, bypassing the charger. **Rule: flash only with the battery unplugged** until B0.6 proves otherwise.
+
+#### 3.1.1 Tier 2 — rev C power path with load sharing (O13) — **P-MOSFET + Schottky** (not built in Tier 0)
+Rev C was designed for 500 mA charging. **At the stock 1 A, the Qi input fails:** D1 would carry ≈ 1.1 A, above the 1N5819's
+1 A rating, and the RX would be overloaded (§2.5). Tier 2 therefore needs an R_PROG swap to ≤ 0.5 A, or a ≥ 2 A Schottky for D1
+plus a Qi RX rated above 1 A.
 ```
 Qi RX 5V ──►|── D1 1N5819 ──┐
-                            ├── IN+ node ──┬── TP4056 IN+ ── (CC/CV 500 mA) ── BAT(=OUT+) ── TW102050 (own PCM)
+                            ├── IN+ node ──┬── TP4056 IN+ ── (CC/CV, see §2.5) ── BAT(=OUT+) ── TW102050 (own PCM)
 USB-C (on TP4056) ──────────┘              │                                         │
                                            │                                     Q1 drain
                             R_PD 1 kΩ ─────┤── Q1 gate (AO3401A-class P-FET)         │ (body diode BAT→SYS)
@@ -132,7 +197,7 @@ SYS ──► SuperMini 5V pin (LDO → 3V3) · ring VDD (+470 µF + 100 nF) · 
 GND return of everything = TP4056 OUT− (= IN−, `assumed`, verify B0.4)
 ```
 **How it works:** external power present → gate = IN+ ≈ 4.6–5.0 V ≥ source (SYS) → Q1 off; the system runs from IN+
-through D2; the cell only sees the TP4056 charge current, so the charger terminates at 50 mA normally. External
+through D2; the cell only sees the TP4056 charge current, so the charger terminates normally (I_PROG/10). External
 power removed → R_PD pulls the gate to GND → V_GS = −VBAT → Q1 fully on, cell feeds SYS. Q1's body diode
 (drain = BAT, source = SYS) bridges the switchover gap.
 
@@ -146,7 +211,7 @@ trigger at a cell voltage of ≈ 3.75 V and waste roughly half the capacity. The
 |---|---|---|---|
 | Q1 | AO3401A (or SI2301 / DMG2305UX class) | P-ch, V_DS ≤ −20 V, I_D ≥ 2 A, V_GS(th) −0.5 to −1.3 V, **R_DS(on) ≤ 0.1 Ω at V_GS = −2.5 V** | `datasheet` class values — check the actual part's table. SOT-23: SOT-23→DIP adapter or dead-bug |
 | D2 | 1N5819 (1 A, 40 V Schottky) | V_F ≈ 0.3 V at 0.1 A | `datasheet` typical curve — measure |
-| D1 | 1N5819 | Qi → IN+ OR-ing, blocks USB-C backfeed into Qi RX | carries charge + system current (≈ 0.6 A, V_F ≈ 0.45 V) |
+| D1 | 1N5819 | Qi → IN+ OR-ing, blocks USB-C backfeed into Qi RX | carries charge + system current (≈ 0.6 A at 500 mA charging; ≈ 1.1 A at the stock 1 A = over its 1 A rating, Tier 2 blocker) |
 | R_PD | 1 kΩ (kit) | Gate pull-down; fast switchover (τ ≈ C_IN × 1 kΩ ≈ 10 ms, C_IN ≈ 10 µF `assumed`) | Costs 5 mA from VIN only while charging |
 | VIN_DET divider | 1 kΩ + 10 kΩ top / 2 × 10 kΩ bottom (all kit) | GPIO20: 2.84 V at 4.4 V in, 3.42 V at 5.3 V in | V_IH = 0.75 × 3.3 V = 2.48 V (`datasheet`, verify). Sim corners: 2.59 V (Qi 4.75 V, 0.25 Ω, worst diode, 350 mA burst; +0.12 V margin) to 3.55 V (USB-C 5.5 V; only 0.05 V under 3.6 V). Source impedance 7.1 kΩ limits clamp current if a charger overshoots |
 
@@ -161,23 +226,27 @@ The firmware measures SYS (after Q1), so the 3.4 V cutoff already includes the d
 - *Slow fade (Qi lost while the base is lifted, ≈ 1 ms ramp):* IN+ stays ≈ VBAT and decays with R_PD·C_IN ≈ 10 ms, so
   SYS rests on the Q1 body diode at **≈ VBAT − 0.6 V for ≈ 5–8 ms**. 3V3 min: 2.80 V at VBAT 3.4 V, 2.90–2.94 V at 3.7 V,
   3.15 V at 4.2 V (with a 350 mA TX burst at the moment of loss) → **below the 3.0 V VDD spec for VBAT ≤ 3.7 V**.
-- **Proposed fix D3 (pending decision, rev D candidate):** a Schottky across Q1, anode BAT, cathode SYS (third 1N5819).
+- **Fix D3 (rev D, deferred to Tier 2 on 2026-11-03; not applicable to rev Z):** a Schottky across Q1, anode BAT, cathode SYS (third 1N5819).
   Dip becomes ≈ VBAT − 0.3 V: 3V3 min 3.01 V at 3.7 V, 2.90–2.94 V at 3.4 V. Cost: ≈ 3–4 µA reverse leakage SYS → BAT on
   external power (model Is at 25 °C; rises with temperature), irrelevant against the 50 mA termination.
   R_PD 1 kΩ → 470 Ω alone does not help (sim). Bench B2b.4 decides.
-- *Steady bursts at the cutoff:* with the assumed 1 Ω LDO dropout, a 350 mA burst at VBAT 3.4 V gives 3V3 ≈ 2.94 V. If B3
-  confirms it, raise the SYS cutoff to **3.5 V** (needs VBAT ≥ 3.46 V for 3V3 ≥ 3.0 V at 350 mA).
+- *Steady bursts at the cutoff (applies to both tiers):* with the assumed 1 Ω LDO dropout, a 350 mA burst at VBAT 3.4 V gives
+  3V3 ≈ 2.94 V. If B3 shows brownout resets (no scope: count `esp_reset_reason()` = brownout over 20 trials), raise the SYS
+  cutoff to **3.5 V** (needs VBAT ≥ 3.46 V for 3V3 ≥ 3.0 V at 350 mA). The Tier 0 MVF build has BLE off, so this is a Tier 1 check.
 
 **Other consequences:** SuperMini 5V pin sees up to 4.7 V on USB (within LDO input range, `assumed` ≤ 6 V). Battery %
 cannot be read while VIN_DET = HIGH (SYS ≠ VBAT) → firmware shows "charging", reads VBAT after unplug.
 
 ### 3.2 Backfeed hazard (O14, unchanged)
 Unverified whether the SuperMini has a diode between USB VBUS and its 5V pin. **Until B0.6 clears it, never connect
-SuperMini USB while SYS feeds the 5V pin.** LDO dropout (`assumed` ≈ 0.1 V at 100 mA) → 3V3 in regulation down to SYS ≈ 3.4 V.
+SuperMini USB while SYS feeds the 5V pin.** In rev Z (Tier 0) SYS is wired to the cell through the protection FETs, so a
+VBUS diode would charge the cell directly from laptop USB without any charge control → **flash only with the battery
+unplugged** (unplug the B+ lead, or fit a 2-pin connector in the battery lead if one is in hand). LDO dropout (`assumed` ≈ 0.1 V at 100 mA) → 3V3 in regulation down to SYS ≈ 3.4 V.
 
 ### 3.3 WS2812B data level — no level shifter
 - V_IH = 0.7 × VDD (`datasheet`). On battery SYS ≤ 4.2 V → V_IH ≤ 2.94 V < 3.3 V. **Direct drive works on battery.**
-  On external power it does not (§2.3) → ring off while VIN_DET = HIGH.
+  Tier 0 rev Z: SYS ≤ 4.2 V also while charging, so the data level always works (the ring is off while charging for the
+  termination reason, §2.3). Tier 2 rev C: on external power it does not work (§2.3) → ring off while VIN_DET = HIGH.
 - 330 Ω series at ring DIN; 470 µF (≥ 6.3 V) + 100 nF on SYS at the ring feed (`assumed` lab bin).
 
 ### 3.4 Grounding
@@ -188,7 +257,7 @@ SuperMini USB while SYS feeds the 5V pin.** LDO dropout (`assumed` ≈ 0.1 V at 
 Kit 12 × 12 mm tactile switch to GND on GPIO3, internal pull-up. Firmware debounce (bounce < 10 ms `assumed`, verify B7).
 Short press = ring shows today's progress ≈ 3 s; long press = tare.
 
-### 3.6 Ring power switch (fitted: runtime option B decided 2026-10-19, §2.6)
+### 3.6 Ring power switch — **Tier 2 only** (option B, decided 2026-10-19; not built in Tier 0 rev Z, GPIO21 reserved)
 ```
 SYS ── 470 µF + 100 nF ──┬── Q2 source (AO3401A-class P-FET)
                          ├── 10 kΩ gate pull-up (Q2 off by default)
@@ -206,7 +275,7 @@ SYS ── 470 µF + 100 nF ──┬── Q2 source (AO3401A-class P-FET)
   9–21 A peak (no wiring inductance modelled) → **SYS spike of 0.5–1.0 V through the 470 µF ESR** (0.1 Ω `assumed`).
   Charge sharing alone is only 60–90 mV. Real wiring inductance and the SuperMini 3V3 output cap soften this; bench B6.4
   decides.
-- **Proposed soft start (pending decision, rev D candidate):** R_PU 10 kΩ → **100 kΩ**, add **10 kΩ** between the Q3
+- **Soft start (rev D, deferred to Tier 2 on 2026-11-03):** R_PU 10 kΩ → **100 kΩ**, add **10 kΩ** between the Q3
   drain and the Q2 gate, add **4.7 nF** Q2 gate → drain (Miller cap). Sim: inrush 0.28–0.51 A, SYS droop ≤ 63 mV, ramp
   ≈ 0.1 ms, Q2 V_GS(on) = −0.91·SYS (−2.71 V at SYS 2.99 V, still past −2.5 V), ring rail off within 4 ms of RING_EN
   LOW. Off-state is unchanged (gate pulled to SYS); on-state pull-up current drops to ≈ 40 µA.
@@ -231,17 +300,64 @@ SYS ── 470 µF + 100 nF ──┬── Q2 source (AO3401A-class P-FET)
      from the live end and its overload stop. Do not glue onto the gauge potting.
   4. Final build: solder the leads to the HX711 pads (no Dupont contacts in the signal path).
 
-### 3.8 Thermal (O18)
-**Heat while charging on Qi at 500 mA** (system awake, ring off; `assumed` unless noted):
+#### Placement and harness (CAD v4.4, decided 2026-11-23)
+Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and §14.3 (routes). Model X/Z, Y up.
+- **Orientation:** HX711 long axis along X in its Part 5 pocket. **Analog end (E+, E−, A−, A+, B−, B+) at −X**, under hole B;
+  **digital end (GND, DT, SCK, VCC) at +X**. *Why:* the load-cell leads drop straight down hole B onto the analog pads, so the
+  unshielded ≈ 3.2 µV/g signal has the shortest possible run; the digital lines carry the noise, so they get the long run.
+- **Routing rules:**
+  1. Inside hole B: the 4 load-cell leads on the **−Z side**, the digital bundle on the **+Z side**.
+  2. In the pocket: the IMU/button bundle and the HX711 digital wires run along the pocket's **+Z long edge** (trough side).
+     They never run alongside the A+/A− pair; they cross it only at 90°.
+  3. The 100 nF sits directly across A+/A− at the pads (filter above); the twisted pairs stay twisted down to the pads.
+- **Openings and what passes through them:**
 
-| Source | Estimate | Basis |
-|---|---|---|
-| TP4056 linear drop (V_IN − V_BAT) × 0.5 A | 0.25–0.75 W (≈ 0.4–0.6 W typical) | `datasheet` law; V_IN 4.6–5.0 V, V_BAT 3.5–4.1 V |
-| Qi RX module losses | 0.5–1.0 W | 3 W output at 75–85 % efficiency, `assumed` (no datasheet) |
-| D1 Schottky (0.6 A × 0.45 V) | ≈ 0.27 W | `datasheet` typical V_F |
-| System (LDO + MCU + D2) | ≈ 0.2–0.3 W | §2.2 |
-| Cell I²R | ≈ 0.05 W | assumed R_int 0.1–0.2 Ω |
-| **Total inside the base** | **≈ 1.3–2.0 W** | (at 1 A charging the TP4056 alone would be 0.5–1.5 W) |
+| Opening (§14.2) | Wires |
+|---|---|
+| Hole A Ø6, over the TP4056 well | TP4056 OUT+, OUT−, the IN+ tap for VIN_DET, ring SYS/GND pair |
+| Hole B Ø8, beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · 4 load-cell leads · IMU bundle · button (≈ 15 wires) |
+| IMU hole Ø3.5 | IMU SDA, SCL, INT, 3V3, GND → battery +X end gap → 3 × 3 trough (Z ≈ −12.5) → HX711 pocket → hole B |
+| Switch notches (tare pocket, +X wall) | button GPIO3 + GND, joins the IMU route in the end gap |
+| Tie anchor 2 × Ø2.2 | micro tie ≤ 2.0 mm wide around the load-cell cable on the fixed side (cable rule 3) |
+| LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
+
+- **No divider tray:** the VIN_DET and SYS dividers stay in-line in the harness, heat-shrunk, near the SuperMini (§14.2).
+- **Not verified:** the pad order on our module's silkscreen. The rule assumes the usual layout (analog pins on one short edge,
+  digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole B" and re-route the digital side.
+- **Cable rule 3 vs the tie anchor:** the anchor is at Z −16/−20, beside the M5 block (Z −20). It meets "≤ 10 mm from the cable
+  exit" only if the cable leaves the fixed block on its side or top near the gauge end (Z ≈ −13…−20). If it leaves from the
+  outer end face (≈ 20 mm further −Z, assumed from the 80 mm cell length), the anchor is too far away. The cable exit is unmeasured (B0/O2).
+
+### 3.8 Thermal (O18) — updated for 1 A (2026-11-03)
+**Assumptions:** USB-C input 4.8–5.1 V at the TP4056; system awake with the ring off, 30–110 mA; cell R_int 0.1–0.2 Ω
+(`assumed`, no cell datasheet). TP4056 heat P = (V_IN − V_BAT) × I (linear charger, `datasheet` law).
+
+**TP4056 dissipation across the charge curve (USB-C, 5.0 V):**
+
+| Phase | V_BAT | I | P_TP4056 |
+|---|---|---|---|
+| Pre-charge | < 2.9 V | 0.1 A | ≈ 0.2 W |
+| CC start (cell at the 3.4 V cutoff + I·R_int) | ≈ 3.55 V | 1 A | **≈ 1.45 W (peak)** |
+| CC mid | 3.8 V | 1 A | ≈ 1.2 W |
+| CC end / CV start | 4.2 V | 1 A | ≈ 0.8 W |
+| CV tail to termination | 4.2 V | 1 A → 0.1 A | 0.8 → 0.08 W |
+
+The IC throttles its current near ≈ 120 °C die (`datasheet`), so the real CC current at low V_BAT may be < 1 A. Log it at B2.
+
+**Total heat inside the base while charging:**
+
+| Source | Tier 0: USB-C at 1 A | Tier 2: Qi at 1 A (**not allowed**) | Basis |
+|---|---|---|---|
+| TP4056 | 0.8–1.45 W | 0.3–0.9 W (V_IN ≈ 4.3–4.5 V after D1 + RX sag) | above |
+| Qi RX losses | — | 1.0–1.8 W (≈ 5.5 W out at 75–85 %) | `assumed`, no datasheet |
+| D1 1N5819 (≈ 1.1 A × 0.5 V) | — | ≈ 0.55 W, **above the 1 A rating** | `datasheet` typical V_F |
+| System (LDO + MCU) | 0.2–0.3 W | 0.2–0.3 W | §2.2 |
+| Cell I²R (1 A) | 0.1–0.2 W | 0.1–0.2 W | assumed R_int |
+| **Total** | **≈ 1.1–1.95 W** | **≈ 2.2–3.8 W** | |
+| ΔT_air (h·A = 0.12–0.20 W/K) | **≈ 6–16 K** → marginal, testable | ≈ 11–32 K → R20 fails | |
+
+For reference: the old 500 mA on Qi case was 1.3–2.0 W, so Tier 0 on USB-C at 1 A is the same thermal class as the old plan.
+Charging takes ≈ 1.3 h, so the base heats for a shorter time than at 500 mA (≈ 2.5 h).
 
 Enclosure estimate: effective outer area ≈ 0.012–0.020 m² (tumbler on top, Qi pad underneath), combined
 h ≈ 10 W/m²K → **ΔT_air ≈ 6–17 K**; local hot spots on the TP4056 IC and the Qi RX PCB much higher
@@ -249,16 +365,19 @@ h ≈ 10 W/m²K → **ΔT_air ≈ 6–17 K**; local hot spots on the TP4056 IC a
 **Verdict: no conductive thermal pad.** A conductive pad toward the load cell would carry heat *into* it (gradients
 across the bridge drift the zero). What is needed is **insulation of the load cell + HX711 from the heat sources, and
 venting of the heat sources**:
-1. ≥ 3 mm air gap (or a PLA wall, k ≈ 0.13 W/m·K) between {Qi RX PCB, TP4056, D1/D2} and {load cell, HX711}.
+1. ≥ 3 mm air gap (or a PLA wall, k ≈ 0.13 W/m·K) between {TP4056 (Tier 2: + Qi RX PCB, D1/D2)} and {load cell, HX711, cell}.
 2. TP4056 IC side faces air, ≥ 2 mm from any PLA; place it at the outer wall by its USB-C window with vent slots.
+   Mechanical proposal (O43): 1.5 mm stand-offs + a vent next to the USB-C window — supports this rule. The TP4056 is the
+   hottest part at 1 A: keep it ≥ 5 mm from the LiPo pouch (`assumed` rule — check B8).
 3. No metal heat spreader within the Qi coil footprint (eddy heating, foreign-object shutdown). Keep the aluminium load
    cell outside the coil footprint (≥ 10 mm from the coil edge, `assumed` rule — check B9).
 4. LiPo over the coil: only behind the coil's ferrite sheet (pouch foil heats in the field) and with ≥ 1 mm air/PLA gap.
-5. Bench B8: all printed parts are PLA (2026-10-26, no ASA); PLA Tg ≈ 55–60 °C (`assumed`, generic) → PLA contact
-   ≤ 45 °C. Cell surface ≤ 42 °C over a full charge (R11 / TC-P01); ≥ 45 °C = abort (general Li-ion charge window,
-   `assumed` — no cell datasheet). If either fails: lower R_PROG current (400/300 mA), vents, larger gap, PCB standoffs,
-   last resort USB-C-only charging (bench plan B8.4).
-6. Firmware: weigh with reduced confidence while charging and for ≈ 30 min after (thermal settling) — confirm at B9.
+5. Bench B8 (Tier 0: USB-C in the closed PLA base): PLA Tg ≈ 55–60 °C (`assumed`, generic) → **PLA ≤ 50 °C = R20 pass**
+   (aim ≤ 45 °C). **Cell surface: stop the charge at ≥ 42 °C** (R11 / TC-P01; decision 2026-11-03). If a limit fails:
+   vents, larger gap, stand-offs, then the fallback input limit (0.5 A current-limited bench supply) or an R_PROG swap by a
+   skilled helper (bench plan B8.4).
+6. Firmware: weighing locked while charging (R17). The COOLDOWN after unplugging must cover thermal settling: exit on
+   weight stability, max 20 min (`assumed`, O43) — confirm the zero drift after a 1 A charge at B9.
 
 ---
 

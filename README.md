@@ -4,7 +4,9 @@ Hydration-monitor base for a commercial tumbler (EQI2008 Engineering Design, SKK
 The tumbler sits in a swappable PLA sleeve inside a floating cradle that rests on one load cell (CAD **v4.3E
 concept E**; v4.2 collet is the fallback). An IMU gates readings to rest periods; a WS2812B light ring and a phone
 app (BLE) give silent feedback; one button shows today's progress (short press) or tares (long press).
-ESP32-C3 SuperMini, LiPo + USB-C/Qi charging at 500 mA. All printed parts are PLA.
+ESP32-C3 SuperMini, LiPo with USB-C charging at the TP4056's stock 1 A (Qi charging is a Tier 2 stretch goal).
+All printed parts are PLA. **Build target:** Tier 0 prototype complete by **2026-12-01**, then Tier 1/2 if time
+(`docs/PROJECT_STATE.md` §2.5, plan in [`docs/project_development_roadmap.md`](./docs/project_development_roadmap.md)).
 
 ## Start here
 

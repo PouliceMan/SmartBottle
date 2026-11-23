@@ -1,7 +1,8 @@
 # Custom Parts — DFM & Print Specification (CAD v4.3E concept E + v4.2, all-PLA from 2026-10-26)
 
-**2026-10-28: concept E (v4.3E) is the print set for today: §1.5 and "Part 1E / 1S / gauge" below.** The v4.2 collet sections
-(Part 1, 1B, hard constraints H1–H4, 1C/1D) remain valid for the collet alternative only.
+**Concept E (v4.3E) is the current print set: §1.5 and "Part 1E / 1S / gauge" below.** Post-print tests and assembly:
+`print/TEST_SHEET_v4.3E.md`. The v4.2 collet sections (Part 1, 1B, hard constraints H1–H4, 1C/1D, Appendix A) remain valid for
+the collet alternative only.
 
 Geometry source: `scripts/build_smartbottle_v4_3E.py` (concept E cradle, sleeve, gauge rings, assembly) and
 `scripts/build_smartbottle_v4_2.py` (all other parts, test parts; it imports the v4.1/v4 builders and
@@ -16,7 +17,8 @@ specifications are superseded. Their sliced projects and the ASA/TPU filament pr
 
 | Lab printer (PLA-locked) | Our parts |
 |---|---|
-| **H2S No.11–13** | 1 Cradle + 1B Collar (one plate); groove/flex test coupon (T2-PLA) |
+| **H2S No.11–13** | 1 Cradle + 1B Collar (one plate, 3 h 48); groove/flex test coupon (T2-PLA) |
+| **one X1C No.03–10** | 1 Cradle + 1B Collar, 3 h-slot variant `SB_PLA_X1C_cradle_collar` (2 h 38, §1.3.1) |
 | **X1C No.03–10** | Insert test coupon, 2 Diffuser (natural/translucent), 4 Mid-chassis, 5 Baseplate |
 | — | 1C grip ring, 1D floor tray, 5F foot ring: **no printed design decided** (TPU not allowed); proposal in `v4_design_review.md` §12.2 |
 
@@ -56,8 +58,10 @@ After rotating, check in Orca that the intended face is on the bed ("Lay on face
 - **Height-range modifier** (per-object layer height over a Z band) for the two off-grid critical faces. The range's object id is
   the 1-based position in `3D/3dmodel.model`. **Orca refuses a range on an object with organic tree support**, so the cradle uses
   `support_style = tree_strong`.
-- **Support:** the cradle uses `tree(auto)` + `tree_strong`, threshold 15°, build-plate-only, 3 top interface layers (§1.4). With
-  build-plate-only, the floor support cannot reach the thread. (`normal(auto)` + build-plate-only makes the Orca 2.4.2 CLI fail, exit −101.)
+- **Support:** the H2S cradle uses `tree(auto)` + `tree_strong`, threshold 15°, build-plate-only, 3 top interface layers (§1.4); the
+  X1C project uses `tree_hybrid` with 2 interface layers (§1.3.1). With build-plate-only, the floor support cannot reach the thread.
+  `normal(auto)` fails in the Orca 2.4.2 CLI (exit −101) **only together with build-plate-only**; with build-plate-only off it slices
+  (orchestrator trial 2026-11-15). It is not used: a grid block is harder to get out past the bayonet keys.
 - **Calibration menu:** tolerance test; flow and pressure advance for Generic PLA on the H2S before the cradle plate.
 
 ### 1.3 Sliced projects (Orca 2.4.2 CLI, rebuilt 2026-10-26; 0.20 Standard, 0.4 nozzle, Textured PEI)
@@ -69,6 +73,7 @@ The check column is now verified **per object** in the G-code (`build_print_proj
 | `SB_PLA_X1C_insert_coupon` (O5) | X1C No.03–10 | 20 min 54 s | 4.21 g | polyholes on |
 | `SB_PLA_H2S-11_groove_coupon` (T2-PLA) | H2S No.11–13 | 18 min 33 s | 5.07 g | groove ledge 6.2, root top 9.4 and flank top 10.0 are layer tops; no support; brim outer_only 5 |
 | `SB_PLA_H2S-11_cradle_collar` (Parts 1 + 1B) | H2S No.11–13 | **3 h 48 min 12 s** | **85.10 g** (68.63 cm³, 35 % infill) | **cradle** layers 12.5/12.6/**12.7**/12.8/12.9 (boss face); groove 45.2 / 48.4 / 49.0 on layer tops; support top z 16.8. Collar: no support, no brim (PLA auto brim) |
+| `SB_PLA_X1C_cradle_collar` (Parts 1 + 1B, **3 h slot**, built 2026-11-15, §1.3.1) | one X1C No.03–10 | **2 h 37 min 49 s** (model 2 h 30 min 26 s) | **79.98 g** (64.50 cm³; 3 walls, 15 %) | **cradle** layer tops 5.0, 9.0, 12.5/12.6/**12.7**/12.8/12.9, 14.0, 17.0, 45.2, 48.4, 49.0; `tree_hybrid` support top z 16.8. **Collar** 0.20 to z 10.6, 0.28 from 10.6 to 30.2, no support |
 | `SB_PLA_X1C_part4` | X1C No.03–10 | 59 min 38 s | 26.65 g | layer tops 7.5 / **7.65** / 7.8; 17.4 is on the 0.2 grid |
 | `SB_PLA_X1C_part5_diffuser` | X1C No.03–10 | 1 h 48 min 47 s | 45.64 g (diffuser 100 %) | Part 5 10.5 prints as 10.4/10.6 (not critical) |
 
@@ -81,7 +86,36 @@ to `tree_strong` is the main reason the plate time dropped from 4 h 40 to 3 h 48
 `SB_ASA_H2S-14_groove_coupon`, `SB_TPU_X1C-01_liner_testplate`, `SB_TPU_X1C-01_ring_tray_footring`. The definitions are kept in
 `ARCHIVED` in the script and are built only when named.
 
-### 1.4 Cradle support, verified in the G-code (2026-10-26, tree_strong)
+### 1.3.1 X1C 3 h slot, 2026-11-15: `SB_PLA_X1C_cradle_collar` (v4.2 collet on one X1C, target ≤ 2 h 40)
+No CAD change; same v4.2 STLs. Settings are the result of the orchestrator's X1C trial slices (the times below are from those trials,
+Orca 2.4.2 CLI). Baseline: the H2S project settings on the X1C give **3 h 32** (cradle alone 2 h 38, collar alone 1 h 01).
+
+| Lever | Setting | Saving / evidence |
+|---|---|---|
+| Support | `tree_hybrid` + 2 top interface layers (was `tree_strong` + 3), still threshold 15°, build-plate-only | Largest lever. Cradle at 3 walls / 15 %: 1 h 37 without support vs 2 h 30 with `tree_strong`, so the support under the floor (11.5 cm³) cost 53 min. With `tree_hybrid`: cradle alone 1 h 57. A `normal(auto)` grid (build-plate-only off) is 6 min faster still but was not chosen: harder to remove past the bayonet keys |
+| Walls / infill / shells | 3 wall loops (was 4), 15 % gyroid (was 35 %), 3 top / 2 bottom shell layers (shell thickness 0) | ≈ 12 min. The 3 mm floor becomes a sandwich. The fingers are 1.8 thick and print as 2 loops per face with either wall count: finger section unchanged |
+| Layer height (ranges) | cradle skirt 0.2–5.0 @0.24 and 5.0–9.0 @0.25; collar 10.6–30.2 @0.28; cradle 12.4–13.0 @0.10 kept | ≈ 9 min. Key underside 5.0 and key top 9.0 stay layer tops. Collar band = plain tube + 20° cone (cone step ≈ 0.10 radial instead of 0.07). **Not** used on the collar thread (z ≈ 2–10.5: at 0.28 the 29° flanks would overhang more than a line width), the cradle thread band (z 20–30), the finger root (z 30) or the fingers |
+| Plate content | cradle + collar only | With the groove coupon added the plate is 2 h 48, so the coupon is not on it |
+
+**Verified in the built G-code (2026-11-15):** header `Bambu Lab X1 Carbon 0.4 nozzle`, Generic PLA, Textured PEI, bed 256 × 256.
+Per object: collar 0.20 steps to z 10.6, 0.28 steps 10.6 → 30.2, one 0.20 layer to 30.4; cradle 0.24 to 5.0, 0.25 to 9.0, 0.20 to 12.4,
+0.10 to 13.0, 0.20 to 50.0. Support extrusion z 0.2–16.8, none above. The tree support has its own ≈ 0.28 layer pitch, so the
+script's "layer tops near" list for the cradle also shows support-only levels (e.g. 4.952, 5.232); they are not model layers.
+
+**Plate layout (script key `shift`):** Orca's `--arrange` left 2.4 mm between the two walls and ran the cradle's 8 mm brim through the
+collar's first layer (0.73 mm line to line). The project therefore moves the collar by (+5.0, +8.7) mm after the arrange step. Result in
+the G-code: wall gap 12.45 mm between outer-wall line centres (≈ 12.0 surface to surface), cradle brim ↔ collar first layer ≥ 5.25 mm,
+all extrusion inside X 55.9–197.7 / Y 37.8–215.5, nothing in the X1C front-left exclusion zone (X 0–18, Y 0–28).
+The shift is a fixed offset: if the arranged positions ever change, re-check these numbers.
+
+**Consequences and risks that stay open:**
+- **Gate H3 (coupon first) is not met for this print**: the first finger flex test happens on the cradle itself. Flex gently first.
+- **No grip element exists** (O39 O-ring not bought). Bare PLA finger tips contact at Ø76, so a Ø72 tumbler needs ≈ 2.0 mm of finger
+  deflection, ≈ 47 MPa (orchestrator figure; consistent with ≈ 24 MPa per mm in the table under "PLA cradle + collar"): **violates H1**.
+- Tumbler OD still unmeasured. Times are Orca estimates and exclude the real heat-up and calibration.
+- 3 walls / 15 % on the cradle are below the general 4-wall rule (§1); accepted for the slot, as on the v4.3E cradle (§1.5).
+
+### 1.4 Cradle support, verified in the G-code (2026-10-26, tree_strong; H2S project)
 - **Under the live-end boss (12.70, footprint X ±5.4 × Y −38.4…−15.3):** tree support from z 0.2, with support-interface
   layers from 11.66 to **12.5**. The gap to the boss face is 0.2, so expect some interface marking. Lap the face.
 - **Floor underside (17.0):** interface layers 15.98–16.8.
@@ -93,7 +127,9 @@ to `tree_strong` is the main reason the plate time dropped from 4 h 40 to 3 h 48
 ### 1.5 Print set for 2026-10-28: concept E on 3 × H2S No.11–13 (PLA, ≤ 3 h per printer)
 Script: `scripts/build_print_projects_v4_3E.py` (system python; plates `A B C`, or `--sleeve <D>`). Profiles `m_h2s.json`, `p_h2s.json`
 (0.20 Standard), `f_pla_h2s.json` (Generic PLA @BBL H2S, max 12 mm³/s), Textured PEI. Common overrides as in §1.3 (4 walls, gyroid 30 %,
-precise wall). Operator sheet (2026-10-28, archived): `archive/print/TODAY_2026-10-28.md`. Times are Orca's *total estimated time*; it includes the simulated
+precise wall). Operator sheet (2026-10-28, archived): `archive/print/TODAY_2026-10-28.md`.
+**Result of the 2026-10-28 print day: not recorded (O45).** Which plates printed, gauge ratings, gaps and sleeve fit are unknown;
+record them with `print/TEST_SHEET_v4.3E.md`. Times are Orca's *total estimated time*; it includes the simulated
 start G-code (≈ 5.6 min = total − model time), but not the real heat-up or the H2S's own calibrations. Target ≤ 2 h 45 per plate.
 
 | Plate / project (`mechanical/print/`) | Parts | Est. total (model) | Filament | Layer heights | Per-object G-code checks |
@@ -240,7 +276,7 @@ replacements: `v4_design_review.md` §12.2.
 | Overhang | **Diffuser clamp face** = underside of the 1.8 flat flange land at **5.8**: an unsupported flat overhang. Check flatness; scrape/sand droop. |
 | Post-print | Feeler-gauge **overload gap 0.35** and **lift-off gap 0.40** (± 0.05; shim/sand to suit). Check the M5 seat bridge and the clamp face (O4: single-M5 stiffness). |
 | Inserts | 4 × AMTEC Spredsert M3 × 5 into Ø4.2 × 6 pilots (opening at the bed) at (±21.6, ±20.9). Final pilot Ø from the coupon (O5). Polyholes as for the coupon. |
-| Fixed end | One M5 × 10 from below (Ø5.5 clearance, Ø10 × 5 counterbore); the wall window carries the moment (O4). M3-only alternative (M5/M4 screws not in hand): `proposals/m3_only_fixings.md`. |
+| Fixed end | One M5 × 10 from below (Ø5.5 clearance, Ø10 × 5 counterbore); the wall window carries the moment (O4). M4/M5 in hand since 2026-11-03 (O40 closed); the M3-only study is history. |
 
 ## Part 5 — Baseplate (PLA)
 
@@ -250,7 +286,8 @@ replacements: `v4_design_review.md` §12.2.
 | Orientation | **−90° about X: upside down** (top face on the bed). |
 | Bridges | Pocket floors become **bridges of 18.5–23** (LiPo pocket floor at 10.5, HX711 at 4.0, TP4056 at 6.2). Fine in PLA with Orca's bridge detection; **no support, but bridged**, not "support-free". Qi recess is then on top (no 49 mm bridge). |
 | Off-grid | 10.5 and 12.5 — not critical, no modifier. |
-| Critical | 2.0 between the Qi recess and the battery pocket. M3 hole ↔ HX711 pocket 1.9, switch floor 1.6. |
+| Critical | 2.0 between the Qi recess and the battery pocket. M3 hole ↔ HX711 pocket 1.9, switch floor 1.6. **TP4056 at 1 A (0.8–2.0 W, 2026-11-03):** the module PCB must not lie flat on the PLA pocket floor and no PLA may touch the IC. Until E-6 (stand-offs + vent, `v4_design_review.md` §13.8) is in the CAD, lift the PCB on two ≈ 1.5 mm spacer strips under its edges (e.g. cut from a print brim, IC area kept free) if the pocket depth allows (measure the module height first), and run B8 (pocket floor ≤ 50 °C, R20). |
+| Next CAD round | E-6 1.5 rib stand-offs + vent grille next to the USB-C window (a test can use Orca negative parts) · E-7 switch pocket for the kit 12 × 12 switch (measure first) · O44 wiring-fit option, not decided |
 | Pockets | LiPo 56 × 22 × 10.5 · TP4056 18.5 × 28.5 × 6.2 · HX711 36 × 23 × 4 *(assumed envelope)* · switch 8 × 8 × 11.2. |
 | Ports | USB-C window 9.5 × 4 (+Z), button port Ø7.2 (+X): check against the real TP4056 and switch. |
 | Foot | Underside groove R38–40.5 × 1.2. What goes into it is pending (§12.2: COTS O-ring or adhesive rubber feet). Keep it ≤ ≈ 1 mm proud so the Qi coupling distance does not grow. |
@@ -267,11 +304,20 @@ replacements: `v4_design_review.md` §12.2.
 
 ## Print order (all PLA)
 
-**Concept E (2026-10-28):** plates A/B/C in parallel (§1.5) → gauge rings on the tumbler → `--tumbler-od <D>` sleeve → T4 pull-out
-and insertion → T5 drips. The collet order below applies only if the v4.2 collet is printed instead.
+Concept E (v4.3E). Procedures, pass criteria and the results table: `print/TEST_SHEET_v4.3E.md`.
 
-1. Insert test coupon (X1C) → O5. Groove coupon (H2S) → **H3 flex test** + groove-insert fit.
+1. Plates A/B/C in parallel on H2S No.11–13 (§1.5). If 2026-10-28 printed them, do not reprint: record the results first (O45).
+2. Insert coupon → O5 pilot Ø → Spredserts into Part 4.
+3. Cradle: lap the boss → assemble Part 4 + load cell (M5 fixed end) + cradle → feeler-gauge 0.35 / 0.40 / 1.0 / ≥ 0.9.
+4. T3 gauge rings on the tumbler → `--tumbler-od <D>` (Claude runs the rebuild) → sleeve-only print (≈ 49 min).
+5. Live-end M4 screws with the sleeve out → sleeve lock → T4 pull-out (2 L bottle) and insertion → T5 drips.
+6. Part 5 fit of the real modules + B8 temperatures at 1 A (E-6). Reprint only the part that failed; prefer short test pieces
+   over full 3 h plates.
+
+## Appendix A — v4.2 collet print order (fallback only)
+
+1. Insert test coupon → O5. Groove coupon (H2S) → **H3 flex test** + groove-insert fit.
 2. Measure the tumbler OD (T3) → **H1**. Only if H1 and H3 pass: cradle + collar (H2S, one plate) → thread fit and grip on the real tumbler (T4), then the drip test (T5).
 3. Part 4 + load cell → 0.35 overload gap, 0.4 lift-off gap, fixed-end stiffness (O4).
-4. Diffuser; Part 5 once the Qi RX PCB and the HX711 have been measured (O1, O2).
+4. Diffuser; Part 5 once the HX711 has been measured (O2).
 5. Floor tray / grip element / foot: after the §12.2 decision.

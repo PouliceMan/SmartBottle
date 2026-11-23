@@ -4,6 +4,9 @@
 Code: `src/SmartBottle/ble_link.*`; UUIDs and limits are constants in `config.h` §5b/§5c.
 Stack: NimBLE through the core's `BLE` library (esp32 core 3.3.12, `CONFIG_BT_NIMBLE_ENABLED=y`). No pairing/bonding (prototype).
 
+**Scope (2026-11-03):** BLE is **Tier 1**. There is **no custom app**: the client is **nRF Connect** (read/notify intake,
+write goal and time as raw hex, examples in §2). The Tier 0 `SMARTBOTTLE_MVF` build and the Wokwi build compile BLE out.
+
 ## 1. Advertising
 | Item | Value |
 |---|---|
@@ -16,12 +19,12 @@ So BLE runs only in windows, and the stack is de-initialised between them (idle 
 
 | Trigger | Radio on for |
 |---|---|
-| External power (VIN_DET HIGH: on the Qi pad or USB-C) | the whole time, + 120 s after unplugging (`BLE_LINGER_MS`) |
+| External power (VIN_DET HIGH), **rev C only** (`BLE_ON_WHILE_CHARGING`) | the whole time, + 120 s after unplugging (`BLE_LINGER_MS`). Rev Z: off, the system load must stay below the TP4056 termination current (O43) |
 | Boot | 120 s (`BLE_WINDOW_MS`) |
 | Short button press (also shows progress on the ring) | 120 s from the press |
 | App connected while on battery | until it disconnects, at most 5 min from connecting (`BLE_MAX_CONNECTED_MS`) |
 
-**App guidance:** sync when the base is on the charger (nightly), or ask the user to tap the button.
+**Client guidance (nRF Connect):** tap the button, then connect within 120 s (also works while charging on rev Z).
 Each battery window costs ≈ 25 mA × 120 s ≈ 0.8 mAh (`assumed` awake current), i.e. ≈ 1 % of the ~106 mAh/day budget for 8 days.
 
 ## 2. Service `96b20001-8bd5-4438-9a3d-ed0b961c7ccd`

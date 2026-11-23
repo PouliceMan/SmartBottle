@@ -7,11 +7,13 @@ Parts are modelled in assembly coordinates (model Y = height above the table); s
 
 Usage (SolidWorks MCP venv, short working dir):
   cd %TEMP% && "C:\Users\poulv\AppData\Local\SolidWorksMCP\venv\Scripts\python.exe" <this file> [stick] [bridge] [pin]
-        [plate] [crown] [asm]          (no args = everything)
+        [plate] [crown] [cradle] [asm]          (no args = everything)
 Outputs: ./parts/*.SLDPRT + .STEP, ./iris86_open.SLDASM, ./iris86_closed.SLDASM, ./build_log.txt
 """
 import json
 import math
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -24,6 +26,8 @@ from swkit import Part, P, MM, restore_prefs  # noqa: E402
 
 PARTS = HERE / "parts"
 PARTS.mkdir(exist_ok=True)
+MECH = HERE.parents[2]
+CRADLE_SRC = MECH / "cad_models" / "SmartBottle_v4.3E_Part1_Cradle.SLDPRT"   # read only: a scratch copy is opened
 
 # ---------------------------------------------------------------- global parameters (mm / deg), shared by all parts
 G = dict(
@@ -36,17 +40,20 @@ G = dict(
     # stack
     z_pt=52.5, t_plate=2.5, play=0.1, pocket=1.4, t_bridge=3.0, z_crown=43.0, t_floor=2.5, lift=1.2, z_rim=81.0,
     # bridge
-    rb_in=27.5, rb_out=37.0, a_bridge=36.5, tab_wall=1.0, rb_trim=40.6, wedge=4.8, d_csk=3.8, d_m2=2.2,
+    rb_in=27.5, rb_out=37.0, a_bridge=36.5, tab_wall=1.7, rb_trim=41.0, wedge=4.8, d_csk=3.8, d_m2=2.2,
     r_pin0=31.5, d_pin=3.0, d_pin_hole=2.95, l_pin_hole=2.5, pocket_clr=0.1, pin_clr=0.3, a_csk=90.0,
     # plate
     r_plate=41.2, slot_clr=0.2, u_max=4.2, r_post=17.0, d_post_hole=5.2, d_boss=8.0, af_hex=13.2, t_hex=1.6,
     d_m3=3.4, d_cbore=6.2, h_head=2.4, cbore_clr=0.2, d_hub_boss=20.0,   # pan-head M3: head 5.6 x 2.4 (ISO 7045, assumed - check the screw bought)
     # crown
-    r_env=43.0, r_wall_in=41.4, r_bore=8.3, w_cam=3.3, a_cam=70.0, w_win=5.6, r_t0=37.0, r_t1=41.4, h_tooth=0.9,
-    w_tip=0.1, tooth_ovl=0.4, n_teeth=120, n_flute=48, d_flute=1.2, z_flute0=58.0, z_flute1=80.0,
+    r_env=43.0, r_wall_in=41.4, r_bore=8.3, w_cam=3.3, a_cam=70.0, w_win=5.6, r_t0=37.0, r_t1=41.4, h_tooth=0.75,
+    n_k=0.95, a_flank=45.0, r_w0=36.0, r_w1=42.4, n_teeth=120, n_flute=48, d_flute=1.2, z_flute0=58.0, z_flute1=80.0,
+    # cradle v5: printable face gear on the flat cup floor, hub, hex spigot, posts, M3 pilot (print-ready revision 2026-11-04)
+    z_cup=42.0, r_c0=37.1, r_c1=41.3, d_hub=16.0, af_spigot=13.0, h_spigot=1.5, d_post=5.0, d_pilot_m3=2.5, z_pilot=39.6,
+    z_m4=35.0, d_m4_access=8.1, z_tool=90.0,
 )
 STICK_MIDS = [0.0, 90.0, 180.0, 270.0]
-POST_ANG = [30.0, 150.0, 270.0]
+POST_ANG = [90.0, 210.0, 330.0]   # plan angles; 270 would hit the M4 counterbore at model Z+20 (plan -Y)
 
 LOG = []
 
@@ -274,16 +281,16 @@ def build_plate(app):
     p.cut("SK_slot", "Slot", through_both=True)
     p.mirror(["Slot"], "Front Plane", "Slot_mirror")
     p.circ_pattern(["Slot", "Slot_mirror"], 4, "Slot_pattern")
-    # post bosses (crown up-stop when lifted) with post holes, x3 from the post at 270 deg
+    # post bosses (crown up-stop when lifted) with post holes, x3 from the post at 90 deg (plan +Y = model -Z, clear of the M4 counterbores at model +Z)
     p.sketch(pl, "SK_boss", zb)
-    p.circle((0, -G["r_post"]), G["d_boss"] / 2)
-    p.dim_xy((0, -G["r_post"]), None, '"r_post"')
+    p.circle((0, G["r_post"]), G["d_boss"] / 2)
+    p.dim_xy((0, G["r_post"]), None, '"r_post"')
     p.end_sketch()
     p.link_sketch("SK_boss", [])
     p.extrude("SK_boss", V(boss), "Boss", down=True, depth_expr=boss)
     p.sketch(pl, "SK_post_hole", zb)
-    p.circle((0, -G["r_post"]), G["d_post_hole"] / 2)
-    p.dim_xy((0, -G["r_post"]), None, '"r_post"')
+    p.circle((0, G["r_post"]), G["d_post_hole"] / 2)
+    p.dim_xy((0, G["r_post"]), None, '"r_post"')
     p.end_sketch()
     p.link_sketch("SK_post_hole", [])
     p.cut("SK_post_hole", "Post_hole", through_both=True)
@@ -321,33 +328,122 @@ def build_plate(app):
     return r
 
 
+def tooth_wedge(p, label, y, y_expr, r0, r1, r0_expr, r1_expr, down):
+    """one radial tooth about +X: a plan wedge of half angle n_k*180/n_teeth at the root plane y, extruded h_tooth with
+    a_flank draft. Each corner has its own x/y dimension, all linked to the globals."""
+    ang = '"n_k"*180/"n_teeth"'
+    a = G["n_k"] * 180 / G["n_teeth"]
+    corners = []
+    for r, rx in ((r0, r0_expr), (r1, r1_expr)):
+        for sgn in (-1, 1):
+            corners.append(((r * math.cos(math.radians(a)), sgn * r * math.sin(math.radians(a))),
+                            f'{rx}*cos({ang})', f'{rx}*sin({ang})'))
+    plane = p.plane_y(y, f"PL_{label}_root")
+    p.sketch(plane, f"SK_{label}", y)
+    (a0, _, _), (a1, _, _), (b0, _, _), (b1, _, _) = corners
+    p.poly([a0, b0, b1, a1])
+    for pt, xe, ye in corners:
+        p.dim_xy(pt, xe, ye)
+    p.end_sketch(fully=False)
+    p.extrude(f"SK_{label}", G["h_tooth"], label, down=down, depth_expr='"h_tooth"', draft=G["a_flank"], draft_expr='"a_flank"')
+
+
+# ---------------------------------------------------------------- cradle v5: lower v4.3E cradle + hub, posts, face gear
+def build_cradle(app):
+    """The v4.3E cradle has an imported feature history and no globals. A scratch copy is opened and features are appended
+    in assembly coordinates, so everything below Y42 stays exactly the v4.3E geometry; the source file is not touched."""
+    tmp = Path(os.environ["TEMP"]) / "iris86_cradle_src.SLDPRT"
+    if tmp.exists():
+        tmp.unlink()
+    shutil.copy2(CRADLE_SRC, tmp)
+    os.chmod(tmp, 0o666)
+    p = Part(app, "iris86_cradle", G, open_path=tmp)
+    seat = '"z_crown"+"t_floor"+"lift"'
+    top = f'{seat}+"h_spigot"'
+    post_top = '"z_pt"-"t_plate"'
+    p.set_expr(X('"z_cup"', '"d_tool"/2', '"z_tool"', '"z_tool"-"z_cup"', seat, top, post_top, f'{seat}-"z_cup"',
+                 '"h_spigot"', '"d_hub"', '"d_hub"/2', '"d_post"', '"d_post"/2', '"r_post"', '"af_spigot"/2',
+                 '"af_spigot"/sqrt(3)/2', '"af_spigot"/sqrt(3)', '"af_spigot"', '"d_pilot_m3"', '"d_pilot_m3"/2',
+                 '"d_m4_access"', '"d_m4_access"/2', '"z_m4"', f'{post_top}-"z_cup"'))
+    # 1. remove the cup wall: floor flat at z_cup right out to the outer wall
+    z0, zt = G["z_cup"], G["z_tool"]
+    p.sketch("Front Plane", "SK_cut_cup")
+    p.centerline((0, z0), (0, zt))
+    p.poly([(0, z0), (G["d_tool"] / 2, z0), (G["d_tool"] / 2, zt), (0, zt)])
+    p.end_sketch()
+    p.link_sketch("SK_cut_cup", [])
+    p.revolve("SK_cut_cup", "Cut_cup_wall", angle=360, cut=True, angle_expr="360")
+    # 2. face gear on the floor; the teeth end in 45 deg slopes (printed, no trim needed), inside the crown groove
+    tooth_wedge(p, "Tooth", z0, '"z_cup"', G["r_c0"], G["r_c1"], '"r_c0"', '"r_c1"', down=False)
+    p.circ_pattern(["Tooth"], G["n_teeth"], "Teeth", n_expr='"n_teeth"', geometry=True)
+    pl = "PL_Tooth_root"
+    # 3. M4 access: the counterbore at R35 reaches under the tooth ring, so the teeth over it are removed
+    p.sketch(pl, "SK_m4_access", z0)
+    p.circle((0, -G["z_m4"]), G["d_m4_access"] / 2)
+    p.dim_xy((0, -G["z_m4"]), None, '"z_m4"')
+    p.end_sketch()
+    p.link_sketch("SK_m4_access", [])
+    p.cut("SK_m4_access", "M4_access", depth=G["h_tooth"] + 0.25, down=False, depth_expr='"h_tooth"+0.25')
+    # 4. hub, hex spigot (0.1 per side in the plate's hex recess), posts, M3 pilot
+    p.sketch(pl, "SK_hub", z0)
+    p.circle((0, 0), G["d_hub"] / 2)
+    p.end_sketch()
+    p.link_sketch("SK_hub", [])
+    p.extrude("SK_hub", V(f'{seat}-"z_cup"'), "Hub", depth_expr=f'{seat}-"z_cup"')
+    ys = V(seat)
+    pls = p.plane_y(ys, "PL_hub_seat")
+    p.sketch(pls, "SK_spigot", ys)
+    p.hexagon(G["af_spigot"])
+    p.end_sketch()
+    p.link_sketch("SK_spigot", [])
+    p.extrude("SK_spigot", G["h_spigot"], "Spigot", depth_expr='"h_spigot"')
+    p.sketch(pl, "SK_post", z0)
+    p.circle((0, G["r_post"]), G["d_post"] / 2)
+    p.dim_xy((0, G["r_post"]), None, '"r_post"')
+    p.end_sketch()
+    p.link_sketch("SK_post", [])
+    p.extrude("SK_post", V(f'{post_top}-"z_cup"'), "Post", depth_expr=f'{post_top}-"z_cup"')
+    p.circ_pattern(["Post"], 3, "Post_pattern")
+    yt = V(top)
+    plt = p.plane_y(yt, "PL_spigot_top")
+    p.sketch(plt, "SK_pilot", yt)
+    p.circle((0, 0), G["d_pilot_m3"] / 2)
+    p.end_sketch()
+    p.link_sketch("SK_pilot", [])
+    p.cut("SK_pilot", "Pilot_M3", depth=yt - G["z_pilot"], down=True, depth_expr=f'{top}-"z_pilot"')
+    r = report(p, "cradle")
+    log(f"[cradle] bbox {p.bbox()}")
+    log(f"[cradle] save: {p.save(PARTS, (0.25, 0.42, 0.62))}")
+    p.close()
+    return r
+
+
 # ---------------------------------------------------------------- crown (turned by hand; face teeth lock it on the cradle)
 def build_crown(app):
     p = Part(app, "iris86_crown", G)
     zf = '"z_crown"+"t_floor"'
     tip = '"z_crown"-"h_tooth"'
-    root = '"z_crown"+"tooth_ovl"'
-    hw_root = '"w_tip"/2+"h_tooth"+"tooth_ovl"'
     p.set_expr(X('"z_crown"', zf, '"z_rim"', '"r_bore"', '"r_env"', '"r_wall_in"', '"z_rim"-"z_crown"', '"t_floor"',
                  '"r_env"-"r_wall_in"', '"r_wall_in"-"r_bore"', '"r_env"-"r_bore"', '"z_rim"-"z_crown"-"t_floor"',
-                 '"w_cam"/2', '"w_win"/2', '"r_post"', '"r_post"*2', '"a_cam"', '"r_t0"', tip, root, hw_root,
-                 '"w_tip"/2', '"w_tip"', f'({hw_root})*2', '"h_tooth"+"tooth_ovl"', '"r_t1"-"r_t0"', '"d_flute"',
+                 '"w_cam"/2', '"w_win"/2', '"r_post"', '"r_post"*2', '"a_cam"', '"r_t0"', tip, '"r_t1"-"r_t0"', '"d_flute"',
                  '"d_flute"/2', '"z_flute0"', '"z_flute1"-"z_flute0"', '"r_pin0"', '"r_pin0"-"u_max"', '"u_max"',
                  '90-"a_cam"', '"a_cam"-90', '180-"a_cam"', '270-"a_cam"', '"a_cam"+90', '"a_cam"/2',
-                 '("r_post"-"w_win"/2)*sin("a_cam")', '"w_tip"+"h_tooth"+"tooth_ovl"'))
-    # 1. floor + wall, one revolved profile (true cylinders, no faceting)
+                 '("r_post"-"w_win"/2)*sin("a_cam")', '"h_tooth"', '"t_floor"+"h_tooth"', '"z_rim"-"z_crown"+"h_tooth"',
+                 '"r_t0"-"r_bore"', '"r_env"-"r_t1"', '"r_env"-"r_t0"', '"w_win"/2*sin("a_cam")'))
+    # 1. floor + wall, one revolved profile. The floor underside is flush with the tooth tips (it is the bed face when
+    #    printed upright); the teeth stand in an annular groove R r_t0..r_t1 whose ceiling is the root plane z_crown.
     p.sketch("Front Plane", "SK_crown_profile")
-    z0, z1, zr = G["z_crown"], V(zf), G["z_rim"]
-    p.centerline((0, z0), (0, zr))
-    p.poly([(G["r_bore"], z0), (G["r_env"], z0), (G["r_env"], zr), (G["r_wall_in"], zr), (G["r_wall_in"], z1),
-            (G["r_bore"], z1)])
+    z0, z1, zr, zb = G["z_crown"], V(zf), G["z_rim"], V(tip)
+    p.centerline((0, zb), (0, zr))
+    p.poly([(G["r_bore"], zb), (G["r_t0"], zb), (G["r_t0"], z0), (G["r_t1"], z0), (G["r_t1"], zb), (G["r_env"], zb),
+            (G["r_env"], zr), (G["r_wall_in"], zr), (G["r_wall_in"], z1), (G["r_bore"], z1)])
     p.end_sketch()
     p.link_sketch("SK_crown_profile", [])
     p.revolve("SK_crown_profile", "Body", angle=360, angle_expr="360")
-    pl = p.plane_y(z0, "PL_crown_bottom")
+    pl = p.plane_y(zb, "PL_crown_bottom")
     # 2. cam slot: Archimedean path r = r_pin0 - u_max*t/a_cam at crown-frame angle -t (the pin keeps its world angle
     #    while the crown turns +t), as an equation-driven curve, offset +-w_cam/2 with round caps; x4
-    p.sketch(pl, "SK_cam", z0)
+    p.sketch(pl, "SK_cam", zb)
     th = math.radians(G["a_cam"])
     # globals inside the curve equation, so the cam follows r_pin0, u_max and a_cam; numeric fallback if refused
     xe = '("r_pin0"-"u_max"*t/("a_cam"*pi/180))*cos(t)'
@@ -367,21 +463,16 @@ def build_crown(app):
     p.cut("SK_cam", "Cam_slot", through_both=True)
     p.circ_pattern(["Cam_slot"], 4, "Cam_pattern")
     # 3. windows for the 3 cradle posts: arc R r_post over a_cam, offset +-w_win/2; x3
-    p.sketch(pl, "SK_window", z0)
-    p.arc((0, 0), G["r_post"], 270 - G["a_cam"], 270)
+    p.sketch(pl, "SK_window", zb)
+    p.arc((0, 0), G["r_post"], 90 - G["a_cam"], 90)
     p.offset_slot(p.last_seg, G["w_win"] / 2)
     p.end_sketch()
     p.link_sketch("SK_window", [])
     p.cut("SK_window", "Post_window", through_both=True)
     p.circ_pattern(["Post_window"], 3, "Window_pattern")
-    # 4. face teeth under the floor: 90 deg V (flanks 45 deg), tip w_tip, root overlapping tooth_ovl into the floor
-    plx = p.plane_x(G["r_t0"], "PL_teeth_inner")
-    p.sketch(plx, "SK_tooth")
-    hr, ht = V(hw_root), G["w_tip"] / 2
-    p.poly([(-hr, V(root)), (hr, V(root)), (ht, V(tip)), (-ht, V(tip))])
-    p.end_sketch()
-    p.link_sketch("SK_tooth", [])
-    p.extrude("SK_tooth", G["r_t1"] - G["r_t0"], "Tooth", depth_expr='"r_t1"-"r_t0"')
+    # 4. face teeth in the groove: radial wedge at the root plane, 45 deg draft down to the tip, wedge ends buried in the
+    #    groove walls. Same wedge as the cradle teeth, so the flanks are parallel when meshed.
+    tooth_wedge(p, "Tooth", G["z_crown"], '"z_crown"', G["r_w0"], G["r_w1"], '"r_w0"', '"r_w1"', down=True)
     p.circ_pattern(["Tooth"], G["n_teeth"], "Teeth", n_expr='"n_teeth"', geometry=True)
     # 5. grip flutes on the outside
     plf = p.plane_y(G["z_flute0"], "PL_flute_bottom")
@@ -419,18 +510,20 @@ def build_asm(app):
     script_prefs(app)
     u, th, lift = G["u_max"], G["a_cam"], G["lift"]
     # state -> (stick/bridge/pin travel u mm, crown rotation deg, crown lift mm, save as SLDASM + STEP)
-    states = dict(open=(0.0, 0.0, 0.0, True), half=(u / 2, th / 2, 0.0, False), closed=(u, th, 0.0, True),
-                  closed_lifted=(u, th, lift, False))
+    # teeth interlock at crown angles 1.5 + 3k deg (crown and cradle teeth share one seed angle)
+    locked = lambda deg: (u * deg / th, deg, 0.0)
+    states = dict(open=locked(1.5) + (True,), half=locked(34.5) + (False,), closed=locked(67.5) + (True,),
+                  lifted_0=(0.0, 0.0, lift, False), lifted_70=(u, th, lift, False))
     mu = P(app, "GetMathUtility")
     mu._FlagAsMethod("CreateTransform")                      # late binding treats it as a property otherwise
-    for nm in ("crown", "plate", "stick", "bridge", "pin"):                                           # components must be loaded before AddComponent5
+    for nm in ("cradle", "crown", "plate", "stick", "bridge", "pin"):                                           # components must be loaded before AddComponent5
         e = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
         w = VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
         app.OpenDoc6(str(PARTS / f"iris86_{nm}.SLDPRT"), 1, 1 | 2, "", e, w)    # silent, read-only
     app.NewDocument(app.GetUserPreferenceStringValue(9), 0, 0, 0)            # swDefaultTemplateAssembly
     asm = app.ActiveDoc
     comps = {}
-    for nm in ("crown", "plate"):
+    for nm in ("cradle", "crown", "plate"):
         comps[nm] = asm.AddComponent5(str(PARTS / f"iris86_{nm}.SLDPRT"), 0, "", False, "", 0, 0, 0)
     for k, mid in enumerate(STICK_MIDS):
         for nm in ("stick", "bridge", "pin"):
@@ -441,7 +534,7 @@ def build_asm(app):
         for key, c in comps.items():
             if key == "crown":
                 arr = pose(sth, 0.0, slift)
-            elif key == "plate":
+            elif key in ("plate", "cradle"):
                 arr = pose(0.0)
             else:
                 arr = pose(STICK_MIDS[int(key[-1])], su)
@@ -466,11 +559,11 @@ def build_asm(app):
     log(f"[asm] stick1 (mid 90 deg) box x {box[0]/MM:.1f}..{box[3]/MM:.1f}, z {box[2]/MM:.1f}..{box[5]/MM:.1f} "
         f"(expected around x 0, z negative = plan +y)")
     out = {}
-    for st in ("open", "half", "closed", "closed_lifted"):
+    for st in states:
         place(st)
         res = interferences()
         out[st] = res
-        log(f"[asm] {st}: u {states[st][0]:.2f} mm, crown {states[st][1]:.0f} deg, lift {states[st][2]:.1f} mm -> "
+        log(f"[asm] {st}: u {states[st][0]:.2f} mm, crown {states[st][1]:.1f} deg, lift {states[st][2]:.1f} mm -> "
             f"{len(res)} interference(s)")
         for cs, v in res:
             log(f"        {' + '.join(cs)}: {v:.3f} mm^3")
@@ -498,7 +591,7 @@ def connect():
 
 
 def main():
-    want = set(sys.argv[1:]) or {"stick", "bridge", "pin", "plate", "crown", "asm"}
+    want = set(sys.argv[1:]) or {"stick", "bridge", "pin", "plate", "crown", "cradle", "asm"}
     app = connect()
     log(f"SolidWorks {P(app, 'RevisionNumber')}")
     try:
@@ -519,6 +612,8 @@ def run(app, want):
         build_plate(app)
     if "crown" in want:
         build_crown(app)
+    if "cradle" in want:
+        build_cradle(app)
     if "asm" in want:
         build_asm(app)
 

@@ -2,8 +2,9 @@
  * @file power.h
  * @brief Battery sense, external-power detection (VIN_DET), ring power gating, light sleep, low-battery shutdown.
  *
- * Rev C: "charging" means VIN_DET is HIGH (Qi or USB-C present). The GPIO1 divider then measures the SYS rail
- * fed from IN+ through D2, not the cell, so VBAT is only read while VIN_DET is LOW (schematics.md 3.1).
+ * "Charging" means VIN_DET is HIGH (rev Z: USB-C on the TP4056; rev C: Qi or USB-C). VBAT is read only while
+ * VIN_DET is LOW: on rev C the GPIO1 divider then sees SYS fed from IN+ through D2; on rev Z (no power path,
+ * SYS = VBAT) it sees the cell terminal under charge, which is not a rest voltage either (schematics.md 3.1).
  */
 #pragma once
 #include <Arduino.h>
@@ -13,7 +14,8 @@ enum class PowerState {
   NO_SENSE,   // divider reads < 2.5 V: not connected (bench) -> no gating
   EXT_SUPPLY, // > 4.4 V with VIN_DET LOW: bench USB supply on the 5V pin -> no gating
   BATTERY,    // normal
-  CHARGING,   // VIN_DET HIGH: weighing locked, ring off (V_IH not met at SYS 4.4-4.7 V)
+  CHARGING,   // VIN_DET HIGH: weighing locked, ring off (rev C: V_IH not met at SYS 4.4-4.7 V;
+              // rev Z: charging-load rule, O43)
   LOW_BATT,   // < 3.5 V: ring off
 };
 

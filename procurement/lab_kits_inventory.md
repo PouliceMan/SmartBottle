@@ -26,7 +26,7 @@ Each kit box measures $231\text{ mm} \times 162\text{ mm} \times 58\text{ mm}$ a
 | **6** | **저항 330Ω** | 330Ω 1/4W 5% Carbon Film Resistors | Components | 10 | **20** | **REPLACES PURCHASE** | Recommended series damping resistor for the WS2812B DIN line (clamps ringing spikes). |
 | **7** | **저항 1KΩ** | 1kΩ 1/4W 5% Carbon Film Resistors | Components | 10 | **20** | **REPLACES PURCHASE** | Sensor dividers and general use (the ERM/haptic MOSFET was dropped 2026-10-17). |
 | **8** | **저항 10KΩ** | 10kΩ 1/4W 5% Carbon Film Resistors | Components | 10 | **20** | **REPLACES PURCHASE** | I2C pull-ups and tare-button pull-up if needed (motor-control use dropped with the ERM, 2026-10-17). |
-| **9** | **택트 스위치** | 12×12mm Tactile Pushbutton Switches | Switches | 5 | **10** | **BENCH PROTOTYPING** | Manual zero-tare button (Part 5 radial port in CAD v4). |
+| **9** | **택트 스위치** | 12×12mm Tactile Pushbutton Switches | Switches | 5 | **10** | **USED IN PRODUCT** | Tare / progress button in the prototype (user 2026-11-03, O37); Part 5 pocket enlarged for 12 × 12 in the next CAD round. |
 | **10** | **스위치 캡 (원형)** | Round Yellow Ergonomic Switch Caps | Hardware | 5 | **10** | **BENCH PROTOTYPING** | Ergonomic yellow caps mounted to tactile switches for chassis testing. |
 | **11** | **1602 LCD (I2C 제어)** | 1602 Alphanumeric LCD Display with I2C Backpack | Display | 1 | **2** | **BENCH PROTOTYPING** | Diagnostic display for live gross weights, tare offsets, and IMU tilt during lab testing. |
 | **12** | **수동 부저 (Passive Buzzer)** | Passive Piezoelectric Buzzer Diaphragm | Audio | 1 | **2** | **NOT USED** | Silent product requirement: no buzzer in the design. |
@@ -106,4 +106,4 @@ General Arduino educational starter kits do **not** contain the specialized, com
 All required items are consolidated into a **single 11-line order on DeviceMart (`devicemart.co.kr`)**:
 * **Order Subtotal (excl. VAT)**: ₩73,560 KRW
 * **Total Order (incl. 10% VAT & ₩3,000 nationwide shipping)**: **₩83,916 KRW**
-* **Remaining Budget Reserve**: **₩216,084 KRW** after Order 1 (72.0 % of the cap). Planned extras and lab-bin-first parts: see `bom_financial_schedule.md` §1 (`sync_bom.py`). Filament (PLA only, 2026-10-26) comes from lab stock.
+* **Remaining Budget Reserve**: **₩216,084 KRW** after Order 1 (72.0 % of the cap). M4/M5 screws in hand (cost not recorded, estimate) and Tier 2 optional parts: see `bom_financial_schedule.md` §1 (`sync_bom.py`). Tier 0 (2026-11-03) buys nothing more: kit resistors serve the rev Z dividers and the 330 Ω DIN resistor. Filament (PLA only, 2026-10-26) comes from lab stock.

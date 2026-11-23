@@ -11,7 +11,7 @@ bool Imu::configure() {
   mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);     // DLPF ~ Nyquist of the 20 Hz polling
   mpu.setGyroStandby(true, true, true);           // gyro unused: saves ~3.6 mA (datasheet)
   mpu.setClock(MPU6050_INTR_8MHz);                // gyro PLL is off -> internal oscillator
-  mpu.setTemperatureStandby(true);
+  mpu.setTemperatureStandby(!IMU_TEMP_LOG);       // temp sensor on only for the B8 / O43 thermal log
   // Motion interrupt -> GPIO0 (light-sleep wake source). Latched, active HIGH, cleared by INT_STATUS read.
   mpu.setHighPassFilter(MPU6050_HIGHPASS_0_63_HZ); // motion detector only; data registers unaffected
   mpu.setMotionDetectionThreshold(IMU_MOT_THRESHOLD);
@@ -44,6 +44,18 @@ bool Imu::readAccel(float a[3]) {
     const int16_t r = (int16_t)((Wire.read() << 8) | Wire.read());
     a[i] = r / IMU_LSB_PER_G - IMU_OFFSET_G[i];
   }
+  return true;
+}
+
+// TEMP_OUT_H/L (0x41..0x42), signed. Register map: T = raw / 340 + 36.53 degC.
+bool Imu::readTempC(float& c) {
+  if (!ok_ || !IMU_TEMP_LOG) return false;
+  Wire.beginTransmission(IMU_ADDR);
+  Wire.write(0x41);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((uint8_t)IMU_ADDR, (uint8_t)2) != 2) return false;
+  const int16_t r = (int16_t)((Wire.read() << 8) | Wire.read());
+  c = r / IMU_TEMP_LSB_PER_C + IMU_TEMP_OFFSET_C;
   return true;
 }
 

@@ -32,7 +32,7 @@ Rev C (electronics, 2026-10-17). Implemented in firmware 2026-10-19, including G
 | GPIO | Function | Status |
 |---|---|---|
 | 0 | MPU-6050 INT (motion wake) | design |
-| 1 | Battery divider on SYS (ADC); valid only when VIN_DET is LOW | design |
+| 1 | Battery divider on SYS (ADC); valid only when VIN_DET is LOW. **Tier 0 (rev Z):** kit divider 3 + 3 × 10 kΩ, SYS = VBAT | design |
 | 3 | Tare button (active LOW) | design |
 | 4 / 5 | I²C SDA / SCL (MPU-6050 0x68 only) | design |
 | 6 | WS2812B DIN via 330 Ω, **no level shifter**: the ring runs from VBAT 3.0–4.2 V, so 3.3 V logic meets V_IH | design |
@@ -40,7 +40,7 @@ Rev C (electronics, 2026-10-17). Implemented in firmware 2026-10-19, including G
 | 2, 8, 9 | Strapping pins — leave unconnected (8 = onboard LED, 9 = BOOT) | confirmed (C3 datasheet) |
 | 18 / 19 | USB D−/D+ — not used | confirmed |
 | 20 | VIN_DET (HIGH = Qi/USB present; 1 k+10 k / 2×10 k divider from TP4056 IN+) | design |
-| 21 | RING_EN (only if the ring switch is fitted; drive DIN LOW before switching the ring off) | design |
+| 21 | **Tier 0: unconnected, reserved.** Tier 2: RING_EN (only if the ring switch is fitted; drive DIN LOW before switching the ring off) | design |
 | — | ERM, LDR, buzzer, OLED: **removed** (decided 2026-10-17) | — |
 
 ## 3. Power budget (electronics → systems)
@@ -50,10 +50,12 @@ Full budget: `electronics/schematics.md` §2. Contract values:
 | Item | Value | Status |
 |---|---|---|
 | WS2812B ring cap | **≤150 mA total** (≈ brightness 64/255); off while VIN_DET is HIGH and below 3.5 V | design |
-| Ring quiescent (all LEDs off) | ~12–24 mA → without a ring switch the battery lasts ≈1.6 days; with one, ≈8 days (`schematics.md` §2.6) | assumed — measure at bench step B |
-| Low-battery shutdown | 3.4 V on SYS under load (includes the power path's ≤50 mV drop) | design |
-| Charge current | 500 mA (R_PROG 2.4 kΩ replaces the module's default 1.2 kΩ) | decided; swap at bench step B2 |
-| Power path | P-FET (AO3401A class) + 1N5819 load sharing; SYS 4.15–4.7 V on external power | design (bench step B2b) |
+| Ring quiescent (all LEDs off) | ~12–24 mA → without a ring switch (Tier 0) the battery lasts ≈1–3 days; with one (Tier 2), ≈8 days (`schematics.md` §2.6) | assumed — measure at bench step B6 |
+| Low-battery shutdown | 3.4 V on SYS under load (Tier 0: includes the cell protection FETs' drop; Tier 2: the power path's ≤50 mV drop) | design |
+| Charge current | **1 A, stock R_PROG 1.2 kΩ** (decided 2026-11-03); termination ≈100 mA; ≈1.3 h full charge; **USB-C only** (charger ≥ 2 A; Qi charging is Tier 2) | decided |
+| TP4056 dissipation | 0.8–1.45 W on USB-C (peak at the start of constant current) | estimate — measure at B8 |
+| Power path | **Tier 0 "rev Z":** none. SYS = TP4056 OUT = VBAT (≤ 4.2 V); system load ≤ 50 mA while charging so the charger terminates. Rev C P-FET + 1N5819 load sharing is Tier 2 | decided 2026-11-03 |
+| Ring switch | **Tier 0:** none; ring always powered from SYS, firmware sends all-off; GPIO21 left unconnected (reserved for Tier 2) | decided 2026-11-03 |
 | **SAFETY:** never connect SuperMini USB and the battery at the same time until the USB/5 V diode is verified (bench step B0.6) | — | open |
 
 ## 4. Mechanical ↔ Firmware: physical constants used in code

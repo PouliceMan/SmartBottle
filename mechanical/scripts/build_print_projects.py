@@ -53,7 +53,8 @@ COMMON = {  # project-wide process overrides (custom_parts_dfm.md general rules)
 # X1C-only). Conditions for the PLA cradle (hard constraints): custom_parts_dfm.md "PLA cradle + collar".
 # The TPU parts (1C ring, 1D tray, 5F foot ring, T1 test plate) have no decided PLA replacement yet, so they are
 # not in the set (proposal: v4_design_review.md section 12).
-# name: printer, filament, process overrides, objects {part: per-object settings}, layer ranges {part: [(z0, z1, h)]}, checks {part: [z]}
+# name: printer, filament, process overrides, objects {part: per-object settings}, layer ranges {part: [(z0, z1, h)]}, checks {part: [z]},
+#       optional shift {part: (dx, dy)} = move an object after --arrange (mm, bed X/Y)
 PROJECTS = {
     'SB_PLA_X1C_insert_coupon': dict(                  # O5: Spredsert pilot choice
         machine='m_x1c.json', process='p_x1c.json', filament='f_pla.json',
@@ -79,6 +80,22 @@ PROJECTS = {
         },
         ranges={'cradle': [(12.4, 13.0, 0.10)]},
         checks={'cradle': [9.0, 12.7, 14.0, 17.0, 45.2, 48.4, 49.0]},   # 45.2..49.0 = CR-1 groove
+    ),
+    'SB_PLA_X1C_cradle_collar': dict(                  # 2026-11-15: v4.2 collet on one X1C, 3 h slot (target <= 2 h 40)
+        machine='m_x1c.json', process='p_x1c.json', filament='f_pla.json',
+        overrides={'curr_bed_type': 'Textured PEI Plate', 'sparse_infill_density': '15%', 'wall_loops': '3',
+                   'top_shell_layers': '3', 'bottom_shell_layers': '2', 'top_shell_thickness': '0', 'bottom_shell_thickness': '0'},
+        objects={
+            'cradle': {'enable_support': '1', 'support_type': 'tree(auto)', 'support_style': 'tree_hybrid',
+                       'support_threshold_angle': '15', 'support_on_build_plate_only': '1', 'support_interface_top_layers': '2',
+                       'brim_type': 'outer_only', 'brim_width': '8', 'elefant_foot_compensation': '0.1'},
+            'collar': {'enable_support': '0'},
+        },
+        ranges={'cradle': [(0.2, 5.0, 0.24), (5.0, 9.0, 0.25), (12.4, 13.0, 0.10)], 'collar': [(10.6, 30.2, 0.28)]},
+        checks={'cradle': [5.0, 9.0, 12.7, 14.0, 17.0, 45.2, 48.4, 49.0]},
+        # --arrange leaves 2.4 mm between the walls, so the cradle's 8 mm brim would run into the collar's first layer:
+        # move the collar 10 mm straight away from the cradle (arranged centres (106.0, 88.0) -> (150.0, 164.1))
+        shift={'collar': (5.0, 8.7)},
     ),
     'SB_PLA_X1C_part4': dict(
         machine='m_x1c.json', process='p_x1c.json', filament='f_pla.json',
@@ -170,6 +187,22 @@ def patch_project(path, proj, stl_names):
     xml.append('</objects>')
     if proj['ranges']:
         files['Metadata/layer_config_ranges.xml'] = '\n'.join(xml).encode()
+    # Optional 'shift': {part: (dx, dy)} in mm, bed X/Y, added to the arranged position of that object. Orca's --arrange
+    # packs objects about 2.4 mm apart and ignores a per-object brim that is patched in afterwards. The build item's
+    # objectid equals the object id in model_settings.config; the transform is 3x4, numbers 10/11 = X/Y translation.
+    # The slice call runs without --arrange, so the shift is kept.
+    if proj.get('shift'):
+        id_by_name = {v: k for k, v in name_by_id.items()}
+        for part, (dx, dy) in proj['shift'].items():
+            oid = id_by_name[stl_names[part]]
+            m = re.search(r'<item objectid="%s"[^>]*?transform="([^"]+)"' % oid, model)
+            if not m:
+                raise RuntimeError(f'build item for {part} (objectid {oid}) not found in 3dmodel.model')
+            t = m.group(1).split()
+            assert len(t) == 12, t
+            t[9], t[10] = f'{float(t[9]) + dx:.6f}', f'{float(t[10]) + dy:.6f}'
+            model = model[:m.start(1)] + ' '.join(t) + model[m.end(1):]
+        files['3D/3dmodel.model'] = model.encode()
     ps = json.loads(files['Metadata/project_settings.config'])
     if 'curr_bed_type' in proj['overrides']:
         ps['curr_bed_type'] = proj['overrides']['curr_bed_type']

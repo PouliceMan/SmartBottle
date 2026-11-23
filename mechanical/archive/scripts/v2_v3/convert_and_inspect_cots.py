@@ -7,7 +7,7 @@ import win32com.client
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-CAD_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle\mechanical\cad_models")
+CAD_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\cad_models")
 COTS_DIR = CAD_DIR / "cots"
 
 # Connect to running SolidWorks

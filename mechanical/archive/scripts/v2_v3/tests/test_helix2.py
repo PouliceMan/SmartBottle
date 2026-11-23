@@ -14,7 +14,7 @@ server = SolidWorksMCPServer()
 if not server.connection.connect():
     sys.exit(1)
 
-CAD_MODELS_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle\mechanical\cad_models")
+CAD_MODELS_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\cad_models")
 app = server.connection.app
 server._route_tool("solidworks_new_part", {})
 doc = app.ActiveDoc

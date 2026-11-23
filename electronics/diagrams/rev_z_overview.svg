@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="600" viewBox="0 0 680 600" role="img">
+<title>SmartBottle Tier 0 (rev Z): simplified connection diagram</title>
+<desc>USB-C feeds the TP4056 charger, which charges the LiPo and outputs the SYS rail to the ESP32-C3 SuperMini 5V pin and the LED ring. The SuperMini connects to the HX711, MPU-6050, tare button and WS2812B ring on the listed GPIO numbers.</desc>
+<style>
+text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.th{font-size:14px;font-weight:600;fill:#2C2C2A}
+.ts{font-size:12px;fill:#5F5E5A}
+.c-purple rect{fill:#EEEDFE;stroke:#534AB7}.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-teal rect{fill:#E1F5EE;stroke:#0F6E56}.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral rect{fill:#FAECE7;stroke:#993C1D}.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="680" height="600" fill="#FFFFFF"/>
+<text class="th" x="40" y="24" dominant-baseline="central">SmartBottle Tier 0 (rev Z): simplified connection diagram</text>
+<text class="ts" x="40" y="42" dominant-baseline="central">Source: electronics/schematics.md §1 and §3.1.0 · drawn 2026-11-11</text>
+<g transform="translate(0,40)">
+<g class="c-coral"><rect x="40" y="40" width="160" height="56" rx="8" stroke-width="0.5"/><text class="th" x="120" y="58" text-anchor="middle" dominant-baseline="central">USB-C 5 V</text><text class="ts" x="120" y="76" text-anchor="middle" dominant-baseline="central">Charger, 2 A or more</text></g>
+<g class="c-coral"><rect x="40" y="130" width="160" height="56" rx="8" stroke-width="0.5"/><text class="th" x="120" y="148" text-anchor="middle" dominant-baseline="central">TP4056 module</text><text class="ts" x="120" y="166" text-anchor="middle" dominant-baseline="central">1 A charge, protection</text></g>
+<g class="c-coral"><rect x="40" y="220" width="160" height="56" rx="8" stroke-width="0.5"/><text class="th" x="120" y="238" text-anchor="middle" dominant-baseline="central">LiPo TW102050</text><text class="ts" x="120" y="256" text-anchor="middle" dominant-baseline="central">3.7 V, 1000 mAh</text></g>
+<g class="c-purple"><rect x="250" y="40" width="160" height="400" rx="8" stroke-width="0.5"/><text class="th" x="330" y="228" text-anchor="middle" dominant-baseline="central">ESP32-C3</text><text class="ts" x="330" y="248" text-anchor="middle" dominant-baseline="central">SuperMini</text><text class="ts" x="262" y="158" dominant-baseline="central">5V pin</text></g>
+<g class="c-teal"><rect x="460" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="58" text-anchor="middle" dominant-baseline="central">HX711 + load cell</text><text class="ts" x="550" y="76" text-anchor="middle" dominant-baseline="central">DOUT 7, SCK 10</text></g>
+<g class="c-teal"><rect x="460" y="130" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="148" text-anchor="middle" dominant-baseline="central">MPU-6050 (GY-521)</text><text class="ts" x="550" y="166" text-anchor="middle" dominant-baseline="central">SDA 4, SCL 5, INT 0</text></g>
+<g class="c-teal"><rect x="460" y="220" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="238" text-anchor="middle" dominant-baseline="central">Tare button</text><text class="ts" x="550" y="256" text-anchor="middle" dominant-baseline="central">GPIO 3 to GND</text></g>
+<g class="c-teal"><rect x="460" y="310" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="328" text-anchor="middle" dominant-baseline="central">WS2812B ring, 24 LED</text><text class="ts" x="550" y="346" text-anchor="middle" dominant-baseline="central">DIN 6</text></g>
+<line x1="120" y1="96" x2="120" y2="124" stroke="#D85A30" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="120" y1="192" x2="120" y2="214" stroke="#D85A30" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="200" y1="158" x2="244" y2="158" stroke="#D85A30" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M225 158 L225 480 L550 480 L550 372" fill="none" stroke="#D85A30" stroke-width="1.5" marker-end="url(#arrow)"/>
+<circle cx="225" cy="158" r="3" fill="#D85A30"/>
+<line x1="410" y1="68" x2="460" y2="68" stroke="#888780" stroke-width="1.5"/>
+<line x1="410" y1="158" x2="460" y2="158" stroke="#888780" stroke-width="1.5"/>
+<line x1="410" y1="248" x2="460" y2="248" stroke="#888780" stroke-width="1.5"/>
+<line x1="410" y1="338" x2="460" y2="338" stroke="#888780" stroke-width="1.5"/>
+<line x1="40" y1="516" x2="70" y2="516" stroke="#D85A30" stroke-width="1.5"/>
+<text class="ts" x="78" y="516" dominant-baseline="central">Power: SYS = battery voltage, max 4.2 V</text>
+<line x1="350" y1="516" x2="380" y2="516" stroke="#888780" stroke-width="1.5"/>
+<text class="ts" x="388" y="516" dominant-baseline="central">Signal, numbers are GPIO pins</text>
+</g>
+</svg>

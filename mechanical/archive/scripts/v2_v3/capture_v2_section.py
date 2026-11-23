@@ -11,7 +11,7 @@ if SW_MCP_APP not in sys.path:
 
 from server import SolidWorksMCPServer
 
-BASE_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle")
+BASE_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle")
 CAD_DIR = BASE_DIR / "mechanical" / "cad_models"
 INSP_V2 = CAD_DIR / "exports" / "v2" / "inspection"
 ARTIFACTS_DIR = Path(r"C:\Users\poulv\.gemini\antigravity\brain\b6fd1167-56ac-42c9-94f8-41184516a3ec")
