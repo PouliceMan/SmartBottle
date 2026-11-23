@@ -4,6 +4,8 @@ Reproduces the numbers quoted in docs/mathematical_models.md:
   1. Fundamental sloshing frequency and settling time of water in the tumbler.
   2. Tilt error on a single reading and on an intake difference.
   3. Intake-volume error budget (worst case and RSS), per docs/mathematical_models.md section 5.
+  4. TP4056 dissipation and charge time at 0.5 A vs 1 A (section 4).
+  5. Mean-current limits for the R18 runtime targets (1 day, 8 days).
 
 Every input marked ASSUMED is not measured yet; Stage 2 bench tests replace them.
 Run:  python tests/systems_calcs.py   (exits non-zero if a self-check fails)
@@ -74,6 +76,21 @@ def main() -> None:
     slosh_max = slosh + (R5_ML - worst)   # slosh bound that would use up all of R5, others unchanged
     print(f"   R5 = +/-{R5_ML:.1f} mL: worst case uses {100*worst/R5_ML:.0f} %, RSS uses {100*rss2/R5_ML:.0f} %")
     print(f"   Slosh bound may grow to +/-{slosh_max:.2f} g ({slosh_max/slosh:.1f}x) before R5 is violated")
+
+    print("4) Charging at 1 A (TP4056 linear charger, V_IN = 5.0 V USB-C; mathematical_models.md section 4)")
+    v_in = 5.0
+    cap_mah = 1000.0
+    for i_chg in (0.5, 1.0):
+        p_hi = (v_in - 3.55) * i_chg   # start of constant current (V_BAT ~3.55 V, interfaces.md section 3)
+        p_lo = (v_in - 4.20) * i_chg   # end of constant current
+        t_h = 0.8 * cap_mah / (1000 * i_chg) + 0.5   # ASSUMED: 80 % in CC, ~0.5 h CV tail
+        print(f"   I = {i_chg:.1f} A: P_TP4056 = {p_hi:.2f} -> {p_lo:.2f} W, full charge ~{t_h:.1f} h")
+    p_peak_1a = (v_in - 3.55) * 1.0
+    assert abs(p_peak_1a - 1.45) < 1e-9, p_peak_1a
+    print("5) Runtime targets (R18, full nominal capacity ASSUMED usable)")
+    for days in (1, 8):
+        print(f"   {days} day(s): mean battery current <= {cap_mah / (24 * days):.1f} mA")
+    assert round(cap_mah / 24, 1) == 41.7 and round(cap_mah / 192, 1) == 5.2
     print("All self-checks passed.")
 
 

@@ -1,0 +1,226 @@
+
+##### SmartBottle_v4.4 build 2026-11-23 14:02 steps=['holes']
+
+=== hole-overlap check: Part 4 floor openings projected onto Part 5 cavities (Y 13.9) ===
+   A D6 (TP4056 -> ESP32)       at (-12.00,  18.00): 100.0 % over a cavity  OK
+   B D8 (HX711 riser)           at (-13.00, -27.00): 100.0 % over a cavity  OK
+   IMU D3.5                     at ( 23.00, -11.35): 100.0 % over a cavity  OK
+   tie D2.2 #1                  at (-10.70, -16.50): 100.0 % over a cavity  OK
+   tie D2.2 #2                  at (-10.70, -20.50): 100.0 % over a cavity  OK
+   M5 head counterbore D10      at (  0.00, -20.00): 100.0 % over a cavity  OK
+   LED notch D                  at (-33.50,   0.00):  97.5 % over a cavity  OK
+   hole A -> insert boss (-21.6, 20.9) R4.5: 2.53; -> load-cell side X -6.35: 2.65
+   IMU hole -> IMU boss edge Z -8: 1.60; -> battery pocket end X 26.0: 1.25; -> trough edge Z -14.0: 0.90
+   tie (-10.7, -16.5) -> pedestal X -8: 1.60; -> hole B: 5.65
+   tie (-10.7, -20.5) -> pedestal X -8: 1.60; -> hole B: 1.79
+   hole-overlap result: ALL OK
+
+##### SmartBottle_v4.4 build 2026-11-23 14:02 steps=['cots', 'part5', 'part4']
+
+=== COTS_Tactile12_Cap ===  body 12.0 x 12.0 x 3.7, stack 11.9, cap D11.4 / flange D13.0
+   switch box X[-2.5, 11.9] Y[-6.5, 6.5] Z[-6.6, 6.6]
+   [DONE] COTS_Tactile12_Cap.SLDPRT
+
+=== SmartBottle_v4.4_Part5_Baseplate ===
+   switch: body back X 30.42, cap top X 42.32 (rim surface 42.62), floor Y 1.30, pin zone to X 27.62 -> wall to battery 1.62
+   -- battery pocket
+   [cut-check] Cut-Extrude2 reverse=True: removed 12936.0 mm3 (expected 12289.2..13065.4) -> OK
+   -- TP4056 PCB zone
+   [cut-check] Cut-Extrude4 reverse=True: removed 3148.0 mm3 (expected 3053.6..3179.5) -> OK
+   -- E-6 channel
+   [cut-check] Cut-Extrude6 reverse=True: removed 556.9 mm3 (expected 540.2..568.0) -> OK
+   -- socket nose
+   [cut-check] Cut-Extrude7 reverse=False: removed 52.0 mm3 (expected 49.4..54.6) -> OK
+   -- wire well
+   [cut-check] Cut-Extrude9 reverse=True: removed 213.9 mm3 (expected 203.2..226.7) -> OK
+   -- HX711 pocket
+   [cut-check] Cut-Extrude11 reverse=True: removed 3312.0 mm3 (expected 3146.4..3345.1) -> OK
+   -- battery channels
+   [cut-check] Cut-Extrude13 reverse=True: removed 48.0 mm3 (expected 43.2..144.0) -> OK
+   -- IMU/switch trough
+   [cut-check] Cut-Extrude15 reverse=True: removed 210.0 mm3 (expected 94.5..315.0) -> OK
+   -- switch body pocket
+   [cut-check] Cut-Extrude17 reverse=True: removed 629.9 mm3 (expected 611.0..636.2) -> OK
+   -- switch pin zones
+   [cut-check] Cut-Extrude19 reverse=True: removed 199.6 mm3 (expected 141.9..238.8) -> OK
+   -- switch wire notches
+   [cut-check] Cut-Extrude21 reverse=True: removed 19.4 mm3 (expected 15.6..31.1) -> OK
+   -- ring capacitor pocket
+   [cut-check] Cut-Extrude23 reverse=True: removed 511.8 mm3 (expected 496.4..516.9) -> OK
+   -- 100 nF zone
+   [cut-check] Cut-Extrude25 reverse=True: removed 62.4 mm3 (expected 57.6..70.4) -> OK
+   -- cap U-slot
+   [cut-check] Cut-Extrude35 reverse=True: removed 649.0 mm3 (expected 499.5..699.2) -> OK
+   -- flange pocket
+   [cut-check] Cut-Extrude36 reverse=True: removed 576.3 mm3 (expected 519.3..588.6) -> OK
+   [flag] floors < 1.6 (non-structural): switch body 1.30, flange pocket 0.60, cap slot 1.40
+   [check] SmartBottle_v4.4_Part5_Baseplate: bbox X[-43.0, 43.0] Y[0.0, 14.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.4_Part5_Baseplate: 1 solid body, volume=54364.7
+   [DONE] SmartBottle_v4.4_Part5_Baseplate.SLDPRT
+
+=== SmartBottle_v4.4_Part4_MidChassis ===
+   -- floor wire holes
+   [cut-check] Cut-Extrude10 reverse=False: removed 191.5 mm3 (expected 185.8..197.3) -> OK
+   [check] SmartBottle_v4.4_Part4_MidChassis: bbox X[-39.5, 39.5] Y[0.0, 24.0] Z[-39.5, 38.57]
+   [check] SmartBottle_v4.4_Part4_MidChassis: 1 solid body, volume=23980.09
+   [DONE] SmartBottle_v4.4_Part4_MidChassis.SLDPRT
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.4 (STEP/STL), exports/v4.4/inspection (PNG)
+
+##### SmartBottle_v4.4 build 2026-11-23 14:06 steps=['asm', 'measure']
+
+=== SmartBottle_v4.4_Master_Assembly ===
+
+   Component origins after solve (mm):
+      SmartBottle_v4.4_Part5_Baseplate-2            X=   0.00  Y=   0.00  Z=   0.00
+      COTS_LoadCell_VLT-LCS002-2                    X=   0.00  Y=  22.00  Z=   0.00
+      COTS_WS2812B_Ring_86x72-2                     X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v3.0_Part2_DiffuserRing-2         X=   0.00  Y=  16.80  Z=   0.00
+      SmartBottle_v4.4_Part4_MidChassis-2           X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v4.3E_Part1_Cradle-2              X=   0.00  Y=   0.00  Z=   0.00
+      SmartBottle_v4.3E_Sleeve_D720-2               X=   0.00  Y=  42.00  Z=   0.00
+      COTS_LiPo_TW102050-2                          X=  -2.00  Y=   3.50  Z=   0.00
+      COTS_TP4056_Module-2                          X=   0.00  Y=   7.80  Z=  27.25
+      COTS_HX711_35x22-2                            X=   0.00  Y=  10.00  Z= -24.50
+      COTS_Qi_Receiver_Coil-2                       X=   0.00  Y=   0.30  Z=   0.00
+      COTS_ESP32_C3_SuperMini-2                     X= -19.00  Y=  15.00  Z=  -1.50
+      COTS_MPU6050_GY521_Box-2                      X=  20.50  Y=  19.00  Z=   0.00
+      COTS_Tactile12_Cap-2                          X=  30.42  Y=   7.30  Z=   0.00
+
+   Interference check:
+    {"result": "\u26a0 2 interference(s) detected, total overlapping volume 6.76 mm^3. Fix by adjusting mates (edit_mate) or positions.", "count": 2, "interferences": [{"volume_mm3": 3.38, "components": ["SmartBottle_v4.4_Part5_Baseplate-2", "COTS_TP4056_Module-2"]}, {"volume_mm3": 3.38, "components": ["SmartBottle_v4.4_Part5_Baseplate-2", "COTS_TP4056_Module-2"]}]}
+   [DONE] SmartBottle_v4.4_Master_Assembly.SLDASM
+
+=== measure SmartBottle_v4.4_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.4_Master_Assembly.SLDASM", "title": "SmartBottle_v4.4_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\My Drive\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.4_Master_Assembly.SLDASM", "type": "assembly"}
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.650   0.350   0.350  OK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u26a0 2 interference(s) detected, total overlapping volume 6.76 mm^3. Fix by adjusting mates (edit_mate) or positions.", "count": 2, "interferences": [{"volume_mm3": 3.38, "components": ["SmartBottle_v4.4_Part5_Baseplate-2", "COTS_TP4056_Module-2"]}, {"volume_mm3": 3.38, "components": ["SmartBottle_v4.4_Part5_Baseplate-2", "COTS_TP4056_Module-2"]}]}
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.4 (STEP/STL), exports/v4.4/inspection (PNG)
+
+##### SmartBottle_v4.4 build 2026-11-23 14:12 steps=['holes']
+
+=== hole-overlap check: Part 4 floor openings projected onto Part 5 cavities (Y 13.9) ===
+   A D6 (TP4056 -> ESP32)       at (-12.00,  18.00): 100.0 % over a cavity  OK
+   B D8 (HX711 riser)           at (-12.70, -26.40): 100.0 % over a cavity  OK
+   IMU D3.5                     at ( 23.00, -11.35): 100.0 % over a cavity  OK
+   tie D2.2 #1                  at (-10.70, -16.00): 100.0 % over a cavity  OK
+   tie D2.2 #2                  at (-10.70, -20.00): 100.0 % over a cavity  OK
+   M5 head counterbore D10      at (  0.00, -20.00): 100.0 % over a cavity  OK
+   LED notch D                  at (-33.50,   0.00):  95.0 % over a cavity  OK
+   hole A -> insert boss (-21.6, 20.9) R4.5: 2.53; -> load-cell side X -6.35: 2.65
+   IMU hole -> IMU boss edge Z -8: 1.60; -> battery pocket end X 26.0: 1.25; -> trough edge Z -14.0: 0.90
+   tie (-10.7, -16.0) -> pedestal X -8: 1.60; -> hole B: 5.49
+   tie (-10.7, -20.0) -> pedestal X -8: 1.60; -> hole B: 1.61
+   hole-overlap result: ALL OK
+
+##### SmartBottle_v4.4 build 2026-11-23 14:13 steps=['cots', 'part5', 'part4', 'asm', 'measure', 'holes']
+
+=== COTS_Tactile12_Cap ===  body 12.0 x 12.0 x 3.7, stack 11.9, cap D11.4 / flange D13.0
+   switch box X[-2.5, 11.9] Y[-6.5, 6.5] Z[-6.6, 6.6]
+   [DONE] COTS_Tactile12_Cap.SLDPRT
+
+=== COTS_TP4056_USBC_v44 ===  PCB 16.5 x 27.5 x 1.2, socket 9.0 wide, top Y+4.2
+   TP4056 box X[-8.25, 8.25] Y[0.0, 4.2] Z[-13.75, 14.75]
+   [DONE] COTS_TP4056_USBC_v44.SLDPRT
+
+=== SmartBottle_v4.4_Part5_Baseplate ===
+   switch: body back X 30.42, cap top X 42.32 (rim surface 42.62), floor Y 1.30, pin zone to X 27.62 -> wall to battery 1.62
+   -- battery pocket
+   [cut-check] Cut-Extrude2 reverse=True: removed 12936.0 mm3 (expected 12289.2..13065.4) -> OK
+   -- TP4056 PCB zone
+   [cut-check] Cut-Extrude4 reverse=True: removed 3148.0 mm3 (expected 3053.6..3179.5) -> OK
+   -- E-6 channel
+   [cut-check] Cut-Extrude6 reverse=True: removed 556.9 mm3 (expected 540.2..568.0) -> OK
+   -- socket nose
+   [cut-check] Cut-Extrude7 reverse=False: removed 52.0 mm3 (expected 49.4..54.6) -> OK
+   -- wire well
+   [cut-check] Cut-Extrude9 reverse=True: removed 213.9 mm3 (expected 203.2..226.7) -> OK
+   -- HX711 pocket
+   [cut-check] Cut-Extrude11 reverse=True: removed 3312.0 mm3 (expected 3146.4..3345.1) -> OK
+   -- battery channels
+   [cut-check] Cut-Extrude13 reverse=True: removed 48.0 mm3 (expected 43.2..144.0) -> OK
+   -- IMU/switch trough
+   [cut-check] Cut-Extrude15 reverse=True: removed 210.0 mm3 (expected 94.5..315.0) -> OK
+   -- switch body pocket
+   [cut-check] Cut-Extrude17 reverse=True: removed 629.9 mm3 (expected 611.0..636.2) -> OK
+   -- switch pin zones
+   [cut-check] Cut-Extrude19 reverse=True: removed 199.6 mm3 (expected 141.9..238.8) -> OK
+   -- switch wire notches
+   [cut-check] Cut-Extrude21 reverse=True: removed 19.4 mm3 (expected 15.6..31.1) -> OK
+   -- ring capacitor pocket
+   [cut-check] Cut-Extrude23 reverse=True: removed 511.8 mm3 (expected 496.4..516.9) -> OK
+   -- 100 nF zone
+   [cut-check] Cut-Extrude25 reverse=True: removed 62.4 mm3 (expected 57.6..70.4) -> OK
+   -- cap U-slot
+   [cut-check] Cut-Extrude35 reverse=True: removed 649.0 mm3 (expected 499.5..699.2) -> OK
+   -- flange pocket
+   [cut-check] Cut-Extrude36 reverse=True: removed 576.3 mm3 (expected 519.3..588.6) -> OK
+   [flag] floors < 1.6 (non-structural): switch body 1.30, flange pocket 0.60, cap slot 1.40
+   [check] SmartBottle_v4.4_Part5_Baseplate: bbox X[-43.0, 43.0] Y[0.0, 14.0] Z[-43.0, 43.0]
+   [check] SmartBottle_v4.4_Part5_Baseplate: 1 solid body, volume=54362.26
+   [DONE] SmartBottle_v4.4_Part5_Baseplate.SLDPRT
+
+=== SmartBottle_v4.4_Part4_MidChassis ===
+   -- floor wire holes
+   [cut-check] Cut-Extrude10 reverse=False: removed 191.5 mm3 (expected 185.8..197.3) -> OK
+   [check] SmartBottle_v4.4_Part4_MidChassis: bbox X[-39.5, 39.5] Y[0.0, 24.0] Z[-39.5, 38.57]
+   [check] SmartBottle_v4.4_Part4_MidChassis: 1 solid body, volume=23980.09
+   [DONE] SmartBottle_v4.4_Part4_MidChassis.SLDPRT
+
+=== SmartBottle_v4.4_Master_Assembly ===
+
+   Component origins after solve (mm):
+      COTS_LoadCell_VLT-LCS002-2                    X=   0.00  Y=  22.00  Z=   0.00
+      COTS_WS2812B_Ring_86x72-2                     X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v4.4_Part4_MidChassis-2           X=   0.00  Y=  14.00  Z=   0.00
+      SmartBottle_v4.4_Part5_Baseplate-2            X=   0.00  Y=   0.00  Z=   0.00
+      COTS_Qi_Receiver_Coil-2                       X=   0.00  Y=   0.30  Z=   0.00
+      COTS_ESP32_C3_SuperMini-2                     X= -19.00  Y=  15.00  Z=  -1.50
+      COTS_Tactile12_Cap-2                          X=  30.42  Y=   7.30  Z=   0.00
+      COTS_MPU6050_GY521_Box-2                      X=  20.50  Y=  19.00  Z=   0.00
+      SmartBottle_v3.0_Part2_DiffuserRing-2         X=   0.00  Y=  16.80  Z=   0.00
+      SmartBottle_v4.3E_Part1_Cradle-2              X=   0.00  Y=   0.00  Z=   0.00
+      COTS_LiPo_TW102050-2                          X=  -2.00  Y=   3.50  Z=   0.00
+      SmartBottle_v4.3E_Sleeve_D720-2               X=   0.00  Y=  42.00  Z=   0.00
+      COTS_TP4056_USBC_v44-2                        X=   0.00  Y=   7.80  Z=  26.75
+      COTS_HX711_35x22-2                            X=   0.00  Y=  10.00  Z= -24.50
+
+   Interference check:
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+   [DONE] SmartBottle_v4.4_Master_Assembly.SLDASM
+
+=== measure SmartBottle_v4.4_Master_Assembly.SLDASM ===
+   {"result": "\u2713 Opened assembly: SmartBottle_v4.4_Master_Assembly.SLDASM", "title": "SmartBottle_v4.4_Master_Assembly.SLDASM", "path": "C:\\Users\\poulv\\My Drive\\0DTU-Sunshine\\Semestre\\5. semester (Efteraar 2026 - SKKU)\\EQI2008 Engineering Design\\03 Projekter & Eget Arbejde\\SmartBottle\\mechanical\\cad_models\\SmartBottle_v4.4_Master_Assembly.SLDASM", "type": "assembly"}
+
+   gap                                                   upper Y  lower Y     gap  design
+   Overload stop (down): cell underside - Part 4 stop     22.000   21.650   0.350   0.350  OK
+   Lift-off stop (up): leg ceiling - key top              31.400   31.000   0.400   0.400  OK
+   Key bottom - leg floor (down)                          27.000   26.000   1.000   1.000  OK
+   Cradle floor underside - Part 4 rim                    39.000   38.000   1.000   1.000  OK
+
+   Interference check (re-run on the saved assembly):
+    {"result": "\u2713 No interference detected between components.", "count": 0, "interferences": []}
+
+=== hole-overlap check: Part 4 floor openings projected onto Part 5 cavities (Y 13.9) ===
+   A D6 (TP4056 -> ESP32)       at (-12.00,  18.00): 100.0 % over a cavity  OK
+   B D8 (HX711 riser)           at (-12.70, -26.40): 100.0 % over a cavity  OK
+   IMU D3.5                     at ( 23.00, -11.35): 100.0 % over a cavity  OK
+   tie D2.2 #1                  at (-10.70, -16.00): 100.0 % over a cavity  OK
+   tie D2.2 #2                  at (-10.70, -20.00): 100.0 % over a cavity  OK
+   M5 head counterbore D10      at (  0.00, -20.00): 100.0 % over a cavity  OK
+   LED notch D                  at (-33.50,   0.00):  95.0 % over a cavity  OK
+   hole A -> insert boss (-21.6, 20.9) R4.5: 2.53; -> load-cell side X -6.35: 2.65
+   IMU hole -> IMU boss edge Z -8: 1.60; -> battery pocket end X 26.0: 1.25; -> trough edge Z -14.0: 0.90
+   tie (-10.7, -16.0) -> pedestal X -8: 1.60; -> hole B: 5.49
+   tie (-10.7, -20.0) -> pedestal X -8: 1.60; -> hole B: 1.61
+   hole-overlap result: ALL OK
+
+Outputs: mechanical/cad_models (SLDPRT/SLDASM), exports/v4.4 (STEP/STL), exports/v4.4/inspection (PNG)

@@ -8,6 +8,8 @@
  * Rev C ring switch (RING_EN, schematics.md 3.6): the ring is powered only while an animation runs, which
  * removes its 12-24 mA quiescent current (runtime target B). DIN is LOW whenever no frame is being sent
  * (begin() drives it LOW, the RMT ends every frame LOW), so cutting VDD never back-powers the ring via DIN.
+ * Rev Z (RING_SWITCH_FITTED = false): the ring stays powered; begin() and off() send one all-off frame and
+ * GPIO21 is never touched. The quiescent 12-24 mA (assumed) remains.
  */
 #pragma once
 #include <Arduino.h>

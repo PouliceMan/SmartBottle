@@ -1,0 +1,88 @@
+[
+ {
+  "part": "crown",
+  "extents": [
+   86.0,
+   86.0,
+   38.75
+  ],
+  "watertight": true,
+  "volume": 29269.0,
+  "flat_roofs": {
+   "0.8": 54.2,
+   "37.8": 27.0
+  },
+  "steep_area": 74.7
+ },
+ {
+  "part": "cradle",
+  "extents": [
+   85.98,
+   86.0,
+   28.0
+  ],
+  "watertight": true,
+  "volume": 30540.0,
+  "flat_roofs": {
+   "5.0": 11.9,
+   "12.7": 318.2,
+   "14.0": 42.1,
+   "17.0": 4802.6
+  },
+  "steep_area": 0.3
+ },
+ {
+  "part": "plate",
+  "extents": [
+   82.4,
+   82.4,
+   5.8
+  ],
+  "watertight": true,
+  "volume": 13214.0,
+  "flat_roofs": {
+   "2.6": 21.1
+  },
+  "steep_area": 0
+ },
+ {
+  "part": "stick",
+  "extents": [
+   11.22,
+   51.19,
+   32.0
+  ],
+  "watertight": true,
+  "volume": 3357.0,
+  "flat_roofs": {
+   "28.0": 9.8
+  },
+  "steep_area": 2.7
+ },
+ {
+  "part": "bridge",
+  "extents": [
+   15.05,
+   48.34,
+   3.0
+  ],
+  "watertight": true,
+  "volume": 1301.0,
+  "flat_roofs": {
+   "2.5": 6.8
+  },
+  "steep_area": 0
+ },
+ {
+  "part": "pin",
+  "extents": [
+   3.0,
+   3.0,
+   6.1
+  ],
+  "watertight": true,
+  "volume": 43.0,
+  "flat_roofs": {},
+  "steep_area": 0
+ }
+]

@@ -1,6 +1,6 @@
 # SmartBottle — Component Parameters
 
-**Owner:** electronics-expert · **Last updated:** 2026-10-17 (rev C)
+**Owner:** electronics-expert · **Last updated:** 2026-11-03 (stock 1 A charging, Tier 0 rev Z parts list; rev C 2026-10-17)
 Tags: `datasheet` · `listing` (DeviceMart page) · `assumed` (unverified — measure in Stage 2) · `measured`.
 Envelopes to be measured on arrival are listed in `bench_test_plan.md` step B0.
 
@@ -67,22 +67,27 @@ Not in the design: 0.96" OLED, piezo buzzer, CdS LDR, 1027 ERM motor (dropped 20
 |---|---|---|
 | RX coil | ≈ Ø40 mm | listing — measure (also thickness) |
 | RX PCB size | unknown | measure (open issue O1) |
-| Output | 5 V, ≤ 1 A | listing |
+| Output | 5 V, ≤ 1 A → **too small for 1 A charging + system (≈ 1.04–1.12 A)**; Qi charging is Tier 2 | listing |
 | TX supply | 5 V (presumed) | assumed — read TX board marking |
 
 ### 6.2 TP4056 USB-C module — DeviceMart 14480641 (×2)
 | Parameter | Value | Tag |
 |---|---|---|
+| Marking | "4056 V107", USB-C, pads B+ B− OUT+ OUT− | measured (visual, 2026-11-03) |
 | Size | 27.5 × 16.5 mm | listing / assumed |
 | Input | 4.0–8 V | datasheet |
 | Charge current | I = 1200 V / R_PROG; default 1.2 kΩ → 1 A | datasheet / listing |
-| **Chosen** | **R_PROG 2.4 kΩ → 500 mA** (decided 2026-10-17); kit fallback 1 k + 1 k + 330 Ω = 2.33 kΩ → 515 mA | design |
+| **Chosen** | **Stock R_PROG 1.2 kΩ → 1 A, no swap** (decided 2026-11-03; 0603 rework beyond the team's tools). Termination I_PROG/10 = 100 mA | design |
+| Recharge threshold | ≈ 4.05 V | datasheet typical — verify (matters for rev Z micro-cycling) |
+| Input current limit | none (charger draws I_BAT + the rev Z system load from VBUS) → USB-C charger ≥ 2 A | datasheet (architecture) |
+| Dissipation at 1 A | 0.8–1.45 W on 5 V USB-C (`schematics.md` §3.8) | datasheet law, assumed V_IN — measure IC temp B2/B8 |
 | Pinout (SOP-8) | 1 TEMP · 2 PROG · 3 GND · 4 VCC · 5 BAT · 6 STDBY · 7 CHRG · 8 CE | datasheet |
 | R_PROG location | SMD resistor from IC pin 2 to GND, often silkscreen R3, marking "122" | assumed (common module layout) — verify B2.1 |
 | Thermal regulation | Charge current reduced near ≈ 120 °C die | datasheet |
 | IN− / OUT− / B− | IN− = OUT− (system ground); B− isolated by FS8205A | assumed — verify by continuity (B0.4) |
 | Termination | 4.2 V CV; ends at I_PROG/10 | datasheet |
-| Protection | DW01A + FS8205A, pads B± / OUT± | listing says "protection" — verify variant (B0) |
+| Protection | DW01A + FS8205A, pads B± / OUT± | measured (visual, 2026-11-03); trip thresholds not verified |
+| USB-C CC resistors | unknown → if a C-to-C cable gives no 5 V, use A-to-C | verify B0.4 |
 
 ### 6.3 Battery TW102050 — DeviceMart 1376863
 | Parameter | Value | Tag |
@@ -90,30 +95,30 @@ Not in the design: 0.96" OLED, piezo buzzer, CdS LDR, 1027 ERM motor (dropped 20
 | Capacity / chemistry | 1000 mAh LiPo, 3.7 V nom., 4.2 V full | listing |
 | Envelope | 50 × 20 × 10 mm | listing |
 | Protection | Integrated PCM | listing |
-| Max charge rate | unknown → 0.5 C used | assumed |
+| Label | TW102050 3.7 V 1000 mAh 3.7 Wh, KC mark, **no charge-current rating** | measured (visual, 2026-11-03) |
+| Rest voltage | 3.93 V (2026-11-03) | measured |
+| Max charge rate | unknown → **1C (1 A) used**, a generic pouch-LiPo maximum, not a cell datasheet value; first charge supervised, stop at ≥ 42 °C | assumed |
 | Connector / polarity | unknown | measure (B0) — **check polarity before plugging into TP4056** |
 
 ## 7. Lab-kit parts used
 | Part | Use | Tag |
 |---|---|---|
-| 12 × 12 mm tactile switch + cap | Button (GPIO3) | lab kit inventory |
-| Resistors 330 Ω / 1 kΩ / 10 kΩ | DIN series (330); power-path R_PD (1 k); VIN_DET divider (1 k + 3 × 10 k); bench SYS divider (2 × 10 k); R_PROG fallback (2 × 1 k + 330) | lab kit inventory |
+| 12 × 12 mm tactile switch + cap | Button (GPIO3), also in the product (user 2026-11-03; Part 5 pocket to be enlarged) | lab kit inventory |
+| Resistors 220 Ω / 330 Ω / 1 kΩ / 10 kΩ | DIN series (330); VIN_DET divider (1 k + 3 × 10 k); Tier 0 SYS divider (3 + 3 × 10 k; bench 2 × 10 k); termination test load (2 × 220 Ω parallel); Tier 2 power-path R_PD (1 k) | lab kit inventory |
+| 100 nF / 10 µF / 470 µF capacitors | ring feed (470 µF + 100 nF), HX711 decoupling (10 µF + 100 nF), HX711 input filter, GPIO1 filter | in hand (2026-11-03) |
 | MB-102 breadboards, jumpers | Stage 2 bench | lab kit inventory |
 | 1602 I²C LCD | Optional bench debug display only (not in product) | lab kit inventory |
 
-## 8. Parts assumed from lab bins (NOT in order, NOT in kit) — confirm availability
+## 8. Tier 2 parts (NOT in hand; Tier 0 rev Z needs none of them, decided 2026-11-03)
 | Part | Use | Needed for Stage 2? |
 |---|---|---|
-| 470 µF ≥ 6.3 V electrolytic + 100 nF | SYS buffer at ring feed | Yes |
-| 10 µF + 100 nF | HX711 VCC decoupling | Recommended |
-| 100 nF (C0G/film preferred) | HX711 A+/A− differential input filter | Recommended (B4) |
-| 100 kΩ × 2 + 100 nF | Final SYS divider | No (bench uses 10 kΩ) |
-| 2.4 kΩ 0805/0603 SMD | TP4056 R_PROG swap | Yes — or kit fallback 1 k + 1 k + 330 Ω |
-| 1N5819 Schottky × 2 | D1 Qi/USB OR-ing, D2 power-path load diode | **Yes (D2, B2b)** |
-| P-MOSFET AO3401A-class (SOT-23) × 1–2 | Q1 power path; Q2 ring switch (option B/C) | **Yes (Q1, B2b)** — order if the bin has none |
-| N-MOSFET 2N7002-class | Q3 ring-switch level shift | Only if ring switch chosen |
-| SOT-23 → DIP adapter | Breadboarding Q1/Q2/Q3 | Yes (or dead-bug solder) |
+| 100 kΩ × 2 | Low-current SYS divider (Tier 0 uses 3 + 3 × 10 kΩ) | Tier 2 |
+| 1N5819 Schottky × 2 (D1 needs ≥ 2 A if charging stays at 1 A) | D1 Qi/USB OR-ing, D2 power-path load diode | Tier 2 |
+| P-MOSFET AO3401A-class (SOT-23) × 1–2 | Q1 power path; Q2 ring switch (option B/C) | Tier 2 |
+| N-MOSFET 2N7002-class | Q3 ring-switch level shift | Tier 2 |
+| SOT-23 → DIP adapter | Breadboarding Q1/Q2/Q3 | Tier 2 |
 | Ferrite bead / 0 Ω | AGND–DGND link | No (wire) |
+| 4.7 nF, 100 kΩ, 3rd 1N5819 | rev D soft start + D3 | Tier 2 |
 
 P-FET selection rule (any equivalent is fine): P-channel, V_DS ≤ −20 V, I_D ≥ 2 A, V_GS(th) between −0.5 and −1.3 V,
 R_DS(on) ≤ 0.1 Ω at V_GS = −2.5 V. Values above are class values (`datasheet`-type) — check the part actually bought.

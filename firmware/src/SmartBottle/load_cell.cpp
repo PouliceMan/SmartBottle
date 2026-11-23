@@ -53,9 +53,13 @@ bool LoadCell::tareFromWindow() {
   return true;
 }
 
-void LoadCell::powerDown() { hx.power_down(); }  // PD_SCK held HIGH -> HX711 < 1 uA
+void LoadCell::powerDown() {  // PD_SCK held HIGH -> HX711 < 1 uA
+  hx.power_down();
+  down_ = true;
+}
 
 void LoadCell::powerUp() {
   hx.power_up();
+  down_ = false;
   raw_.clear();  // first conversions after power-up need settling (~400 ms at 10 SPS, datasheet)
 }

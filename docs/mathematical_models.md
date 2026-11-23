@@ -1,6 +1,6 @@
 # Mathematical Models & Algorithms
 
-**Owner:** systems-expert · **Updated:** 2026-10-26 · Numbers in §2.4 and §5 are reproduced by
+**Owner:** systems-expert · **Updated:** 2026-11-03 · Numbers in §2.4, §4 (charger heat) and §5 are reproduced by
 `python tests/systems_calcs.py`. Values marked *assumed* are not measured yet; Stage 2 replaces them.
 
 **Coordinate frame:** base frame, Z up along the load-cell sensing axis, origin at the Part 5 underside.
@@ -10,12 +10,12 @@ The IMU (MPU-6050) is fixed to Part 4, so it measures the motion and tilt of the
 
 $$m_{\text{water}} = m_{\text{total}} - m_{\text{tare}}, \qquad V = \frac{m_{\text{water}}}{\rho_{\text{water}}}$$
 
-$m_{\text{tare}}$ = empty tumbler + floating parts (cradle, collar, grip ring and floor tray; all PLA since 2026-10-26). With $\rho_{\text{water}} \approx 1.00\text{ g/mL}$
+$m_{\text{tare}}$ = empty tumbler + floating parts (v4.3E: cradle cup and sleeve; all PLA since 2026-10-26). With $\rho_{\text{water}} \approx 1.00\text{ g/mL}$
 at 20 °C (assumption; tea/coffee differ by < 1 %), 1.0 g ≡ 1.0 mL.
 
 ## 2. Rest gating
 
-The user lifts the tumbler together with the base (the collet clamps the tumbler; bayonet keys carry the base).
+The user lifts the tumbler together with the base (the sleeve holds the tumbler; bayonet keys carry the base).
 A weight reading is only valid when the base is at rest and the fluid has settled.
 
 ### 2.1 Acceleration magnitude and tilt
@@ -75,9 +75,17 @@ reading becomes the baseline (no event is logged), so a start-up reading is neve
 Load-cell span drift with temperature is not in the listing; treat it as *assumed* until measured.
 Rules: (1) a drink is a step change ≥ 15 g within a lift-to-rest window ≤ 30 s; (2) slow drift
 $|dm/dt| \le 1.0$ g/min is ignored; (3) while charging (VIN_DET HIGH) weighing is blocked and the
-**pre-charge baseline is kept** through charging and a 120 s cool-down after unplugging. The first valid
-reading after the cool-down is compared with the pre-charge baseline, so a drink taken while the bottle
-was on the charger is still counted (O24/O28, 2026-10-19).
+**pre-charge baseline is kept** through charging and a cool-down after unplugging (≥ 120 s; ends when the reading
+is stable, max 20 min *assumed*, O43). The first valid reading after the cool-down is compared with the pre-charge
+baseline, so a drink taken while the bottle was on the charger is still counted (O24/O28, 2026-10-19).
+
+**Charger heat at 1 A (2026-11-03).** Assumptions: the TP4056 is a linear charger, so the power it dissipates is
+$P = (V_{IN} - V_{BAT})\,I_{CHG}$; $V_{IN} = 5.0$ V (USB-C); $I_{CHG} = 1.0$ A (stock R_PROG 1.2 kΩ) in the
+constant-current phase. For $V_{BAT}$ = 3.55 → 4.2 V this gives ≈1.45 → 0.8 W (`interfaces.md` §3), about twice
+the 0.40–0.73 W of the former 500 mA setting (`tests/systems_calcs.py` §4). Charge time ≈ 1.3 h (≈0.8 h constant current for ≈80 % of the
+1000 mAh, *assumed* split, plus ≈0.5 h constant voltage). The heat warms the base air, the load cell and its PLA
+supports, so the cool-down must last until the zero is stable again. **TC-P01 measures this zero-recovery time**
+on USB-C in the closed base, and the firmware cool-down is set from it.
 
 **PLA creep (all printed parts PLA since 2026-10-26).** The load path runs through PLA (cradle bosses under the
 M4 heads, Part 4 at the fixed end). Creep under the constant tumbler weight shows as a slow zero drift, which
