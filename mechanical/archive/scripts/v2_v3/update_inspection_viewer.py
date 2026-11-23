@@ -2,7 +2,7 @@ import base64
 from pathlib import Path
 
 ARTIFACTS_DIR = Path(r"C:\Users\poulv\.gemini\antigravity\brain\b6fd1167-56ac-42c9-94f8-41184516a3ec")
-INSPECTION_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle\mechanical\cad_models\exports\inspection")
+INSPECTION_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\cad_models\exports\inspection")
 
 def b64_img(path):
     with open(path, "rb") as f:

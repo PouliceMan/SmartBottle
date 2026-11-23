@@ -26,7 +26,7 @@ if SW_MCP_APP not in sys.path:
 
 from server import SolidWorksMCPServer
 
-CAD_MODELS_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle\mechanical\cad_models")
+CAD_MODELS_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\cad_models")
 COTS_DIR = CAD_MODELS_DIR / "cots"
 EXPORTS_DIR = CAD_MODELS_DIR / "exports"
 AGENT_VIEWS_PNG = Path(SW_MCP_APP) / "workspace" / "agent_views" / "view_isometric.png"

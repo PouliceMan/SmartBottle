@@ -12,7 +12,7 @@ from server import SolidWorksMCPServer
 server = SolidWorksMCPServer()
 server.connection.connect()
 
-CAD_MODELS_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle\mechanical\cad_models")
+CAD_MODELS_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\cad_models")
 INSPECTION_DIR = CAD_MODELS_DIR / "exports" / "inspection"
 asm_target = CAD_MODELS_DIR / "SmartBottle_Master_Assembly.SLDASM"
 

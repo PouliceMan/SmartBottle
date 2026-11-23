@@ -24,7 +24,7 @@ if SW_MCP_APP not in sys.path:
 from server import SolidWorksMCPServer
 from solidworks.selection_helpers import make_callout
 
-CAD_MODELS_DIR = Path(r"C:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Sydkorea\EngineeringDesign\SmartBottle\mechanical\cad_models")
+CAD_MODELS_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle\mechanical\cad_models")
 INSPECTION_DIR = CAD_MODELS_DIR / "exports" / "inspection"
 EXPORTS_DIR = CAD_MODELS_DIR / "exports"
 BRAIN_DIR = Path(r"C:\Users\poulv\.gemini\antigravity\brain\b6fd1167-56ac-42c9-94f8-41184516a3ec")

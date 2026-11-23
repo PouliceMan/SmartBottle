@@ -3,7 +3,7 @@ import matplotlib.patches as patches
 from matplotlib.patches import FancyBboxPatch
 from pathlib import Path
 
-BASE_DIR = Path(r"c:\Users\poulv\OneDrive - Danmarks Tekniske Universitet\0DTU-Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle")
+BASE_DIR = Path(r"C:\Sunshine\Semestre\5. semester (Efteraar 2026 - SKKU)\EQI2008 Engineering Design\03 Projekter & Eget Arbejde\SmartBottle")
 OUT_DIR = BASE_DIR / "presentation" / "cad_infographics"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
