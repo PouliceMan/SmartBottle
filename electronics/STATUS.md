@@ -1,6 +1,6 @@
 # Electronics — STATUS
 
-**Updated:** 2026-11-03 · Owner: electronics-expert
+**Updated:** 2026-11-23 · Owner: electronics-expert
 
 ## Current state
 - **Tier 0 (by 2026-12-01) = rev Z, zero purchase** (`schematics.md` §3.1.0): system on TP4056 OUT+ (SYS = VBAT ≤ 4.2 V),
@@ -34,6 +34,7 @@
   Micro-cycling 4.05–4.2 V while plugged in is accepted.
 - **Rev Z wires SYS to the cell: flash only with the battery unplugged** (a SuperMini VBUS diode would charge the cell
   directly from USB).
+- Never tie the cell B− to GND (bypasses DW01A/FS8205A protection); system ground is OUT− only.
 - TP4056 has no input current limit: laptop USB ports sag or trip at 1 A. Use the meter's 10 A jack for charge current.
 - IR thermometer reads glossy pouch/IC low → measure on a tape patch.
 - VIN_DET at 5.5 V input = 3.55 V, only 0.05 V under the 3.6 V GPIO limit → no chargers above 5.5 V.
@@ -45,6 +46,7 @@
 ## Key files
 - `electronics/schematics.md`: pin map (§1), power budget + 1 A charging (§2), rev Z (§3.1.0), rev C Tier 2 (§3.1.1),
   ring switch Tier 2 (§3.6), HX711 (§3.7), thermal at 1 A (§3.8)
+- `electronics/diagrams/`: rev Z block + full wiring diagrams (SVG, PNG 2× for slides); `schematics.md` text wins
 - `electronics/bench_test_plan.md`: Tier 0 order, gotchas, B0–B9 (B2Z new, Tier 2 steps marked)
 - `electronics/components_datasheets.md`: tagged parameters, kit parts, Tier 2 parts list (§8)
 - `electronics/sim/`: Tier 2 power-path and ring-switch decks, `run_checks.py`

@@ -159,6 +159,7 @@ TW102050 ── B+ / B− ──────────────────
                                                 └ OUT− = star ground (ring, SuperMini, HX711 returns separately)
 GPIO6 ── 330 Ω ── ring DIN · GPIO21 not connected (reserved) · Qi RX not wired in (Tier 2)
 ```
+**Diagrams:** [block diagram](diagrams/rev_z_overview.svg) · [full wiring](diagrams/rev_z_full_wiring.svg) (PNG 2× renders alongside). If they ever disagree with this file, the text here wins.
 **Parts:** all in hand (DeviceMart order + kit resistors 330 Ω / 1 kΩ / 10 kΩ + 100 nF / 10 µF / 470 µF). No FET, no diode.
 **Assembly:** wires soldered to the TP4056 pads (B+, B−, OUT+, OUT−, and the IN+/VBUS pad or the USB-C VBUS test point for
 VIN_DET; identify at B0.4). No SMD parts are added or removed.
