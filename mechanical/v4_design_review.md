@@ -431,3 +431,76 @@ from vertical, lugs on the bed, 0.4 bottom chamfer against elephant foot.
   instead of the tight pockets, (b) Part 5 height 14 → 20 (one parameter), (c) a connector between Part 4 and Part 5 so the halves
   separate for debugging (the team solders wires straight onto the boards; no Dupont, no fine SMD). Build the harness on the printed
   Part 5 first, then decide.
+
+## 14. v4.4: kit tare switch, wire paths, USB-C wall (built 2026-11-23)
+Script `scripts/build_smartbottle_v4_4.py` (copies of the v4.1 `build_part5` / `build_part4`, edited; v4.1/v4.2/v4.3E untouched).
+Parts `SmartBottle_v4.4_Part5_Baseplate`, `SmartBottle_v4.4_Part4_MidChassis`; assembly with the v4.3E cradle + sleeve D72.0 and
+the v3.0 diffuser. Exports `cad_models/exports/v4.4/` (STEP/STL, `build_log.txt`, renders in `inspection/`). E-6 (stand-offs) and
+E-7 (switch pocket) of §13.8 are done here; the E-6 vent grille is not (see 14.1).
+User data 2026-11-23: Part 5 stays H 14; groove dropped (rubber feet); switch body 12 × 12 × 3.7, pins +2.5, cap flange Ø13 × 1.3,
+cap Ø11.4, cap total 5.7, body bottom → cap top 11.9; TP4056 board + socket = slight press fit in 28.5, 1 mm air per side, socket top
+1 mm below the window top.
+
+### 14.1 Part 5 changes (model X/Z, Y up)
+| Item | v4.3E (= v4.1) | v4.4 |
+|---|---|---|
+| Underside groove R38–40.5 × 1.2 | yes | **removed** (rubber feet) |
+| Battery pocket 56 × 22 × 10.5 | X −28…28 | **X −30…26** (`BATT_SHIFT` −2.0, the maximum allowed): room for the switch pins untrimmed |
+| Tare switch | 8 × 8 pocket, Ø7.2 port | cap axis +X at **Y 7.3**; body pocket 12.4 × 12.4 at X 30.42–34.42, **open to the top**, floor Y 1.3; solid back ledge for abs(Z) < 4.75 (back face X 30.42, 4.4 thick to the battery pocket); pin zones abs(Z) 4.75–7.2, X 27.62–31.42 (2.8 deep, wall 1.62 to the battery pocket); 2 wire notches, 3 deep, into the battery end gap; flange pocket Ø13.4 at X 34.42–38.02 (U, open top); cap hole = **U-slot Ø11.8** from X 38.02 outward, open to the top |
+| Cap recess | — | `CAP_RECESS` 0.3 measured **at the cap rim** (surface X 42.62 at Z ±5.7) → cap top X 42.32, 0.68 below the surface at the centre; the cap never stands proud |
+| USB-C pocket | 18.5 × 28.5 × 6.2, square corners | PCB zone Z 13–40.5 with **1 × 1 chamfers**; socket nose 10.0 wide at Z 40.5–41.5, Y 7.8–13, under a **lintel** Y 13–14 (2.5 radial); window **10.0** × 4 (was 9.5, so the nose and window jambs coincide) |
+| E-6 stand-offs | — | channel X ±6.75 is 1.5 deeper (floor Y 6.3); the 2.5-wide side ledges carry the PCB edges at Y 7.8 (≥ 0.5 bearing at 1 mm lateral shift), 1.5 air under the IC. Ledges instead of free ribs because Part 5 prints upside down (ribs would hang in air). No vent slots (the Orca negative-part option stays open) |
+| Wire well | — | X −15…−9.25, Z 15–21, depth 6.2 (= PCB-zone depth, keeps the −X ledge whole), joined to the TP4056 pocket |
+| IMU/switch trough | — | Z −14…−11, X −9…26, 3 deep: from the battery +X end gap along the HX711 pocket's battery-side edge |
+| Ring bulk capacitor | — | 470 µF radial **Ø6.3 × 11, assumed (user decision 2026-11-23), verify at fit-up**, +0.4 → pocket 6.7 × 11.4 × 6.7 lying (axis Z) at X −38.4…−31.7 (1.7 to the battery pocket), + 100 nF zone 4 × 4 × 4 at the +Z end. In Part 5, directly under the Part 4 ring-feed notch D: in Part 4 the crescent between the R33 spigot wall and the ESP32 pocket (X −28.25) is only 4.75 wide, so a Ø6.7 part cannot lie there |
+
+### 14.2 Part 4 changes (local Y = assembly Y − 14)
+| Hole | v4.3E | v4.4 | Lands in (Part 5) |
+|---|---|---|---|
+| A | (−11, 26) Ø8, 2.2 sliver over the pocket | **(−12, 18) Ø6** | well + TP4056 pocket, 100 % |
+| B | (−13, −27) Ø8 | **(−12.7, −26.4) Ø8** (0.7 radially inward: at the old position the hole cut the R33–35 spigot wall to 1.05) | HX711 pocket, 100 % |
+| IMU | — | **(23, −11.35) Ø3.5** (1.60 to the IMU boss edge Z −8) | battery end region + trough, 100 % |
+| O16 tie anchor | — | **2 × Ø2.2 at (−10.7, −16) / (−10.7, −20)**, 1.6 from the fixed-end pedestal, beside the M5 block | HX711 pocket, 100 % |
+| LED notch D | (−33.5, 0) | unchanged | ring-capacitor pocket, 95 % |
+
+Hole A: 2.53 to the insert boss, 2.65 to the load-cell side (X −6.35). Optional harness tray 15 × 8 for the divider resistors:
+**no room** next to the ESP32 pocket. The largest free floor is ≈ 12 × 5 (X −28…−16, Z 10.6–15.8, between the pocket and the −X/+Z
+boss), and a recess would leave a floor < 1.6. Not added; the resistors lie heat-shrunk in that zone.
+
+### 14.3 Wire routing and assembly notes
+- **TP4056 OUT/IN → well → hole A → ESP32.**
+- **Switch → pin-zone notches → battery +X end gap → trough → HX711 pocket → hole B → ESP32.** **IMU → IMU hole → end gap → trough → …**
+  The IMU/switch path runs in Part 5 (Y ≤ 14), under the 2.0 Part 4 floor and ≥ 8 mm below the cell underside (Y 22). Above the
+  floor it exists only between the IMU and the IMU hole (X ≥ 21.25, ≥ 15 mm from the cell side X 6.35). Hole B is beside the fixed
+  block (Z −22.4…−30.4), 2.35 from the cell side, ≥ 9 mm from the flexure (Z > −13) and > 45 mm from the live end. So the route keeps
+  ≥ 2 mm from the flexure and the live end.
+- **Load cell → tie anchor (cable tie through the two Ø2.2 holes, around the cable on the fixed side) → hole B → HX711.** The tie loop
+  runs under the Part 4 floor through the HX711 pocket: it needs ≈ 1 mm air above the HX711 (pocket 4 deep, module height O2 unmeasured).
+  Ø2.2 takes a ≤ 2.0 mm micro tie or lacing cord, not a 2.5 mm tie.
+- **HX711 orientation / separation:** the module's long axis is X, perpendicular to the cell, so neither short end is nearer the fixed
+  end (both at X ±18). Put the **A+/A− (input) end at −X** (under hole B: short analog drop) and the output end at +X, where the
+  digital bundle enters from the trough. **The digital bundle must not run alongside the twisted analog pair; crossing at 90° is OK.**
+  Inside hole B they share the opening (≈ 15 wires, electronics 2026-11-23).
+- **TP4056 goes in nose-first:** tilt the board, slide the USB-C socket under the lintel into the nose, then press the back end down
+  onto the ledges (press fit along the 28.5 length).
+- **Switch:** fit the cap on the switch, then drop switch + cap in from above as one unit (pins toward −X, pin rows at ±Z). The LED
+  ring and the Part 4 floor close the slot from above (body top Y 13.3, 0.7 below Part 4). A closed round cap hole could not be
+  assembled: the Ø13 flange does not pass the Ø11.8 hole and the stem cannot be engaged from inside.
+- **Ring capacitor:** lies in the Part 5 pocket under notch D; leads up through the notch to the ring pads.
+
+### 14.4 Verification (`exports/v4.4/build_log.txt`, 2026-11-23)
+- Every pocket cut is volume-checked (`cut_checked`). Part 5: 1 body, 54 362 mm³; Part 4: 1 body, 23 980 mm³.
+- **Assembly: 0 interferences** (v4.3E cradle + sleeve D72.0, diffuser, COTS incl. the new switch and TP4056 envelopes; the old v3
+  17.3 × 28.15 TP4056 block clipped the chamfers and was replaced by `COTS_TP4056_USBC_v44`). Gaps **0.350 / 0.400 / 1.000 / 1.000**
+  (overload, lift-off, key-to-floor, cradle-to-rim): unchanged.
+- **Hole-overlap check** (`holes` step): all Part 4 floor openings ≥ 95 % over a Part 5 cavity (table 14.2).
+- **Wall check, STL sections** (opening test at Y 2/4/7/8.4/10/11/12/13.5): no region < 1.6 at the USB-C corners (web 1.67 at the
+  chamfer ends), at the switch (pin zone → battery 1.62; flange lip 4.6) or at the ring capacitor (1.7). Part 4 floor: none.
+  **Exceptions:** the sill in front of the socket nose, Y 7.8–9 (below the window), 1.2–1.5 radial (the 28.5 pocket length is a user
+  constraint); floors under the switch body 1.3, the flange pocket 0.6 and the cap slot 1.4 (no load; top skins in the inverted print).
+- **Print:** `print/SB_PLA_X1C_part4_part5_v44.gcode.3mf`: X1C, Generic PLA, 0.2 layers (Part 4 7.2–7.8 @ 0.15), 4 walls, Arachne,
+  Part 5 upside down, no support: **2 h 33 min 50 s, 65.77 g** (Orca estimate). Orca lays 4 wall lines across the 1.67 web at the
+  USB-C chamfer ends (G-code ray count; object orientation fitted to ≈ 1°, so it is indicative). The Part 5 E-6 channel floor
+  (z 7.7), battery floor (z 10.5) and switch floor (z 12.7) fall between 0.2 layers: ±0.1 on those depths.
+- **Not verifiable in CAD:** cable latch depth in the 1.5 window frame, cap feel and recess, nose-first insertion, the 12 × 12 pin
+  layout (12.5 × 5.0 assumed), HX711 height under the tie loop. Check on the print with the real parts.

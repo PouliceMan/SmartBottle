@@ -1,69 +1,60 @@
-# Mechanical — STATUS (2026-11-03)
+# Mechanical — STATUS (2026-11-23)
 
 ## Current state
-- **CAD v4.3E = concept E** (current, `scripts/build_smartbottle_v4_3E.py`, record `v4_design_review.md` §13): rigid PLA cup cradle
-  (bore Ø79, wall 3.5) + swappable crush-rib sleeve per tumbler OD (8 ribs, 0.25 interference, twist-lock lugs, 0.4 play) +
-  9 gauge rings Ø70.0–74.0. Uses the v4.2 Part 4, Part 5 and the v3.0 diffuser. **0 interferences; gaps 0.350 / 0.400 / 1.000 /
-  1.000** (`cad_models/exports/v4.3E/build_log.txt`). Default tumbler Ø72.0 *(assumed)*. **v4.2 collet = fallback**, files untouched.
-- **CAD is not frozen** (user 2026-11-03): the sleeve lock is still being iterated with Claude; the Python pipeline stays.
-- **Build target: Tier 0 by 2026-12-01** (PROJECT_STATE §2.5): base assembled with the real tumbler, battery, USB-C charging at 1 A,
-  weighing + tare + ring. Qi = Tier 2 (coil not fitted in Tier 0).
-- **Fixings:** M4/M5 screws in hand → M5 × 10 fixed end, M4 × 10 ×2 live end (O40 closed). The M3-only study is history.
-- **2026-11-03 docs updated (no geometry changed):** 1 A thermal note (E-6), tare switch 12 × 12 (E-7), O44 wiring option,
-  stale Part 5 row fixed (`v4_design_review.md` §2), new test/assembly sheet `print/TEST_SHEET_v4.3E.md`.
-- **Result of the 2026-10-28 print day is not recorded (O45).** No COTS part measured yet (`assumed`).
-- Folder cleanup Phase B done 2026-11-03 (single `archive/`, README there); v4.3E 13/13 and v4.2 15/15 components resolve.
+- **CAD v4.4** (current base, `scripts/build_smartbottle_v4_4.py`, record `v4_design_review.md` §14): new Part 5 + Part 4 with the
+  v4.3E cradle E + sleeve D72.0 and the v3.0 diffuser. Kit 12 × 12 switch + cap side-mounted (cap axis +X, Y 7.3, drop-in from above,
+  U-slot Ø11.8, cap 0.3 below the surface at its rim); groove removed (rubber feet); battery pocket shifted −2 X; USB-C pocket with
+  1 × 1 chamfers, socket nose under a lintel (board in nose-first), window 10 × 4; E-6 ledges (1.5 air under the PCB); wire well,
+  IMU/switch trough, ring-capacitor pocket; Part 4 holes A (−12, 18) Ø6, B (−12.7, −26.4) Ø8, IMU (23, −11.35) Ø3.5, tie 2 × Ø2.2.
+  **0 interferences; gaps 0.350 / 0.400 / 1.000 / 1.000; all floor holes ≥ 95 % over a Part 5 cavity** (`exports/v4.4/build_log.txt`).
+- **Print file:** `print/SB_PLA_X1C_part4_part5_v44.gcode.3mf` (X1C, PLA, Part 5 upside down, no support): **2 h 33 min 50 s, 65.77 g**.
+- **v4.3E** cradle/sleeve/gauges stay current (§13); its Part 4/5 (= v4.2) are superseded by v4.4. **v4.2 collet = fallback**.
+- **CAD is not frozen** (sleeve lock iteration ongoing). **Build target: Tier 0 by 2026-12-01** (PROJECT_STATE §2.5).
+- **Fixings:** M5 × 10 fixed end, M4 × 10 ×2 live end (O40 closed).
+- Measured COTS: only the kit switch + cap (user, 2026-11-23). Everything else `assumed`. Result of the 10-28 print day not recorded (O45).
 
 ## Open tasks
 | # | Task | Trigger |
 |---|---|---|
-| O45 | Record the 10-28 results (which plates printed, gauge ratings, gaps, sleeve fit) in `print/TEST_SHEET_v4.3E.md` | user, now |
-| E-1 | Gauge rings → `--tumbler-od`; T4 2 L-bottle hang (≈ 20 N) + hand insertion; re-hang after 1 week (creep) | plates B/C printed |
-| E-2 | Sleeve-lock fit (pad 0.2, lug 0.3/0.5 clearances are guesses) → `PAD_CLEAR` / `SLOT_CLEAR`; lock iteration ongoing | first fit |
-| E-3 | No detent against a CW unlock twist; add a 0.3 bump if the sleeve unlocks in use | T4 |
-| E-4 | Drip path cup floor → Ø4.5 holes (T5, 50 mL pour); silicone dab on the screw heads if needed | T5 |
-| E-6 | **Next CAD round:** TP4056 at 1 A (0.8–2.0 W) → 1.5 rib stand-offs under the PCB, vent grille next to the USB-C window, no PLA on the IC. Accept: B8 pocket floor + Part 4 floor underside ≤ 50 °C (R20). Interim: lift the PCB on spacers; vents may be tried as Orca negative parts | measure module height |
-| E-7 | **Next CAD round:** enlarge the Part 5 switch pocket for the kit 12 × 12 switch (O37) | measure switch body + plunger |
-| O44 | Wiring fit in Ø86 × 14 (**option, not decided**): open electronics bay / Part 5 14 → 20 mm / connector between Part 4 and 5. Build the harness on a printed Part 5 first | user |
-| — | Post-print: lap the boss, feeler-gauge 0.35 / 0.40 / 1.0 / ≥ 0.9 (O9); tape-shim or sand to suit | after plate A |
-| O5 | Insert coupon → Spredsert (press-in) pilot for Part 4 | after plate B |
-| B0 | Measure the load cell: holes per end, through/blind, thread (M4/M5?), positions (Z 20/35 assumed) | now |
-| O2 | HX711 module L × W × H incl. wiring (pocket 4 vs 5 mm, C11) | measure now |
-| O4 / N1v | Fixed-end stiffness; retune 0.35/0.4 stops to the measured deflection at 1 kg | first Part 4 + cell |
+| V4.4-1 | Print `SB_PLA_X1C_part4_part5_v44`; check TP4056 nose-first fit + cable latch, switch drop-in + cap feel/recess, ring cap fit, tie loop over the HX711 | print done |
+| V4.4-2 | Pin layout of the switch (12.5 × 5.0 assumed): if the pins are not on ±Z rows, rotate the switch 90° (pin zones are 2.8 deep, ±7.2 wide) | caliper |
+| V4.4-3 | E-6 vent grille not added (wall reinforced instead); try Orca negative parts if B8 shows > 50 °C | B8 log |
+| V4.4-4 | Renders for slides: `exports/v4.4/inspection/`; `presentation/cad_infographics/` still v2-era | before next presentation |
+| O39 | Grip element for the v4.2 collet fallback (H1 violated without it) | user (buy) |
+| O45 | Record the 10-28 results in `print/TEST_SHEET_v4.3E.md` | user, now |
+| E-1…E-4 | Sleeve: gauge → `--tumbler-od`, lock fit, detent, drip path (§13.8) | prints |
+| O44 | Wiring fit: v4.4 gives each bundle a path; decide after the harness is built on the v4.4 Part 5 | user |
+| O5 | Insert coupon → Spredsert pilot | after plate B |
+| B0 / O2 | Measure the load cell (holes, thread, cable exit) and the HX711 height (tie loop needs ≈ 1 mm above it) | now |
+| O4 / N1v | Retune 0.35/0.4 stops to the measured deflection at 1 kg | first Part 4 + cell |
 | O1 | Qi RX PCB pocket | Tier 2 only |
-| — | Slides in `presentation/cad_infographics/` are v2-era: regenerate from v4.3E | before next presentation |
-| — | Optional cleanup (needs OK): unused COTS models, dead v1 scripts, `v3_design_review.md` → `archive/docs/` | user |
 
-**Measure (calipers → `cots_components.md`):** tumbler OD at 17–25 mm above its base · load cell + deflection at 1 kg ·
-LED ring · HX711 incl. wiring · ESP32-C3 with headers · GY-521 axis · TP4056 height incl. USB-C + connector offset ·
-TW102050 incl. PCM · kit 12 × 12 tare switch · Spredsert.
+**Measure (calipers → `cots_components.md`):** tumbler OD · load cell + deflection · LED ring · HX711 height · ESP32-C3 ·
+TP4056 PCB thickness + socket width/height/overhang · TW102050 + PCM length · switch pin layout · 470 µF cap · Spredsert.
 
 ## Hard-won facts / gotchas
 - win32com resolves 0-arg members as property-gets: use `P(obj, name)`, never add `()` blindly.
-- Sketch mapping: Top-type (x,y)→(X,−Z); Front-type (x,y)→(X,Y); Right-type (x,y)→(−Z,Y). Z-up revolve: `revolve_zup` (v4.2).
-- **SolidWorks STL export shifts the part to positive coordinates** (bbox min = 0): re-centre before probing sections.
-  Face probes in SolidWorks (`GetFaces` + `GetBox`) are authoritative for positions.
-- **FeatureCut4 direction is unreliable when the sketch plane is inside material.** Cut from a boundary face where the wrong side
-  removes nothing, or use a revolve cut / `cut_checked`. A revolve cut exactly tangent to a face fails: offset 0.05.
+- Sketch mapping: Top-type (x,y)→(X,−Z); Front-type (x,y)→(X,Y); Right-type (x,y)→(−Z,Y); Right offset planes go +X.
+- **SolidWorks STL export shifts the part to positive coordinates**: re-centre before probing sections.
+- **FeatureCut4 direction is unreliable when the sketch plane is inside material**: use `cut_checked` with a volume window that the
+  wrong direction cannot hit (v4.4 does this for every pocket).
+- `assemble()` puts the component **origin** at (x, y, z) (it re-inserts after AddComponent5's bbox-centre placement).
 - `InsertHelix(Clockwise=True)` = LEFT-hand → use False. `ref_plane` reverse=True lands at 0: only positive offsets.
-- `AddComponent5` places the **bbox centre** (`assemble()` re-inserts to put the origin in place). `GetBodies2(0)` = part space.
-- **Never run a second SolidWorks script while a build is running** (shared session → "No active sketch").
-- Long paths: PNG/STEP fail near 260 chars → part names ≤ 35 chars. `AddToDB = True` or short lines fail.
-- Run SolidWorks scripts with the SolidWorksMCP venv python from `%TEMP%`; trimesh/shapely only in the system `python`.
-- **Files that must stay in `cad_models/`:** `SmartBottle_v3.0_Part2_DiffuserRing.SLDPRT` (used by v4.2 + v4.3E) and
-  `SmartBottle_v4.1_Part1_Cradle.SLDPRT` (v4.2 `m4check`). v3/v4/v4.1 builders are libraries; do not run their own `main()`.
-- **Orca CLI:** `--rotate-x` crashes (pre-rotate with trimesh). Layer ranges in `Metadata/layer_config_ranges.xml`, object id =
-  1-based position in `3D/3dmodel.model`. Range + organic tree support fails → `tree_strong`. Check layer tops **per object**.
-- **H2S Generic PLA plates are volumetric-flow-bound (12 mm³/s):** time ∝ extruded volume; thicker layers save little.
-- Cradle print frame: key undersides z 5.0, boss face 12.70, relief ceilings 14.0, floor underside 17.0, cup floor 20.0, rim 50.0.
-- TP4056 pocket (X ±9.25, Z 13–41.5, Y 7.8–14) lies under the live end: 2.0 PLA + ≈ 6 air to the cell (Y 22); the overload pad
-  (Z 20–32) is the only PLA column above it. Order-of-magnitude: a PCB lying on PLA sees ≈ 100 K/W → can exceed 50 °C at 1 A.
-- Team capability: wires soldered directly to boards (no Dupont), no fine SMD; Spredserts are press-in (no heat-set tool needed).
+- **Never run a second SolidWorks script while a build is running.** Part names ≤ 35 chars. `AddToDB = True`.
+- Run SolidWorks scripts with the SolidWorksMCP venv python from `%TEMP%`; trimesh/shapely only in `C:\Python314\python.exe`
+  (no `rtree`: `section().polygons_full` and ray casts fail; build polygons from `section().discrete` with shapely).
+- **Part 5 prints upside down**: anything hanging from a pocket floor (ribs, bosses) prints in air. Use ledges/steps instead.
+- **Orca:** `--arrange` rotates objects by arbitrary angles and the X1C G-code uses G2/G3 arcs: G-code geometry checks must parse
+  arcs and fit the rotation. `--rotate-x` crashes (pre-rotate with trimesh). Range + organic tree support fails → `tree_hybrid`.
+  Check layer tops per object. `--arrange` ignores a patched-in brim → `shift`.
+- The v3 `COTS_TP4056_Module` block (17.3 × 28.15) is not the user's module: use `COTS_TP4056_USBC_v44`.
+- Team: wires soldered directly to boards (no Dupont), no fine SMD; Spredserts are press-in.
 
 ## Key files
-- Record: `v4_design_review.md` (§12 all-PLA, **§13 concept E**, §13.8 E-6/E-7/O44) · Print spec: `custom_parts_dfm.md` ·
-  Tests + assembly: `print/TEST_SHEET_v4.3E.md` · COTS: `cots_components.md`.
-- Scripts: `build_smartbottle_v4_3E.py` (current CAD), `build_print_projects_v4_3E.py` (plates A/B/C, `--sleeve`); v4.2:
-  `build_smartbottle_v4_2.py`, `build_print_projects.py`; libraries `build_smartbottle_v3/v4/v4_1.py`, `build_print_aids_v4_1.py`.
-- CAD: `cad_models/SmartBottle_v4.3E_*`, `SmartBottle_v4.2_*`; exports `cad_models/exports/v4.3E/` + `exports/v4.2/`;
-  print `print/`; history `archive/` (README). Proposals (other session, do not edit here): `proposals/`.
+- Record: `v4_design_review.md` (§13 concept E, **§14 v4.4**) · Print spec: `custom_parts_dfm.md` · Tests: `print/TEST_SHEET_v4.3E.md`
+  · COTS: `cots_components.md`.
+- Scripts: `build_smartbottle_v4_4.py` (steps `cots part5 part4 asm measure holes`), `build_print_projects_v4_4.py` (Part 4 + 5
+  plate + wall-line count); `build_smartbottle_v4_3E.py` (cradle E, sleeve, gauges), `build_print_projects_v4_3E.py`; v4.2 fallback
+  scripts; libraries `build_smartbottle_v3/v4/v4_1.py`, `build_print_aids_v4_1.py`.
+- CAD: `cad_models/SmartBottle_v4.4_*`, `SmartBottle_v4.3E_*`, `SmartBottle_v4.2_*`; COTS placeholders `cots/COTS_Tactile12_Cap`,
+  `cots/COTS_TP4056_USBC_v44`; exports `exports/v4.4/` (+ `inspection/` renders), `v4.3E/`, `v4.2/`; history `archive/`.
