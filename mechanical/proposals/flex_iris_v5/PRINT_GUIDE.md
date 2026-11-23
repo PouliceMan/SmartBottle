@@ -28,6 +28,7 @@ face z 12.7 lands on a layer top.
 | 2 | `SB_PLA_H2S-11_cradle_collar.gcode.3mf` | Cradle with 12 fingers + clamp collar | **3 h 48** | 85.1 g |
 
 **The 3 h 48 plate does not fit a 3 h slot.** Ask for a longer slot.
+**Update 2026-11-15:** a 3 h-slot variant for one X1C exists: `mechanical/print/SB_PLA_X1C_cradle_collar.gcode.3mf` (2 h 38, 80.0 g; settings and risks in `mechanical/custom_parts_dfm.md` §1.3.1; printed without the coupon, so gate H3 is not met).
 
 **Gates for v4.2 (from `mechanical/custom_parts_dfm.md`):**
 - **H1:** finger deflection ≤ 1.0 mm, so the tumbler OD must be about 72 mm or more at contact ID 74. **Measure the tumbler first.**
