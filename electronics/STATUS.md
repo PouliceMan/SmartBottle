@@ -16,6 +16,8 @@
   38 mA load) → B3 → B6 → B8.3Z (USB-C charge in the PLA base) → B9. No scope: brownout counts (`esp_reset_reason()`, 20 trials).
 - DeviceMart parts arrived 2026-10-26. Measured so far: cell label + 3.93 V rest; TP4056 "4056 V107" with DW01A + FS8205A (visual).
 - SPICE set `electronics/sim/` (QSPICE-checked, ngspice not installed) applies to the Tier 2 circuit only.
+- CAD v4.4 harness (`schematics.md` §3.7): HX711 along X, analog pads at −X under hole B, digital at +X; digital/IMU bundle on
+  the pocket's +Z edge, crosses A+/A− only at 90°. Pad order and the load-cell cable exit (for the tie anchor) are unverified, check at B0.
 
 ## Open tasks
 - [ ] **B0**, esp. B0.4 (IN+ solder point, CC resistors) and **B0.6 VBUS → 5V diode** (O14)

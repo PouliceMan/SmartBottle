@@ -300,6 +300,34 @@ SYS ── 470 µF + 100 nF ──┬── Q2 source (AO3401A-class P-FET)
      from the live end and its overload stop. Do not glue onto the gauge potting.
   4. Final build: solder the leads to the HX711 pads (no Dupont contacts in the signal path).
 
+#### Placement and harness (CAD v4.4, decided 2026-11-23)
+Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and §14.3 (routes). Model X/Z, Y up.
+- **Orientation:** HX711 long axis along X in its Part 5 pocket. **Analog end (E+, E−, A−, A+, B−, B+) at −X**, under hole B;
+  **digital end (GND, DT, SCK, VCC) at +X**. *Why:* the load-cell leads drop straight down hole B onto the analog pads, so the
+  unshielded ≈ 3.2 µV/g signal has the shortest possible run; the digital lines carry the noise, so they get the long run.
+- **Routing rules:**
+  1. Inside hole B: the 4 load-cell leads on the **−Z side**, the digital bundle on the **+Z side**.
+  2. In the pocket: the IMU/button bundle and the HX711 digital wires run along the pocket's **+Z long edge** (trough side).
+     They never run alongside the A+/A− pair; they cross it only at 90°.
+  3. The 100 nF sits directly across A+/A− at the pads (filter above); the twisted pairs stay twisted down to the pads.
+- **Openings and what passes through them:**
+
+| Opening (§14.2) | Wires |
+|---|---|
+| Hole A Ø6, over the TP4056 well | TP4056 OUT+, OUT−, the IN+ tap for VIN_DET, ring SYS/GND pair |
+| Hole B Ø8, beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · 4 load-cell leads · IMU bundle · button (≈ 15 wires) |
+| IMU hole Ø3.5 | IMU SDA, SCL, INT, 3V3, GND → battery +X end gap → 3 × 3 trough (Z ≈ −12.5) → HX711 pocket → hole B |
+| Switch notches (tare pocket, +X wall) | button GPIO3 + GND, joins the IMU route in the end gap |
+| Tie anchor 2 × Ø2.2 | micro tie ≤ 2.0 mm wide around the load-cell cable on the fixed side (cable rule 3) |
+| LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
+
+- **No divider tray:** the VIN_DET and SYS dividers stay in-line in the harness, heat-shrunk, near the SuperMini (§14.2).
+- **Not verified:** the pad order on our module's silkscreen. The rule assumes the usual layout (analog pins on one short edge,
+  digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole B" and re-route the digital side.
+- **Cable rule 3 vs the tie anchor:** the anchor is at Z −16/−20, beside the M5 block (Z −20). It meets "≤ 10 mm from the cable
+  exit" only if the cable leaves the fixed block on its side or top near the gauge end (Z ≈ −13…−20). If it leaves from the
+  outer end face (≈ 20 mm further −Z, assumed from the 80 mm cell length), the anchor is too far away. The cable exit is unmeasured (B0/O2).
+
 ### 3.8 Thermal (O18) — updated for 1 A (2026-11-03)
 **Assumptions:** USB-C input 4.8–5.1 V at the TP4056; system awake with the ring off, 30–110 mA; cell R_int 0.1–0.2 Ω
 (`assumed`, no cell datasheet). TP4056 heat P = (V_IN − V_BAT) × I (linear charger, `datasheet` law).
