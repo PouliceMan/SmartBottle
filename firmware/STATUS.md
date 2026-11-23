@@ -1,4 +1,4 @@
-# Firmware — STATUS (2026-11-03)
+# Firmware — STATUS (2026-11-11)
 
 ## Current state
 - **Tier 0 target (2026-12-01) = `SMARTBOTTLE_MVF` build on rev Z hardware** (PROJECT_STATE §2.5). Build variants
@@ -13,6 +13,8 @@
 | Wokwi (`-DSMARTBOTTLE_SIM`) | 400 856 B (30 %) | 16 544 B (5 %) |
 | bench sketches (unchanged) | 297–336 kB | 4 % |
 
+- **`bench_trio` (2026-11-11):** HX711 + MPU-6050 + TP4056 (VIN_DET, SYS) combined; PASS/FAIL self-check, 1 Hz status,
+  `t | c <g> | s | p | h`, 115200 baud, reads NVS only. Compiles (373 758 B, 0 warnings); not run on hardware.
 - **O43 (1 A charging) implemented:** COOLDOWN exits when two 60 s rest readings differ < 0.5 g (≥ 120 s, ≤ 20 min,
   all assumed), `cooldown_rule.h`, host-tested (`test/host/test_cooldown_rule.cpp`, 7 cases incl. millis wrap).
   Charging-load rule: ring off, HX711 powered down, no radio for the whole charge on rev Z, 80 MHz CPU in MVF.
@@ -20,8 +22,7 @@
 - Boot logs hardware rev, build and `esp_reset_reason()` (BROWNOUT flagged).
 - MVF: BLE + light sleep compiled out; IMU optional → load-cell-only rest gate + 5 g step motion check if missing.
 - O24/O28 lock + pre-charge baseline, O26 goal (NVS), O27 BLE time / midnight reset: unchanged (full build).
-- **Never run on hardware.** `day_clock.h`, `rolling_window.h`, `cooldown_rule.h` host-tested with g++.
-- Wokwi (`sim/`) never run; optional now.
+- **Never run on hardware.** `day_clock.h`, `rolling_window.h`, `cooldown_rule.h` host-tested with g++. Wokwi never run.
 
 ## Toolchain (installed 2026-10-17)
 | Item | Version |
@@ -34,6 +35,7 @@ Compile from a short cwd (`%TEMP%`), separate `--build-path` per variant (a clea
 `arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc --warnings all --build-path %TEMP%\sbb_mvf --build-property "compiler.cpp.extra_flags=-DSMARTBOTTLE_MVF" <FW>/src/SmartBottle`
 
 ## Open tasks
+- [ ] Run `bench_trio` on the current wiring; record the self-check result, σ in counts/g, VIN_DET plug/unplug.
 - [ ] Bench, in order: `bench_hello` (B1) → `bench_button` → `bench_ws2812b` (cap current, all-off current = rev Z
       quiescent; skip `e`/RING_EN on rev Z) → `bench_mpu6050` (WHO_AM_I, offsets, axis, σ_a, INT) → `bench_hx711`
       (noise σ, calibrate with 2–3 known masses → NVS) → **main sketch MVF on USB** (Tier 0 core) → MVF on battery
@@ -66,12 +68,13 @@ Compile from a short cwd (`%TEMP%`), separate `--build-path` per variant (a clea
 - MPU-6050 motion INT is latched; clear it (INT_STATUS read) before light sleep.
 - ESP32-C3 deep sleep wipes RAM → idle is light sleep; deep sleep only for the low-battery shutdown.
 - Bash tool: heredocs with quotes / `\n` inside C strings get mangled → use the Edit/Write tools for code.
+- HX711 lib: DOUT is `INPUT_PULLUP` (unwired = never ready); `read()` blocks, so call it only after `is_ready()`.
 
 ## Key files
 - `src/SmartBottle/SmartBottle.ino` — FSM, classifier, charge/cool-down, BLE/day handlers; modules `config.h`,
   `load_cell.*`, `imu.*`, `led_ring.*`, `button.h`, `power.*`, `ble_link.*`, `cooldown_rule.h`, `day_clock.h`,
   `rolling_window.h`.
-- `src/bench/bench_{hello,button,ws2812b,mpu6050,hx711,power}/` — Stage 2 bench sketches.
+- `src/bench/bench_{hello,button,ws2812b,mpu6050,hx711,power,trio}/` — Stage 2 bench sketches (`trio` = combined).
 - `test/host/test_cooldown_rule.cpp` — g++ host test (command in the file header).
 - `sim/` — Wokwi project (optional). `architecture_fsm.md` — FSM, variants, timing. `ble_protocol.md` — GATT.
 - `../electronics/schematics.md` §1 — pin map (source of truth). `../docs/mathematical_models.md` — gates, classifier.
