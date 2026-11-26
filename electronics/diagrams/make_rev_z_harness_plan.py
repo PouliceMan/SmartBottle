@@ -3,7 +3,8 @@
 Two plan views, to scale, seen from above (model X right, model Z down the page, Y towards the viewer):
   left  = Part 5 baseplate top (Y 0-14): battery, TP4056, HX711, tare switch, ring capacitor, LED-ring feed
   right = Part 4 mid-chassis floor (assembly Y 14-16): ESP32-C3, GY-521, load cell, divider resistors
-Every wire is drawn. Wires that change level do it at hole A, hole B, the IMU hole or notch D; the same
+Every wire is drawn. Wires that change level do it at hole A, hole B or notch D (the IMU hole is unused since
+2026-11-26: the IMU wires run on the Part 4 floor under the load cell straight to the ESP32); the same
 drop point is used on both plans, so a wire can be followed across.
 
 Sources (geometry and wiring, nothing invented here):
@@ -20,7 +21,7 @@ import pathlib
 OUT = pathlib.Path(__file__).with_name("rev_z_harness_plan.svg")
 
 S = 9.0                         # px per mm
-W, H = 1800, 1800
+W, H = 1800, 1850
 P5 = (520.0, 560.0)             # plan centres, px
 P4 = (1340.0, 560.0)
 G = 0.40                        # lane spacing inside a drawn bundle, mm
@@ -201,8 +202,7 @@ for nm, (x, z) in LC_DROP.items():
 
 # Hole-B digital bundle (11 wires), lane order: + offset = left of travel
 LANES = [  # (key, colour, label at HX/IMU/switch end)
-    ("IMU_VCC", C["3V3"]), ("IMU_GND", C["GND"]), ("IMU_SCL", C["SCL"]), ("IMU_SDA", C["SDA"]),
-    ("IMU_INT", C["INT"]), ("BTN_GND", C["GND"]), ("BTN_IO3", C["BTN"]),
+    ("BTN_GND", C["GND"]), ("BTN_IO3", C["BTN"]),
     ("HX_GND", C["GND"]), ("HX_DT", C["DOUT"]), ("HX_SCK", C["SCK"]), ("HX_VCC", C["3V3"]),
 ]
 NL = len(LANES)
@@ -324,12 +324,11 @@ text(g, -23.2, -25.0, "across A+/A−", 0.95, "end", cls="note")
 for nm, (x, z) in HX_A.items():
     pad(g, x, z, nm, "r", 0.95, col="#dee2e6" if nm in ("B−", "B+") else "#fab005")
 
-# digital bundle: switch + IMU + HX711 digital -> trough -> hole B
+text(g, 30.0, -18.6, "unused", 0.95, "middle", cls="note")
+# digital bundle: switch + HX711 digital -> trough -> hole B
 entries = {
     "BTN_IO3": [SW_PINS["IO3"], (26.9, -6.0), (25.9, -6.0)],
     "BTN_GND": [SW_PINS["GND"], (26.9, 6.0), (25.2, 6.0)],
-    "IMU_VCC": [IMU_DROP["VCC"]], "IMU_GND": [IMU_DROP["GND"]], "IMU_SCL": [IMU_DROP["SCL"]],
-    "IMU_SDA": [IMU_DROP["SDA"]], "IMU_INT": [IMU_DROP["INT"]],
     "HX_GND": [HX_D["GND"], (18.0, -28.6)], "HX_DT": [HX_D["DT"], (17.6, -26.0)],
     "HX_SCK": [HX_D["SCK"], (17.2, -23.5)], "HX_VCC": [HX_D["VCC"], (16.8, -21.0)],
 }
@@ -404,6 +403,7 @@ for (x, z, r), nm, (tx, tz) in [(HOLE_A, "A", (-9.0, 25.2)), (HOLE_B, "B", (-20.
                                 (HOLE_IMU, "IMU", (28.6, -11.3))]:
     circ(g, x, z, r, "hole")
     tag(g, tx, tz, nm, 1.6 if nm != "IMU" else 2.3)
+text(g, 28.6, -14.9, "unused", 0.95, "middle", cls="note")
 for x, z in TIES:
     circ(g, x, z, 1.1, "hole")
 rect(g, NOTCH_D, "hole")
@@ -435,12 +435,24 @@ IMU_P = dict(zip(["VCC", "GND", "SCL", "SDA", "XDA", "XCL", "AD0", "INT"],
                  [(11.6 + 2.54 * i, -6.7) for i in range(8)]))
 
 # --- wires, Part 4 ---
-# IMU header -> IMU hole
-for nm, col in [("VCC", C["3V3"]), ("GND", C["GND"]), ("SCL", C["SCL"]), ("SDA", C["SDA"]), ("INT", C["INT"])]:
+# IMU header -> straight to the ESP32 over the Part 4 floor, under the load cell (decided 2026-11-26)
+S3 = (-9.0, 6.2)                     # IMU GND joins the SuperMini GND lead (hole A) here
+imu_routes = {
+    "INT": [(-9.7, -8.7), (-9.7, ESP_E["0"][1]), ESP_E["0"]],
+    "VCC": [(-7.3, -9.1), (-7.3, ESP_E["3V3"][1]), ESP_E["3V3"]],
+    "GND": [(-6.9, -9.5), (-6.9, S3[1]), S3],
+    "SCL": [(-24.2, -9.9), (-24.2, ESP_W["5"][1]), ESP_W["5"]],
+    "SDA": [(-7.7, -10.3), (-7.7, ESP_E["4"][1]), ESP_E["4"]],
+}
+lane_z = {"INT": -8.7, "VCC": -9.1, "GND": -9.5, "SCL": -9.9, "SDA": -10.3}
+for nm, col in [("SDA", C["SDA"]), ("SCL", C["SCL"]), ("GND", C["GND"]), ("VCC", C["3V3"]), ("INT", C["INT"])]:
     x, z = IMU_P[nm]
-    dx, dz = IMU_DROP[nm]
-    wire(g, [(x, z), (x, -8.7), (dx, -10.2), (dx, dz)], col, 1.7)
-    drop(g, dx, dz, col)
+    wire(g, [(x, z), (x, lane_z[nm])] + imu_routes[nm], col, 1.7)
+g.append(f'<circle cx="{f(S3[0])}" cy="{f(S3[1])}" r="0.75" fill="#fff" stroke="#212529" stroke-width="1.6" '
+         f'vector-effect="non-scaling-stroke"/>')
+text(g, -7.6, 8.3, "S3", 0.9, "start", cls="ref")
+leader(g, [(3.0, -9.5), (8.6, 9.2)])
+text(g, 9.0, 9.6, "5 IMU wires taped flat on the floor under the cell", 0.95, cls="ref")
 for nm, (x, z) in IMU_P.items():
     pad(g, x, z, nm, "b", 0.78, col="#fab005" if nm not in ("XDA", "XCL", "AD0") else "#dee2e6")
 text(g, 24.3, -2.3, "XDA · XCL · AD0 n.c.", 0.95, "middle", cls="note")
@@ -452,29 +464,25 @@ for i, (key, col) in enumerate(LANES):
     lane = offset_path(CL4, -lane_off(i))
     assert math.dist(lane[0], B_END[key]) < 1e-6, (key, lane[0], B_END[key])
     starts[key] = (lane, col)
-# splices just north of the pocket: S1 = GND (IMU, button, HX711), S2 = 3V3 (IMU, HX711)
+# S1 = GND splice (button, HX711) just north of the pocket; S2 is a plain bend for the HX711 VCC lead
 S1, S2 = (-16.2, -13.9), (-13.6, -13.9)
 dest = {  # key -> list of points after the bundle end
-    "IMU_SCL": [(-17.0, -14.4), (-24.2, -14.4), (-24.2, ESP_W["5"][1]), ESP_W["5"]],
     "HX_DT": [(-17.8, -14.0), (-24.8, -14.0), (-24.8, ESP_W["7"][1]), ESP_W["7"]],
     "HX_SCK": [(-18.4, -13.6), (-25.4, -13.6), (-25.4, ESP_W["10"][1]), ESP_W["10"]],
-    "IMU_INT": [(-12.6, -14.2), (-12.6, ESP_E["0"][1]), ESP_E["0"]],
     "BTN_IO3": [(-13.0, -14.6), (-13.2, ESP_E["3"][1]), ESP_E["3"]],
-    "IMU_SDA": [(-13.6, -14.9), (-13.8, ESP_E["4"][1]), ESP_E["4"]],
-    "IMU_VCC": [S2], "HX_VCC": [S2],
-    "IMU_GND": [S1], "BTN_GND": [S1], "HX_GND": [S1],
+    "HX_VCC": [S2],
+    "BTN_GND": [S1], "HX_GND": [S1],
 }
 for key, (lane, col) in starts.items():
     wire(g, lane + dest[key], col, 1.7)
     drop(g, *lane[0], col)
 wire(g, [S2, (-14.4, -12.6), (-14.4, ESP_E["3V3"][1]), ESP_E["3V3"]], C["3V3"], 2.0)
 wire(g, [S1, (-15.0, -12.6), (-15.0, ESP_E["GND"][1]), ESP_E["GND"]], C["GND"], 2.0)
-for s, nm in ((S1, "S1"), (S2, "S2")):
+for s, nm in ((S1, "S1"),):
     g.append(f'<circle cx="{f(s[0])}" cy="{f(s[1])}" r="0.75" fill="#fff" stroke="#212529" stroke-width="1.6" '
              f'vector-effect="non-scaling-stroke"/>')
 leader(g, [(-16.9, -13.5), (-23.0, -18.4)])
-text(g, -23.2, -19.8, "S1 GND splice (IMU, switch, HX711)", 1.0, "end", cls="ref")
-text(g, -23.2, -18.5, "S2 3V3 splice (IMU, HX711)", 1.0, "end", cls="ref")
+text(g, -23.2, -18.5, "S1 GND splice (switch, HX711)", 1.0, "end", cls="ref")
 
 # load-cell cable: fixed block -> tie anchor -> hole B (−Z side)
 lc4 = {"E+": (0.0, C["E+"]), "E-": (1.0, C["E-"]), "A-": (2.0, C["A-"]), "A+": (3.0, C["A+"])}
@@ -486,12 +494,12 @@ for k, (o, col) in lc4.items():
     drop(g, *tgt, col if k != "A-" else "#495057")
 g.append('<path d="M -10.7 -16 C -6.6 -16.6 -6.6 -19.4 -10.7 -20" fill="none" stroke="#5c940d" stroke-width="2.4" '
          'vector-effect="non-scaling-stroke"/>')
-leader(g, [(-7.9, -18.0), (7.6, 10.6), (8.6, 10.6)])
-text(g, 9.0, 10.6, "micro tie ≤ 2.0 through the 2 × Ø2.2", 0.95, cls="ref")
-text(g, 9.0, 11.9, "anchor, around the cable (fixed side)", 0.95, cls="ref")
-leader(g, [(-6.0, -14.6), (7.6, 14.0), (8.6, 14.0)])
-text(g, 9.0, 14.0, "load-cell cable exit assumed (O2)", 0.95, cls="note")
-text(g, 9.0, 15.3, "twist A+/A− and E+/E− pairs", 0.95, cls="note")
+leader(g, [(-7.9, -18.0), (7.6, 11.6), (8.6, 11.6)])
+text(g, 9.0, 11.6, "micro tie ≤ 2.0 through the 2 × Ø2.2", 0.95, cls="ref")
+text(g, 9.0, 12.9, "anchor, around the cable (fixed side)", 0.95, cls="ref")
+leader(g, [(-6.0, -14.6), (7.6, 14.6), (8.6, 14.6)])
+text(g, 9.0, 14.6, "load-cell cable exit assumed (O2)", 0.95, cls="note")
+text(g, 9.0, 15.9, "twist A+/A− and E+/E− pairs", 0.95, cls="note")
 
 # hole A: power up from the TP4056
 wire(g, [A_PTS["SYS_esp"], (-13.8, 13.2), (-11.3, 10.9), ESP_E["5V"]], C["SYS"], 2.0)
@@ -609,8 +617,9 @@ def table(x, y, title, cols, rows, widths, size=13.2, rowh=21):
 table(60, ty, "Openings: what passes where", ["Opening", "Wires (count)"],
       [["A  Ø6 (−12, 18)", "OUT+ → 5V · OUT− → GND · OUT+ → ring VDD · OUT− → ring GND · IN+ → VIN_DET (5)"],
        ["B  Ø8 (−12.7, −26.4)", "−Z side: load cell E+, E−, A−, A+ (4)"],
-       ["", "+Z side: HX711 VCC, GND, DOUT, SCK · IMU VCC, GND, SDA, SCL, INT · tare GPIO3, GND (11)"],
-       ["IMU  Ø3.5 (23, −11.35)", "IMU VCC, GND, SDA, SCL, INT (5), then trough → HX711 pocket → hole B"],
+       ["", "+Z side: HX711 VCC, GND, DOUT, SCK · tare GPIO3, GND (6)"],
+       ["Part 4 floor, under cell", "IMU VCC, GND, SDA, SCL, INT (5) straight to the ESP32, taped flat (≈ 5 mm below the cell)"],
+       ["IMU  Ø3.5 (23, −11.35)", "not used (since 2026-11-26); may stay open"],
        ["Switch notches (+X)", "GPIO3 (−Z notch), GND (+Z notch), then battery end gap → trough"],
        ["Notch D (−33.5, 0)", "ring VDD, GND, DIN down to the ring pads (3); C2/C3 sit under it in Part 5"],
        ["Battery channel +Z", "cell B+, B− to the TP4056 (2)"],
@@ -698,7 +707,10 @@ notes = [
     "• Twist A+/A− as one pair and E+/E− as another; the digital bundle",
     "   crosses the analog pair only at 90° and keeps to the +Z side of hole B.",
     "• Load-cell leads ≤ 80 mm, uncoiled; solder (no Dupont) at the HX711.",
-    "• Splices S1 (GND) and S2 (3V3) sit just off the SuperMini; one lead to each pin.",
+    "• S1 joins the switch + HX711 GND by the SuperMini; S3 puts the IMU GND",
+    "   on the SuperMini GND lead. The 3V3 pad takes the HX711 + IMU VCC.",
+    "• IMU wires lie flat on the Part 4 floor under the cell (floor Y 16, cell",
+    "   underside Y 22): tape them down so none can touch the cell.",
     "• HX711 GND returns up hole B to S1 at the SuperMini (decided 2026-11-26,",
     "   §3.4); if B9 shows noise, add a separate lead to OUT− in Part 5.",
     "• Assumed, not measured: module pad layouts, SuperMini USB toward +Z,",

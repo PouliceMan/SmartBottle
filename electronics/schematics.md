@@ -314,7 +314,7 @@ Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and 
   unshielded ≈ 3.2 µV/g signal has the shortest possible run; the digital lines carry the noise, so they get the long run.
 - **Routing rules:**
   1. Inside hole B: the 4 load-cell leads on the **−Z side**, the digital bundle on the **+Z side**.
-  2. In the pocket: the IMU/button bundle and the HX711 digital wires run along the pocket's **+Z long edge** (trough side).
+  2. In the pocket: the button pair and the HX711 digital wires run along the pocket's **+Z long edge** (trough side).
      They never run alongside the A+/A− pair; they cross it only at 90°.
   3. The 100 nF sits directly across A+/A− at the pads (filter above); the twisted pairs stay twisted down to the pads.
 - **Openings and what passes through them:**
@@ -322,9 +322,10 @@ Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and 
 | Opening (§14.2) | Wires |
 |---|---|
 | Hole A Ø6, over the TP4056 well | TP4056 OUT+, OUT−, the IN+ tap for VIN_DET, ring SYS/GND pair |
-| Hole B Ø8, beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · 4 load-cell leads · IMU bundle · button (≈ 15 wires) |
-| IMU hole Ø3.5 | IMU SDA, SCL, INT, 3V3, GND → battery +X end gap → 3 × 3 trough (Z ≈ −12.5) → HX711 pocket → hole B |
-| Switch notches (tare pocket, +X wall) | button GPIO3 + GND, joins the IMU route in the end gap |
+| Hole B Ø8, beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · 4 load-cell leads · button GPIO3 + GND (10 wires) |
+| Part 4 floor, under the load cell (2026-11-26) | IMU VCC, GND, SDA, SCL, INT straight from the GY-521 header to the SuperMini (≈ 40 mm). SDA, INT, 3V3 go to the +X pin row; SCL crosses over the module to GPIO5; IMU GND joins the SuperMini GND lead (splice S3). **Tape the wires flat to the floor**: floor top Y 16, cell underside Y 22, ≈ 5 mm clear over ≈ 1 mm wire, cell travel ≤ 0.35 mm. Cross the load-cell cable only at 90° |
+| IMU hole Ø3.5 | **not used** since 2026-11-26 (may stay open; no CAD change) |
+| Switch notches (tare pocket, +X wall) | button GPIO3 + GND → battery end gap → trough → HX711 pocket → hole B |
 | Tie anchor 2 × Ø2.2 | micro tie ≤ 2.0 mm wide around the load-cell cable on the fixed side (cable rule 3) |
 | LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
 

@@ -469,7 +469,10 @@ boss), and a recess would leave a floor < 1.6. Not added; the resistors lie heat
 
 ### 14.3 Wire routing and assembly notes
 - **TP4056 OUT/IN → well → hole A → ESP32.**
-- **Switch → pin-zone notches → battery +X end gap → trough → HX711 pocket → hole B → ESP32.** **IMU → IMU hole → end gap → trough → …**
+- **Superseded 2026-11-26 (user):** the IMU wires no longer use the IMU hole. They run on the Part 4 floor under the load cell,
+  straight to the ESP32, taped flat (floor Y 16, cell underside Y 22, ≈ 5 mm clear). The IMU hole stays in the model, unused.
+  The trough now carries only the switch pair. `electronics/schematics.md` §3.7 is authoritative for the routing.
+- **Switch → pin-zone notches → battery +X end gap → trough → HX711 pocket → hole B → ESP32.** *(v4.4 original: IMU → IMU hole → end gap → trough → …)*
   The IMU/switch path runs in Part 5 (Y ≤ 14), under the 2.0 Part 4 floor and ≥ 8 mm below the cell underside (Y 22). Above the
   floor it exists only between the IMU and the IMU hole (X ≥ 21.25, ≥ 15 mm from the cell side X 6.35). Hole B is beside the fixed
   block (Z −22.4…−30.4), 2.35 from the cell side, ≥ 9 mm from the flexure (Z > −13) and > 45 mm from the live end. So the route keeps
