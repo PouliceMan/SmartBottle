@@ -1,0 +1,26 @@
+# 2026-11-26 09_final_firmware 스탠드 시나리오 시험 (OLED 없음, 보정 offset=495817 cpg=404.045, drinkMinG=8, refillMinG=20, 안정 3000ms)
+# t_s = 기록 시작 후 초. 보드 시리얼 '# EVT' 줄을 옮김. 시험 중 로드셀 신호 끊김(raw<100000) 0회
+t_s,event,grams,today_ml,scenario,expected,ok
+31,PUTDOWN,0.0,0,텀블러 올림(기준 284 g 과 거의 같음),NO_CHANGE,
+33,NO_CHANGE,-0.1,0,들었다 놓기 1,NO_CHANGE,O
+50,NO_CHANGE,0.2,0,들었다 놓기 2,NO_CHANGE,O
+60,NO_CHANGE,-0.2,0,들었다 놓기 3,NO_CHANGE,O
+70,NO_CHANGE,0.0,0,들었다 놓기 4,NO_CHANGE,O
+82,NO_CHANGE,0.1,0,들었다 놓기 5,NO_CHANGE,O
+93,NO_CHANGE,0.1,0,들었다 놓기 6,NO_CHANGE,O
+108,NO_CHANGE,-0.2,0,들었다 놓기 7,NO_CHANGE,O
+163,DRANK,41.4,41,한 모금 1,DRANK,O
+178,DRANK,11.8,53,한 모금 2,DRANK,O
+196,DRANK,11.9,65,한 모금 3,DRANK,O
+241,PRESS,254.9,65,누르기 1,PRESS,O
+247,NO_CHANGE,-0.5,65,누르기 1 (뗀 뒤),NO_CHANGE,O
+252,PRESS,242.5,65,누르기 2,PRESS,O
+259,NO_CHANGE,0.0,65,누르기 2 (뗀 뒤),NO_CHANGE,O
+263,PRESS,291.6,65,누르기 3,PRESS,O
+268,NO_CHANGE,-0.4,65,누르기 3 (뗀 뒤),NO_CHANGE,O
+283,PRESS,313.6,65,누르기 4,PRESS,O
+289,NO_CHANGE,2.4,65,누르기 4 (뗀 뒤),NO_CHANGE,O
+321,REFILL,60.2,65,리필 1,REFILL (합계 불변),O
+343,REFILL,100.9,65,리필 2,REFILL (합계 불변),O
+363,REFILL,139.1,65,리필 3,REFILL (합계 불변),O
+# 요약: 들었다 놓기 7/7, 한 모금 3/3, 누르기 4/4, 리필 3/3 → 17/17

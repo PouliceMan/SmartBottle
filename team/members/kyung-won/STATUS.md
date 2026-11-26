@@ -1,27 +1,31 @@
-# STATUS — <your name>
+# STATUS — kyung-won
 
-**Last updated:** YYYY-MM-DD  ← change this every time you edit (KST)
+**Last updated:** 2026-11-26  ← change this every time you edit (KST)
 
 Keep this file short (≤ 40 lines) and current: delete lines that are no longer true.
 Date every bullet (`MM-DD`). `/team-sync` reads exactly these headings, so do not rename them.
 
 ## Doing now
-- 
+- 11-26 Firmware bring-up on the rev Z board with `mokm-firmware/sketches/09_final_firmware` (details: `test-log.md`, `mokm-firmware/CLAUDE.md`)
 
 ## Done since last sync
-- 
+- 11-25 Wiring diagnostic: hardware is rev Z (HX711 DT=7/SCK=10, I2C SDA=4/SCL=5); old sketches read the wrong pins (`raw:0`), sensor was fine
+- 11-26 Load cell re-mounted and calibrated: 404.045 counts/g, noise σ 0.127 g, 284 g placed 7× → 283.3–285.4 g (±1.4 g)
+- 11-26 09 firmware on hardware: stand scenarios 17/17 (lift 7/7, sip 3/3, press 4/4, refill 3/3); reminder, snooze, button OK
+- 11-26 OLED dropped (09 runs without it); new ring cues; snooze now +30 min per press up to 90 min; button debounce fix
 
 ## Blocked by / need from others
-<!-- who you wait for and what, e.g. "11-04 need HX711 pocket depth from Poul (mechanical)" -->
-- 
+- 11-26 Load cell wires drop out when handled (raw stuck ≈ −4,500) → need soldered/secured connector in the final assembly
+- 11-26 VIN_DET (GPIO20) reads LOW on USB, battery ADC (GPIO1) reads 5.1–5.8 V without battery → check divider wiring with electronics
 
 ## Next (≤ 1 week)
-- 
+- 11-26 Solder/secure load cell wires, then re-check raw stability
+- 11-26 Connect battery: verify battery voltage, VIN_DET, charging display priority
+- 11-26 Repeat each stand scenario 10× for success rates; final demo in the assembled case on battery
 
 ## Proposals for the group
-<!-- ideas or changes you want the team to decide on; link a file in your folder if it is long -->
-- 
+- 11-26 Add a slide switch between battery (+) and the 5V pin (power off + prevents USB back-feed into the battery)
+- 11-26 Mount the button away from the top plate (pressing it currently loads the scale by ~160 g; ignored correctly but cleaner)
 
 ## Requirements I cover
-<!-- requirement ids from team/shared/GOALS.md (R1, R5, …) you work on or verify -->
 - 

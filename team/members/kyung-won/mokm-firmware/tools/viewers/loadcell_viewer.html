@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목말람 로드셀 그래프 뷰어</title>
+<style>
+:root{--bg:#f7f8fa;--card:#ffffff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--grid:#eef0f3;--accent:#2563eb;--c1:#2563eb;--c2:#d6336c;--c3:#0f9d58;--stable:rgba(15,157,88,.10);--warn:#b45309;--btn:#f3f4f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e5e7eb;--mute:#9ca3af;--line:#2a2f3a;--grid:#222733;--accent:#6ea8fe;--c1:#6ea8fe;--c2:#ff7ab0;--c3:#4cd39a;--stable:rgba(76,211,154,.12);--warn:#fbbf24;--btn:#222733}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=text],input[type=number],select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+input[type=number]{width:90px}
+#status{font-size:13px;color:var(--mute);margin-left:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat .l{font-size:12px;color:var(--mute)}
+.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .u{font-size:12px;color:var(--mute);font-weight:400}
+.chartbox{position:relative;margin-bottom:10px}
+.chartbox canvas{width:100%;height:260px;display:block}
+.ctitle{font-size:13px;font-weight:600;margin:0 0 4px}
+.legend{font-size:12px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#log{margin:0;height:170px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap}
+.note{font-size:12px;color:var(--mute)}
+#warn{display:none;color:var(--warn);font-size:13px;margin-top:6px}
+@media (max-width:560px){.stat .v{font-size:18px}.chartbox canvas{height:220px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>목말람 로드셀 그래프 뷰어</h1>
+  <p class="sub">01 보정 · 02 필터 스케치의 <code>raw:</code> <code>grams:</code> <code>filt:</code> <code>stable:</code> 출력을 그래프로 보고, 명령(t, c, s…)도 여기서 보냅니다. Chrome / Edge 에서만 연결됩니다.</p>
+
+  <div class="card">
+    <div class="row">
+      <button id="btnConnect" class="primary">연결</button>
+      <button id="btnDisconnect" disabled>연결 해제</button>
+      <button id="btnDemo">데모</button>
+      <span id="status">연결 안 됨 (Arduino 시리얼 모니터는 닫아 두세요)</span>
+    </div>
+    <div id="warn"></div>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><div class="l">현재 값</div><div class="v" id="sCur">-</div></div>
+      <div class="stat"><div class="l">최근 5초 평균</div><div class="v" id="sMean">-</div></div>
+      <div class="stat"><div class="l">최근 5초 표준편차</div><div class="v" id="sStd">-</div></div>
+      <div class="stat"><div class="l">최근 10초 기울기</div><div class="v" id="sSlope">-</div></div>
+      <div class="stat"><div class="l">마커 이후 변화</div><div class="v" id="sDelta">-</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <label>보기 시간
+        <select id="selWin"><option value="10">10초</option><option value="30">30초</option><option value="60" selected>60초</option><option value="180">3분</option><option value="600">10분</option><option value="0">전체</option></select>
+      </label>
+      <button id="btnPause">일시정지</button>
+      <button id="btnClear">지우기</button>
+      <input type="text" id="markLabel" placeholder="마커 이름 (예: 올림)" size="14">
+      <button id="btnMark">마커 (M)</button>
+      <button id="btnCsv">CSV 저장</button>
+    </div>
+
+    <div class="chartbox" id="boxG" style="display:none">
+      <div class="ctitle">무게 (g)</div>
+      <canvas id="cvG"></canvas>
+      <div class="legend"><span><i style="background:var(--c1)"></i>grams / raw 환산</span><span><i style="background:var(--c2)"></i>filt (필터값)</span><span><i style="background:var(--stable)"></i>stable (안정 구간)</span></div>
+    </div>
+    <div class="chartbox" id="boxR" style="display:none">
+      <div class="ctitle">raw (카운트)</div>
+      <canvas id="cvR"></canvas>
+    </div>
+    <div id="empty" class="note">아직 데이터가 없습니다. 연결한 뒤 01 스케치라면 <b>r</b> 을 눌러 실시간 출력을 켜세요.</div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <input type="text" id="cmd" placeholder="명령 입력 후 Enter (예: t, c 340, s)" size="28">
+      <button id="btnSend">보내기</button>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button data-cmd="t">t 영점</button>
+      <span>기준 무게 <input type="number" id="calG" value="340" step="0.1"> g</span>
+      <button id="btnCal">c 보정</button>
+      <button data-cmd="s">s 저장</button>
+      <button data-cmd="r">r 실시간 켜기/끄기</button>
+      <button data-cmd="n">n 잡음 테스트</button>
+      <button data-cmd="l">l 불러오기</button>
+      <button data-cmd="h">h 도움말</button>
+    </div>
+    <pre id="log"></pre>
+  </div>
+  <p class="note">순서: 받침대를 비우고 <b>t</b> → 무게를 아는 물건을 올리고 안정되면 기준 무게를 적고 <b>c 보정</b> → <b>s 저장</b>. 그래프에서 올리고 내릴 때 <b>마커</b>를 찍어 두면 올린 뒤 값이 얼마나 흘러가는지(크리프)와 내린 뒤 0점이 얼마나 밀리는지를 숫자로 볼 수 있습니다.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var MAXROWS = 200000;
+  var rows = [];            // {t:초, v:{key:number}}
+  var markers = [];         // {t, label, value}
+  var t0 = null, paused = false, windowSec = 60, lastLineAt = 0;
+  var port = null, reader = null, writer = null, readLoop = null, demoTimer = null;
+  var hover = {G:null, R:null};
+
+  function $(id){ return document.getElementById(id); }
+  function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function nowSec(){ return t0 === null ? 0 : (performance.now() - t0) / 1000; }
+
+  // ---------- 로그 ----------
+  var logEl = $('log'), logLines = 0;
+  function log(s){
+    logEl.textContent += s + '\n'; logLines++;
+    if (logLines > 400){ var a = logEl.textContent.split('\n'); logEl.textContent = a.slice(-300).join('\n'); logLines = 300; }
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // ---------- 줄 해석 ----------
+  var TOKEN = /([A-Za-z_]+):\s*(-?\d+(?:\.\d+)?)/g;
+  function feed(line){
+    line = line.replace(/\r/g, '').trim();
+    if (!line) return;
+    lastLineAt = performance.now();
+    if (/^[A-Za-z_]+:\s*-?\d/.test(line)){
+      var vals = {}, m, n = 0;
+      TOKEN.lastIndex = 0;
+      while ((m = TOKEN.exec(line)) !== null){ vals[m[1]] = parseFloat(m[2]); n++; }
+      if (n){ addRow(vals); return; }
+    }
+    log(line);
+  }
+  function addRow(vals){
+    if (paused) return;
+    if (t0 === null) t0 = performance.now();
+    rows.push({t: nowSec(), v: vals});
+    if (rows.length > MAXROWS) rows.splice(0, rows.length - MAXROWS);
+  }
+
+  // ---------- 통계 ----------
+  function mainKey(){
+    for (var i = rows.length - 1; i >= 0 && i > rows.length - 50; i--){
+      if ('grams' in rows[i].v) return 'grams';
+      if ('filt' in rows[i].v) return 'filt';
+    }
+    return 'raw';
+  }
+  function series(key, sec){
+    var out = [], tEnd = rows.length ? rows[rows.length - 1].t : 0;
+    for (var i = rows.length - 1; i >= 0; i--){
+      var r = rows[i]; if (r.t < tEnd - sec) break;
+      if (key in r.v) out.push({t: r.t, v: r.v[key]});
+    }
+    return out.reverse();
+  }
+  function fmt(x, key){
+    if (x === null || x === undefined || !isFinite(x)) return '-';
+    return key === 'raw' ? Math.round(x).toString() : x.toFixed(2);
+  }
+  function unitOf(key){ return key === 'raw' ? ' 카운트' : ' g'; }
+  function setStat(id, text, unit){ $(id).innerHTML = text + (unit ? ' <span class="u">' + unit + '</span>' : ''); }
+  function updateStats(){
+    if (!rows.length) return;
+    var k = mainKey(), u = unitOf(k).trim();
+    var s5 = series(k, 5), s10 = series(k, 10);
+    if (!s5.length) return;
+    var cur = s5[s5.length - 1].v;
+    var mean = s5.reduce(function(a, b){ return a + b.v; }, 0) / s5.length;
+    var sd = Math.sqrt(s5.reduce(function(a, b){ return a + (b.v - mean) * (b.v - mean); }, 0) / s5.length);
+    var slope = null;
+    if (s10.length > 5){
+      var n = s10.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+      s10.forEach(function(p){ sx += p.t; sy += p.v; sxx += p.t * p.t; sxy += p.t * p.v; });
+      var den = n * sxx - sx * sx; if (den > 0) slope = (n * sxy - sx * sy) / den;
+    }
+    setStat('sCur', fmt(cur, k), u);
+    setStat('sMean', fmt(mean, k), u);
+    setStat('sStd', fmt(sd, k), u);
+    setStat('sSlope', slope === null ? '-' : (k === 'raw' ? slope.toFixed(1) : slope.toFixed(3)), u + '/초');
+    if (markers.length){
+      var m = markers[markers.length - 1];
+      var d = mean - m.value;
+      setStat('sDelta', (d > 0 ? '+' : '') + fmt(d, k), u + ' (' + (m.label || '마커') + ')');
+    } else setStat('sDelta', '-', '');
+  }
+
+  // ---------- 그래프 ----------
+  function niceStep(range, ticks){
+    var raw = range / ticks, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    var nf = f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10;
+    return nf * p;
+  }
+  function drawChart(cv, keys, colors, name, withStable){
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var L = 64, R = 12, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
+    var tmax = rows.length ? rows[rows.length - 1].t : 0;
+    var tmin = windowSec > 0 ? tmax - windowSec : (rows.length ? rows[0].t : 0);
+    if (tmax - tmin < 1) tmax = tmin + 1;
+    // 보이는 구간 데이터 수집
+    var pts = {}, ymin = Infinity, ymax = -Infinity, any = false;
+    keys.forEach(function(k){ pts[k] = []; });
+    for (var i = rows.length - 1; i >= 0; i--){
+      var r = rows[i]; if (r.t < tmin) break;
+      keys.forEach(function(k){
+        if (k in r.v){ pts[k].push({t: r.t, v: r.v[k]}); if (r.v[k] < ymin) ymin = r.v[k]; if (r.v[k] > ymax) ymax = r.v[k]; any = true; }
+      });
+    }
+    if (!any){ ctx.fillStyle = css('--mute'); ctx.font = '13px sans-serif'; ctx.fillText('데이터 대기 중…', L + 10, T + 24); return; }
+    if (ymax - ymin < 1e-9){ ymax += 1; ymin -= 1; }
+    var pad = (ymax - ymin) * 0.08; ymin -= pad; ymax += pad;
+    var step = niceStep(ymax - ymin, 5);
+    var y0 = Math.floor(ymin / step) * step, y1 = Math.ceil(ymax / step) * step;
+    function X(t){ return L + (t - tmin) / (tmax - tmin) * pw; }
+    function Y(v){ return T + (1 - (v - y0) / (y1 - y0)) * ph; }
+    ctx.font = '11px sans-serif'; ctx.textBaseline = 'middle';
+    // y 격자
+    ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--mute'); ctx.lineWidth = 1; ctx.textAlign = 'right';
+    for (var yv = y0; yv <= y1 + step * 0.01; yv += step){
+      var yy = Math.round(Y(yv)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + pw, yy); ctx.stroke();
+      var lab = Math.abs(step) >= 1 ? Math.round(yv).toString() : yv.toFixed(Math.max(1, -Math.floor(Math.log10(step))));
+      ctx.fillText(lab, L - 6, yy);
+    }
+    // 0 선
+    if (y0 < 0 && y1 > 0){ ctx.strokeStyle = css('--mute'); ctx.setLineDash([4, 4]); var z = Math.round(Y(0)) + 0.5; ctx.beginPath(); ctx.moveTo(L, z); ctx.lineTo(L + pw, z); ctx.stroke(); ctx.setLineDash([]); }
+    // x 눈금
+    var span = tmax - tmin, steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600], xs = steps[steps.length - 1];
+    for (var si = 0; si < steps.length; si++){ if (span / steps[si] <= 8){ xs = steps[si]; break; } }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = css('--mute'); ctx.strokeStyle = css('--grid');
+    for (var tv = Math.ceil(tmin / xs) * xs; tv <= tmax; tv += xs){
+      var xx = Math.round(X(tv)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(xx, T); ctx.lineTo(xx, T + ph); ctx.stroke();
+      var rel = Math.round(tv - tmax); ctx.fillText(rel === 0 ? '지금' : rel + 's', xx, T + ph + 6);
+    }
+    // 안정 구간
+    if (withStable){
+      ctx.fillStyle = css('--stable');
+      var ps = null;
+      for (var j = 0; j < rows.length; j++){
+        var rr = rows[j]; if (rr.t < tmin - 2) continue;
+        var on = ('stable' in rr.v) && rr.v.stable > 0;
+        if (on && ps === null) ps = rr.t;
+        if ((!on || j === rows.length - 1) && ps !== null){
+          var pe = rr.t; ctx.fillRect(X(Math.max(ps, tmin)), T, X(pe) - X(Math.max(ps, tmin)), ph); ps = null;
+        }
+      }
+    }
+    // 마커
+    markers.forEach(function(m){
+      if (m.t < tmin || m.t > tmax) return;
+      var mx = Math.round(X(m.t)) + 0.5;
+      ctx.strokeStyle = css('--warn'); ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(mx, T); ctx.lineTo(mx, T + ph); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = css('--warn'); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(m.label || '마커', mx + 3, T + 2);
+    });
+    // 선
+    ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    keys.forEach(function(k, ki){
+      var a = pts[k].slice().reverse(); if (!a.length) return;
+      var stride = Math.max(1, Math.floor(a.length / (pw * 1.5)));
+      ctx.strokeStyle = colors[ki]; ctx.beginPath();
+      for (var q = 0; q < a.length; q += stride){ var px = X(a[q].t), py = Y(a[q].v); if (q === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      ctx.stroke();
+    });
+    // 호버
+    var hx = hover[name];
+    if (hx !== null && hx >= L && hx <= L + pw){
+      var th = tmin + (hx - L) / pw * (tmax - tmin), best = null, bd = 1e9;
+      for (var h = 0; h < rows.length; h++){ var d = Math.abs(rows[h].t - th); if (d < bd){ bd = d; best = rows[h]; } }
+      if (best){
+        ctx.strokeStyle = css('--mute'); ctx.beginPath(); ctx.moveTo(hx + 0.5, T); ctx.lineTo(hx + 0.5, T + ph); ctx.stroke();
+        var txt = '-' + (tmax - best.t).toFixed(1) + 's ', parts = [];
+        keys.forEach(function(k){ if (k in best.v) parts.push(k + ' ' + (k === 'raw' ? Math.round(best.v[k]) : best.v[k].toFixed(2))); });
+        txt += parts.join('  ');
+        ctx.font = '12px sans-serif'; var tw = ctx.measureText(txt).width + 12, tx = Math.min(hx + 8, L + pw - tw);
+        ctx.fillStyle = css('--card'); ctx.strokeStyle = css('--line'); ctx.fillRect(tx, T + 4, tw, 20); ctx.strokeRect(tx + 0.5, T + 4.5, tw, 20);
+        ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, tx + 6, T + 14);
+      }
+    }
+  }
+  function hasKey(keys){
+    for (var i = rows.length - 1; i >= 0 && i > rows.length - 200; i--) for (var k = 0; k < keys.length; k++) if (keys[k] in rows[i].v) return true;
+    return false;
+  }
+  function render(){
+    var g = hasKey(['grams', 'filt']), r = hasKey(['raw']);
+    $('boxG').style.display = g ? '' : 'none';
+    $('boxR').style.display = r ? '' : 'none';
+    $('empty').style.display = (g || r) ? 'none' : '';
+    if (g) drawChart($('cvG'), ['grams', 'filt'], [css('--c1'), css('--c2')], 'G', true);
+    if (r) drawChart($('cvR'), ['raw'], [css('--c1')], 'R', false);
+    requestAnimationFrame(function(){});
+  }
+  function loop(){ render(); setTimeout(loop, 80); }
+
+  // 경고: 연결은 됐는데 그래프용 줄이 안 올 때
+  setInterval(function(){
+    var w = $('warn');
+    if (port && !demoTimer && performance.now() - lastLineAt > 6000){
+      w.style.display = 'block';
+      w.textContent = '연결됐지만 6초 동안 데이터가 없습니다. 01 스케치라면 r 을 눌러 실시간 출력을 켜세요. 그래도 없으면 보드의 RESET 을 눌러 보세요.';
+    } else w.style.display = 'none';
+    updateStats();
+  }, 250);
+
+  // ---------- 시리얼 ----------
+  function setStatus(s){ $('status').textContent = s; }
+  async function connect(){
+    if (!('serial' in navigator)){ setStatus('이 브라우저는 Web Serial 을 지원하지 않습니다. Chrome 또는 Edge 를 쓰세요.'); return; }
+    try{
+      stopDemo();
+      port = await navigator.serial.requestPort();
+      await port.open({baudRate: 115200});
+      writer = port.writable.getWriter();
+      $('btnConnect').disabled = true; $('btnDisconnect').disabled = false;
+      setStatus('연결됨 (115200)'); lastLineAt = performance.now();
+      readLoop = (async function(){
+        var dec = new TextDecoder(), buf = '';
+        while (port && port.readable){
+          reader = port.readable.getReader();
+          try{
+            for (;;){
+              var res = await reader.read(); if (res.done) break;
+              buf += dec.decode(res.value, {stream: true});
+              var idx; while ((idx = buf.indexOf('\n')) >= 0){ feed(buf.slice(0, idx)); buf = buf.slice(idx + 1); }
+            }
+          }catch(e){ log('# 읽기 오류: ' + e.message); }
+          finally{ try{ reader.releaseLock(); }catch(e){} }
+          break;
+        }
+      })();
+    }catch(e){ setStatus('연결 실패: ' + e.message); port = null; }
+  }
+  async function disconnect(){
+    try{ if (reader) await reader.cancel(); }catch(e){}
+    try{ if (readLoop) await readLoop; }catch(e){}
+    try{ if (writer){ writer.releaseLock(); } }catch(e){}
+    try{ if (port) await port.close(); }catch(e){}
+    port = null; reader = null; writer = null;
+    $('btnConnect').disabled = false; $('btnDisconnect').disabled = true; setStatus('연결 안 됨');
+  }
+  async function send(cmd){
+    cmd = (cmd || '').trim(); if (!cmd) return;
+    if (demoTimer){ log('> ' + cmd + '  (데모 모드: 실제로 보내지지 않음)'); return; }
+    if (!writer){ log('# 먼저 연결하세요'); return; }
+    log('> ' + cmd);
+    try{ await writer.write(new TextEncoder().encode(cmd + '\n')); }catch(e){ log('# 전송 오류: ' + e.message); }
+  }
+
+  // ---------- 데모 ----------
+  function stopDemo(){ if (demoTimer){ clearInterval(demoTimer); demoTimer = null; $('btnDemo').textContent = '데모'; setStatus('연결 안 됨'); } }
+  function startDemo(){
+    if (demoTimer){ stopDemo(); return; }
+    rows = []; markers = []; t0 = null;
+    var st = performance.now(), filt = 0, anchor = 0, anchorT = 0;
+    $('btnDemo').textContent = '데모 중지'; setStatus('데모 데이터 (실제 센서 아님)');
+    demoTimer = setInterval(function(){
+      var t = ((performance.now() - st) / 1000) % 45, g;
+      var creep = function(t0_, A, tau){ return A * (1 - Math.exp(-(t - t0_) / tau)); };
+      if (t < 4) g = 0;
+      else if (t < 22) g = 446 + 40 * Math.exp(-(t - 4) / 0.4) - creep(4, 9, 10);
+      else if (t < 22.8) g = 440 * (1 - (t - 22) / 0.8);
+      else g = -creep(22.8, 12, 12);
+      g += (Math.random() - 0.5) * 1.4;
+      var raw = 753000 + g * 93 + (Math.random() - 0.5) * 60;
+      filt += 0.35 * (g - filt);
+      var nowT = performance.now() / 1000;
+      if (Math.abs(filt - anchor) > 2){ anchor = filt; anchorT = nowT; }
+      var stable = (nowT - anchorT) >= 2 ? 20 : 0;
+      feed('raw:' + Math.round(raw) + ' grams:' + g.toFixed(2) + ' filt:' + filt.toFixed(2) + ' stable:' + stable);
+    }, 100);
+  }
+
+  // ---------- 마커 / CSV ----------
+  function addMark(){
+    if (!rows.length) return;
+    var k = mainKey(), s = series(k, 1), v = s.length ? s[s.length - 1].v : 0;
+    markers.push({t: rows[rows.length - 1].t, label: $('markLabel').value.trim(), value: v});
+    $('markLabel').value = '';
+  }
+  function csv(){
+    if (!rows.length) return;
+    var keys = {}; rows.forEach(function(r){ Object.keys(r.v).forEach(function(k){ keys[k] = 1; }); });
+    var ks = Object.keys(keys), out = ['t_sec,' + ks.join(',')];
+    rows.forEach(function(r){ out.push(r.t.toFixed(3) + ',' + ks.map(function(k){ return k in r.v ? r.v[k] : ''; }).join(',')); });
+    if (markers.length){ out.push(''); out.push('# markers (t_sec,label,value)'); markers.forEach(function(m){ out.push('# ' + m.t.toFixed(3) + ',' + (m.label || '') + ',' + m.value); }); }
+    var blob = new Blob([out.join('\n')], {type: 'text/csv'}), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'loadcell_' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv'; a.click();
+  }
+
+  // ---------- 이벤트 ----------
+  $('btnConnect').onclick = connect;
+  $('btnDisconnect').onclick = disconnect;
+  $('btnDemo').onclick = startDemo;
+  $('btnPause').onclick = function(){ paused = !paused; $('btnPause').textContent = paused ? '이어서' : '일시정지'; };
+  $('btnClear').onclick = function(){ rows = []; markers = []; t0 = null; ['sCur', 'sMean', 'sStd', 'sSlope', 'sDelta'].forEach(function(i){ setStat(i, '-', ''); }); };
+  $('btnMark').onclick = addMark;
+  $('btnCsv').onclick = csv;
+  $('selWin').onchange = function(){ windowSec = parseInt(this.value, 10); };
+  $('btnSend').onclick = function(){ send($('cmd').value); $('cmd').value = ''; };
+  $('cmd').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ send(this.value); this.value = ''; } });
+  $('btnCal').onclick = function(){ var g = parseFloat($('calG').value); if (g > 0) send('c ' + g); else log('# 기준 무게를 입력하세요'); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function(b){ b.onclick = function(){ send(b.getAttribute('data-cmd')); }; });
+  document.addEventListener('keydown', function(e){ if ((e.key === 'm' || e.key === 'M') && document.activeElement.tagName !== 'INPUT') addMark(); });
+  [['cvG', 'G'], ['cvR', 'R']].forEach(function(p){
+    var cv = $(p[0]);
+    cv.addEventListener('mousemove', function(e){ hover[p[1]] = e.clientX - cv.getBoundingClientRect().left; });
+    cv.addEventListener('mouseleave', function(){ hover[p[1]] = null; });
+  });
+  window.__feed = feed;   // 점검용
+  loop();
+})();
+</script>
+</body>
+</html>
