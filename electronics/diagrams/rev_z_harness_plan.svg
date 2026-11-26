@@ -609,9 +609,9 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="940" y="1564" font-size="13.2" text-anchor="start" fill="#343a40">• Twist A+/A− as one pair and E+/E− as another; the digital bundle</text>
 <text x="940" y="1585" font-size="13.2" text-anchor="start" fill="#343a40">   crosses the analog pair only at 90° and keeps to the +Z side of hole B.</text>
 <text x="940" y="1606" font-size="13.2" text-anchor="start" fill="#343a40">• Load-cell leads ≤ 80 mm, uncoiled; solder (no Dupont) at the HX711.</text>
-<text x="940" y="1627" font-size="13.2" text-anchor="start" fill="#343a40">• GND splices S1/S2 sit just off the SuperMini; one lead each to its pin.</text>
-<text x="940" y="1648" font-size="13.2" text-anchor="start" fill="#c92a2a">• Docs conflict: §3.4 wants a separate HX711 return to OUT−; the §3.7</text>
-<text x="940" y="1669" font-size="13.2" text-anchor="start" fill="#c92a2a">   hole table routes HX711 GND up hole B to the SuperMini (drawn so).</text>
+<text x="940" y="1627" font-size="13.2" text-anchor="start" fill="#343a40">• Splices S1 (GND) and S2 (3V3) sit just off the SuperMini; one lead to each pin.</text>
+<text x="940" y="1648" font-size="13.2" text-anchor="start" fill="#343a40">• HX711 GND returns up hole B to S1 at the SuperMini (decided 2026-11-26,</text>
+<text x="940" y="1669" font-size="13.2" text-anchor="start" fill="#343a40">   §3.4); if B9 shows noise, add a separate lead to OUT− in Part 5.</text>
 <text x="940" y="1690" font-size="13.2" text-anchor="start" fill="#343a40">• Assumed, not measured: module pad layouts, SuperMini USB toward +Z,</text>
 <text x="940" y="1711" font-size="13.2" text-anchor="start" fill="#343a40">   GY-521 header on its −Z edge, cell lead end, ring pad position,</text>
 <text x="940" y="1732" font-size="13.2" text-anchor="start" fill="#343a40">   load-cell cable exit. If a real layout differs, keep the opening</text>

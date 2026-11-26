@@ -698,16 +698,16 @@ notes = [
     "• Twist A+/A− as one pair and E+/E− as another; the digital bundle",
     "   crosses the analog pair only at 90° and keeps to the +Z side of hole B.",
     "• Load-cell leads ≤ 80 mm, uncoiled; solder (no Dupont) at the HX711.",
-    "• GND splices S1/S2 sit just off the SuperMini; one lead each to its pin.",
-    "• Docs conflict: §3.4 wants a separate HX711 return to OUT−; the §3.7",
-    "   hole table routes HX711 GND up hole B to the SuperMini (drawn so).",
+    "• Splices S1 (GND) and S2 (3V3) sit just off the SuperMini; one lead to each pin.",
+    "• HX711 GND returns up hole B to S1 at the SuperMini (decided 2026-11-26,",
+    "   §3.4); if B9 shows noise, add a separate lead to OUT− in Part 5.",
     "• Assumed, not measured: module pad layouts, SuperMini USB toward +Z,",
     "   GY-521 header on its −Z edge, cell lead end, ring pad position,",
     "   load-cell cable exit. If a real layout differs, keep the opening",
     "   assignments and re-route locally.",
 ]
 for i, s in enumerate(notes):
-    ptext(nx, ny + 30 + i * 21, s, 13.2, fill="#c92a2a" if i in (6, 7) else "#343a40")
+    ptext(nx, ny + 30 + i * 21, s, 13.2, fill="#343a40")
 
 # =============================================================================================================
 css = """
