@@ -513,7 +513,7 @@ wire(g, [A_PTS["IN+"], (-11.8, 17.6), (-15.0, 17.6), (-15.6, 15.1), (-16.0, 15.1
 for k, (x, z) in A_PTS.items():
     drop(g, x, z, {"SYS_esp": C["SYS"], "SYS_ring": C["SYS"], "GND_ring": C["GND"], "GND_esp": C["GND"],
                    "IN+": C["VIN"]}[k])
-# taps into / out of the divider zone (R1-R6, C1 lie heat-shrunk there; see detail)
+# taps into / out of the divider zone (R1-R7, C1 lie heat-shrunk there; see detail)
 wire(g, [(-13.8, 14.0), (-16.0, 14.0)], C["SYS"], 1.6); dot(g, -13.8, 14.0, C["SYS"], 0.35)
 wire(g, [(-9.0, 12.0), (-9.6, 12.0), (-12.6, 12.0), (-16.0, 12.0)], C["GND"], 1.6); dot(g, -9.0, 12.0, C["GND"], 0.35)
 wire(g, [(-27.6, 10.6), (-29.8, 9.0), (-29.8, ESP_W["20"][1]), ESP_W["20"]], C["T20"], 1.7)
@@ -525,7 +525,7 @@ leader(g, [(-29.4, 1.6), (-34.0, 9.0), (-40.2, 14.5)])
 text(g, -40.4, 15.9, "R11 330 Ω", 1.05, "end", cls="ref")
 for k, (x, z) in D_PTS.items():
     drop(g, x, z, {"DIN": C["DIN"], "VDD": C["SYS"], "GND": C["GND"]}[k])
-text(g, -22.0, 13.6, "R1–R6, C1", 1.05, "middle", weight="600")
+text(g, -22.0, 13.6, "R1–R7, C1", 1.05, "middle", weight="600")
 text(g, -22.0, 15.0, "heat-shrunk (detail ①)", 0.9, "middle", cls="note")
 for nm, (x, z) in ESP_E.items():
     pad(g, x, z, nm if nm in ("5V", "GND", "3V3") else nm, "l", 0.95)
@@ -630,10 +630,10 @@ table(60, ty, "Openings: what passes where", ["Opening", "Wires (count)"],
       [200, 640])
 
 table(940, ty, "Passive parts (all from the kit)", ["Ref", "Value", "Where it sits"],
-      [["R1, R2", "1 kΩ + 10 kΩ", "VIN_DET top: IN+ → GPIO20 node (divider zone, Part 4)"],
-       ["R3, R4", "2 × 10 kΩ", "VIN_DET bottom: GPIO20 node → GND"],
-       ["R5", "10 kΩ", "VBAT top: SYS → GPIO1 node"],
-       ["R6", "10 kΩ", "VBAT bottom: GPIO1 node → GND (R7–R10 deleted 2026-11-30)"],
+      [["R1, R2", "2 × 10 kΩ", "VIN_DET top: IN+ → GPIO20 node (divider zone, Part 4)"],
+       ["R3–R5", "3 × 10 kΩ", "VIN_DET bottom: GPIO20 node → GND (k = 0.600)"],
+       ["R6", "10 kΩ", "VBAT top: SYS → GPIO1 node"],
+       ["R7", "10 kΩ", "VBAT bottom: GPIO1 node → GND (R8–R10 deleted 2026-11-30)"],
        ["C1", "100 nF", "GPIO1 node → GND (at the divider)"],
        ["R11", "330 Ω", "in series, GPIO6 → ring DIN (near notch D)"],
        ["C2, C3", "470 µF + 100 nF", "ring VDD–GND, pocket under notch D (Part 5)"],
@@ -668,24 +668,25 @@ def node(x, y, col="#212529"):
 y1 = dy + 52
 ptext(60, y1 + 5, "IN+ (USB 5 V)", 13.5, weight="600", fill=C["VIN"])
 hline(170, 200, y1, C["VIN"])
-hres(200, y1, "R1", "1 kΩ"); hline(244, 270, y1, "#212529")
+hres(200, y1, "R1", "10 kΩ"); hline(244, 270, y1, "#212529")
 hres(270, y1, "R2", "10 kΩ"); hline(314, 360, y1, C["T20"]); node(360, y1, C["T20"])
 hline(360, 390, y1, "#212529")
 hres(390, y1, "R3", "10 kΩ"); hline(434, 460, y1, "#212529")
-hres(460, y1, "R4", "10 kΩ"); hline(504, 540, y1, C["GND"])
-ptext(546, y1 + 5, "GND", 13.5, weight="600")
-vline(360, y1, y1 + 40, C["T20"]); ptext(368, y1 + 46, "→ GPIO20  (5.0–5.5 V in → 3.23–3.55 V, abs max 3.6 V)", 12.5)
+hres(460, y1, "R4", "10 kΩ"); hline(504, 530, y1, "#212529")
+hres(530, y1, "R5", "10 kΩ"); hline(574, 600, y1, C["GND"])
+ptext(606, y1 + 5, "GND", 13.5, weight="600")
+vline(360, y1, y1 + 40, C["T20"]); ptext(368, y1 + 46, "→ GPIO20  (k = 0.600: 4.75–5.5 V in → 2.85–3.30 V; ±5 % worst ≤ 3.43 V, abs max 3.6 V)", 12.5)
 # row 2: VBAT
 y2 = y1 + 92
 ptext(60, y2 + 5, "SYS (at 5V pin)", 13.5, weight="600", fill=C["SYS"])
 hline(178, 200, y2, C["SYS"])
 x = 200
-for i, lab in enumerate(["R5"]):
+for i, lab in enumerate(["R6"]):
     hres(x, y2, lab, "10 kΩ"); hline(x + 44, x + 60, y2, "#212529"); x += 60
 hline(x - 16, x + 20, y2, C["T1"]); node(x + 20, y2, C["T1"]); xn = x + 20
 x = xn + 20
 hline(xn, x, y2, "#212529")
-for lab in ["R6"]:
+for lab in ["R7"]:
     hres(x, y2, lab, "10 kΩ"); hline(x + 44, x + 60, y2, "#212529"); x += 60
 hline(x - 16, x + 10, y2, C["GND"]); ptext(x + 16, y2 + 5, "GND", 13.5, weight="600")
 vline(xn, y2, y2 + 66, C["T1"]); ptext(xn + 8, y2 + 72, "→ GPIO1  (VBAT ÷ 2, 5 kΩ source)", 12.5)

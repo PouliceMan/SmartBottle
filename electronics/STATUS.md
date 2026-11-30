@@ -4,7 +4,7 @@
 
 ## Current state
 - **Tier 0 (by 2026-12-01) = rev Z, zero purchase** (`schematics.md` §3.1.0): system on TP4056 OUT+ (SYS = VBAT ≤ 4.2 V),
-  no power path, ring always on SYS with firmware all-off, VIN_DET divider (1 k + 10 k / 2 × 10 k) from the TP4056 IN+ point,
+  no power path, ring always on SYS with firmware all-off, VIN_DET divider (2 × 10 k / 3 × 10 k, k = 0.600, 2026-11-30) from the TP4056 IN+ point,
   SYS divider 10 k + 10 kΩ on GPIO1 (2026-11-30), GPIO21 unconnected (reserved). USB-C charging only. All parts in hand.
 - **Charging: stock 1 A** (R_PROG 1.2 kΩ, no swap), termination 100 mA, ≈ 1.3 h, charger ≥ 2 A. First charge supervised,
   stop at cell ≥ 42 °C. Qi charging = Tier 2 (RX and D1 overloaded at ≈ 1.1 A).
@@ -39,7 +39,7 @@
 - Never tie the cell B− to GND (bypasses DW01A/FS8205A protection); system ground is OUT− only.
 - TP4056 has no input current limit: laptop USB ports sag or trip at 1 A. Use the meter's 10 A jack for charge current.
 - IR thermometer reads glossy pouch/IC low → measure on a tape patch.
-- VIN_DET at 5.5 V input = 3.55 V, only 0.05 V under the 3.6 V GPIO limit → no chargers above 5.5 V.
+- VIN_DET at 5.5 V input = 3.30 V (≤ 3.43 V at ±5 % worst case); the old 1 k + 10 k / 20 k could reach 3.67 V. Still no chargers above 5.5 V.
 - MVF build (BLE + sleep off) with the ring floor drains the cell in under a day unless current is trimmed.
 - Rev C (Tier 2): handover speed set by C_IN × R_PD on IN+; slow Qi fade sits on the Q1 body diode; ring inrush is ESR × inrush.
 - No metal near the Qi coil; no conductive pad toward the load cell; TP4056 ≥ 5 mm from the LiPo (assumed).

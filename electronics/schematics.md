@@ -23,7 +23,7 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | GPIO | Function | Dir | Circuit | Notes |
 |---|---|---|---|---|
 | **0** | MPU-6050 INT (motion wake) | in | GY-521 INT pin direct | ADC1_CH0, deep-sleep-wake capable (GPIO0–5). INT push-pull, active HIGH by default |
-| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (decided 2026-11-30):** R5 10 kΩ top + R6 10 kΩ bottom (≈ 0.2 mA at 3.9 V, 5 kΩ source; drain only while the battery switch is ON). Same on the bench |
+| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (decided 2026-11-30):** R6 10 kΩ top + R7 10 kΩ bottom (≈ 0.2 mA at 3.9 V, 5 kΩ source; drain only while the battery switch is ON). Same on the bench |
 | **2** | *spare — do not load* | — | leave unconnected | **Strapping pin** (keep HIGH at reset) |
 | **3** | Button (short = progress, long = tare) | in | switch to GND, internal pull-up | Active LOW. Deep-sleep-wake capable. Debounce ≥ 30 ms |
 | **4** | I²C SDA | i/o | GY-521 SDA (4.7 kΩ pull-up on GY-521, `assumed`) | MPU-6050 at 0x68 is the only I²C device |
@@ -31,7 +31,7 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | **6** | WS2812B DIN | out | 330 Ω series resistor at the ring end | No level shifter (§3.3). Drive LOW before the ring is unpowered |
 | **7** | HX711 DOUT | in | direct | |
 | **10** | HX711 PD_SCK | out | direct | |
-| **20** | **VIN_DET** (external power present) | in | TP4056 IN+ → 1 kΩ + 10 kΩ → GPIO20 → 2 × 10 kΩ → GND | HIGH = Qi or USB-C present. Input at boot (UART0 RX), not strapping. New in rev C |
+| **20** | **VIN_DET** (external power present) | in | TP4056 IN+ → 2 × 10 kΩ → GPIO20 → 3 × 10 kΩ → GND (Tier 0, k = 0.600, 2026-11-30; rev C/Qi: 1 k + 10 k / 2 × 10 k, §3.1.1) | HIGH = Qi or USB-C present. Input at boot (UART0 RX), not strapping. New in rev C |
 | **21** | **RING_EN**: **Tier 0: unconnected, reserved.** Tier 2: ring switch §3.6 | out | Tier 2: 1 kΩ → N-FET gate, 10 kΩ gate→GND | HIGH = ring powered. UART0 TX toggles during ROM boot → ring power blips harmlessly (no data). Firmware: no-ring-switch build flag in Tier 0 |
 | 8 | Onboard blue LED (active LOW) | out | on SuperMini | **Strapping pin.** Status LED only; nothing external |
 | 9 | BOOT button | — | on SuperMini | **Strapping pin.** Do not use |
@@ -59,7 +59,7 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 - **GPIO18/19** are the native USB pins — using them breaks flashing and the serial monitor.
 - **ADC1 = GPIO0–4** (ADC2 unusable with radio on). 11 dB attenuation: usable to ≈ 2.5 V.
 - **Deep-sleep GPIO wake only on GPIO0–5** → button (3) and IMU INT (0). Light sleep (the chosen idle mode) can wake on any GPIO.
-- Absolute max input voltage VDD + 0.3 V ≈ 3.6 V (`datasheet`, verify table) → VIN_DET divider sized ≤ 3.42 V at 5.3 V in.
+- Absolute max input voltage VDD + 0.3 V ≈ 3.6 V (`datasheet`, verify table) → VIN_DET divider sized ≤ 3.3 V at 5.5 V in (Tier 0: k = 0.600 → 3.30 V nominal, 3.43 V at ±5 % worst case).
 
 ---
 
@@ -87,7 +87,7 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 | WS2812B full white, uncapped | SYS | — | ≈ 1.44 A | rule of thumb — never allowed |
 | SYS divider, Tier 2 (2 × 100 kΩ) | SYS | 21 µA | — | Ohm's law |
 | SYS divider, Tier 0 (10 k + 10 kΩ, 2026-11-30) | SYS | ≈ 0.2 mA at 3.9 V (≈ 0.4 % of the 43–62 mA run load; 0 with the switch OFF) | — | Ohm's law |
-| VIN_DET divider (only while USB-C is plugged in) | IN+ | ≈ 0.16 mA at 5 V | — | Ohm's law (31 kΩ) |
+| VIN_DET divider (only while USB-C is plugged in) | IN+ | ≈ 0.1 mA at 5 V | — | Ohm's law (50 kΩ, Tier 0) |
 
 ### 2.3 WS2812B brightness cap (firmware requirement)
 - Hard cap: **total ring current ≤ 150 mA** (brightness ≤ 64/255 **and** a power limiter, e.g. FastLED
@@ -151,7 +151,7 @@ MCU 20–25 mA + HX711 + bridge ≈ 4.8 mA (if sampled continuously) + GY-521 �
 #### 3.1.0 Tier 0 — rev Z, zero purchase (decided 2026-11-03, build this)
 ```
                  USB-C (≥ 2 A wall charger) ── TP4056 "4056 V107" (stock 1 A, DW01A + FS8205A)
-                                                │ IN+ pad ── 1 kΩ + 10 kΩ ── GPIO20 (VIN_DET) ── 2 × 10 kΩ ── GND
+                                                │ IN+ pad ── 2 × 10 kΩ ── GPIO20 (VIN_DET) ── 3 × 10 kΩ ── GND
 TW102050 ── B+ / B− ────────────────────────────┤
                                                 │ OUT+ = SYS (= VBAT, ≤ 4.2 V) ──┬── SuperMini 5V pin (LDO → 3V3 → HX711, GY-521)
                                                 │                                ├── ring VDD (470 µF + 100 nF at the ring feed)
@@ -172,7 +172,9 @@ VIN_DET; identify at B0.4). No SMD parts are added or removed.
 - After termination the system runs from the cell. The cell falls to the ≈ 4.05 V recharge threshold, and the charger
   restarts. This **micro-cycling between ≈ 4.05 and 4.2 V while plugged in is accepted for the prototype** (few cycles).
 - SYS ≤ 4.2 V at all times → the 3.3 V WS2812B data meets V_IH = 0.7 × VDD even while charging (better than rev C).
-- VIN_DET still works (resistors only): 5.0–5.5 V on IN+ → 3.23–3.55 V on GPIO20 (≤ 3.6 V abs max, only 0.05 V margin
+- VIN_DET (resistors only, 20 k / 30 k since 2026-11-30): 4.75–5.5 V on IN+ → 2.85–3.30 V on GPIO20; ±5 % resistor worst
+  case 2.74 V (still ≥ V_IH 2.48 V) to 3.43 V (≤ 3.6 V abs max). The old 1 k + 10 k / 2 × 10 k gave 3.55 V nominal and
+  up to 3.67 V at worst-case tolerance, over the limit. (Old text: only 0.05 V margin
   at 5.5 V; do not use chargers above 5.5 V).
 - GPIO1 does **not** read the rest voltage while charging (it reads the CV voltage) → firmware shows "charging" and reads
   VBAT after unplugging, same as rev C.
@@ -213,7 +215,7 @@ trigger at a cell voltage of ≈ 3.75 V and waste roughly half the capacity. The
 | D2 | 1N5819 (1 A, 40 V Schottky) | V_F ≈ 0.3 V at 0.1 A | `datasheet` typical curve — measure |
 | D1 | 1N5819 | Qi → IN+ OR-ing, blocks USB-C backfeed into Qi RX | carries charge + system current (≈ 0.6 A at 500 mA charging; ≈ 1.1 A at the stock 1 A = over its 1 A rating, Tier 2 blocker) |
 | R_PD | 1 kΩ (kit) | Gate pull-down; fast switchover (τ ≈ C_IN × 1 kΩ ≈ 10 ms, C_IN ≈ 10 µF `assumed`) | Costs 5 mA from VIN only while charging |
-| VIN_DET divider | 1 kΩ + 10 kΩ top / 2 × 10 kΩ bottom (all kit) | GPIO20: 2.84 V at 4.4 V in, 3.42 V at 5.3 V in | V_IH = 0.75 × 3.3 V = 2.48 V (`datasheet`, verify). Sim corners: 2.59 V (Qi 4.75 V, 0.25 Ω, worst diode, 350 mA burst; +0.12 V margin) to 3.55 V (USB-C 5.5 V; only 0.05 V under 3.6 V). Source impedance 7.1 kΩ limits clamp current if a charger overshoots |
+| VIN_DET divider (rev C / Qi only; Tier 0 uses 20 k / 30 k, whose k = 0.600 would put the 2.59 V Qi sim corner at ≈ 2.41 V < V_IH, so re-check before Tier 2) | 1 kΩ + 10 kΩ top / 2 × 10 kΩ bottom (all kit) | GPIO20: 2.84 V at 4.4 V in, 3.42 V at 5.3 V in | V_IH = 0.75 × 3.3 V = 2.48 V (`datasheet`, verify). Sim corners: 2.59 V (Qi 4.75 V, 0.25 Ω, worst diode, 350 mA burst; +0.12 V margin) to 3.55 V (USB-C 5.5 V; only 0.05 V under 3.6 V). Source impedance 7.1 kΩ limits clamp current if a charger overshoots |
 
 **Voltage drop and the 3.4 V cutoff:** I × R_DS(on), with R_DS(on) ≤ 0.1 Ω (conservative at V_GS ≈ −3.4 V):
 typical 50–110 mA → **5–11 mV**; worst burst 0.335 A radio + 0.15 A ring ≈ 0.5 A → **≈ 50 mV** for milliseconds.
@@ -337,8 +339,8 @@ Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and 
 | LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
 
 - **No divider tray:** the VIN_DET and SYS dividers stay in-line in the harness, heat-shrunk, near the SuperMini (§14.2).
-- **Divider modules (2026-11-30):** each divider is a sealed in-line stick with 3 leads (supply, tap, GND): VIN_DET = R1–R4
-  (≈ 40 mm), VBAT = R5 + R6 + C1 (≈ 15 mm). Tap lead ≤ 20 mm to the GPIO, C1 at the tap end. Check the ratio with a meter
+- **Divider modules (2026-11-30):** each divider is a sealed in-line stick with 3 leads (supply, tap, GND): VIN_DET = R1–R5
+  (≈ 35 mm), VBAT = R6 + R7 + C1 (≈ 15 mm). Tap lead ≤ 20 mm to the GPIO, C1 at the tap end. Check the ratio with a meter
   and run the B3 ADC calibration **before** sealing; clear heat-shrink first, epoxy only after B3 passes.
 - **Why 10 k + 10 k for VBAT (2026-11-30, supersedes 3 + 3 × 10 kΩ):** only the ratio (÷ 2) matters to the firmware. The
   battery switch removed the storage-drain reason for high values; 0.2 mA while running is negligible, and 5 kΩ source

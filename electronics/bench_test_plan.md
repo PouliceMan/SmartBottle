@@ -92,7 +92,7 @@ Rev Z (`schematics.md` §3.1.0) puts the system on OUT+. Check that the charger 
 2. Start from a partly discharged cell (≤ 4.0 V). USB-C in. Meter (10 A jack) in the **battery lead**.
 3. **Pass:** the STDBY LED comes on and the cell current falls to ≈ 60 mA or less (100 mA total minus 38 mA load). Log
    VBAT for 30 min after termination: it may fall to ≈ 4.05 V and restart charging (micro-cycling, accepted).
-4. VIN_DET divider on the TP4056 IN+ point: node 3.2–3.55 V with USB-C, ≈ 0 V without.
+4. VIN_DET divider on the TP4056 IN+ point: node 2.85–3.30 V with USB-C (k = 0.600), ≈ 0 V without.
 
 ## B2b — [Tier 2] Power path (O13)
 Build `schematics.md` §3.1.1 on perfboard: Q1, D2, R_PD 1 kΩ, VIN_DET divider. Dummy load 4 × 220 Ω parallel (≈ 70 mA).
