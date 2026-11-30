@@ -22,7 +22,7 @@ reference masses (water in a tared cup: 1 mL ≈ 1 g), IR thermometer, laptop, s
   20 trials; pass = 0 × `ESP_RST_BROWNOUT` and 0 unexpected resets.
 
 **Safety:** LiPo never shorted; check battery polarity before every connection; charge only while supervised on a
-non-flammable surface. **Flash the SuperMini only with the battery unplugged** (rev Z wires SYS to the cell; O14, B0.6).
+non-flammable surface. **Flash the SuperMini only with the battery switch OFF (or the cell unplugged); charge only with it ON** (rev Z wires SYS to the cell; O14, B0.6).
 
 **Temperature limits (decision 2026-11-03):** LiPo surface **≥ 42 °C = stop the charge** (unplug USB-C; R11 / TC-P01).
 **PLA ≤ 50 °C = pass** (R20; aim ≤ 45 °C; PLA Tg ≈ 55–60 °C `assumed`, generic). On a stop, let it cool and apply B8.4.

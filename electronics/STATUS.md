@@ -34,7 +34,7 @@
 - Never power the ring from the SuperMini 3V3 LDO.
 - Rev Z: average system load ≤ 50 mA while VIN_DET is HIGH (ring off, HX711 down) or the TP4056 never terminates.
   Micro-cycling 4.05–4.2 V while plugged in is accepted.
-- **Rev Z wires SYS to the cell: flash only with the battery unplugged** (a SuperMini VBUS diode would charge the cell
+- **Rev Z wires SYS to the cell: flash only with the battery switch OFF** (switch cell+ ↔ TP4056 B+, 2026-11-30; a SuperMini VBUS diode would charge the cell
   directly from USB).
 - Never tie the cell B− to GND (bypasses DW01A/FS8205A protection); system ground is OUT− only.
 - TP4056 has no input current limit: laptop USB ports sag or trip at 1 A. Use the meter's 10 A jack for charge current.

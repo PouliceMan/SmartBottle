@@ -178,7 +178,7 @@ VIN_DET; identify at B0.4). No SMD parts are added or removed.
   VBAT after unplugging, same as rev C.
 - **Lost vs rev C:** ≈ 8-day runtime (ring quiescent always on, §2.6), Qi charging, seamless supply handover (none needed).
 - **Backfeed (O14) is still a hazard:** if the SuperMini has a VBUS → 5V diode, laptop USB would push ≈ 4.7 V straight into
-  the cell through OUT+, bypassing the charger. **Rule: flash only with the battery unplugged** until B0.6 proves otherwise.
+  the cell through OUT+, bypassing the charger. **Rule: flash only with the battery switch OFF** until B0.6 proves otherwise.
 
 #### 3.1.1 Tier 2 — rev C power path with load sharing (O13) — **P-MOSFET + Schottky** (not built in Tier 0)
 Rev C was designed for 500 mA charging. **At the stock 1 A, the Qi input fails:** D1 would carry ≈ 1.1 A, above the 1N5819's
@@ -241,7 +241,11 @@ cannot be read while VIN_DET = HIGH (SYS ≠ VBAT) → firmware shows "charging"
 Unverified whether the SuperMini has a diode between USB VBUS and its 5V pin. **Until B0.6 clears it, never connect
 SuperMini USB while SYS feeds the 5V pin.** In rev Z (Tier 0) SYS is wired to the cell through the protection FETs, so a
 VBUS diode would charge the cell directly from laptop USB without any charge control → **flash only with the battery
-unplugged** (unplug the B+ lead, or fit a 2-pin connector in the battery lead if one is in hand). LDO dropout (`assumed` ≈ 0.1 V at 100 mA) → 3V3 in regulation down to SYS ≈ 3.4 V.
+unplugged**, i.e. with the **battery switch OFF** (2026-11-30: SPST switch between the cell + and TP4056 B+, operable from
+outside Part 5). Switch OFF isolates the cell; a VBUS-diode backfeed then only reaches the TP4056 BAT pin and the system.
+**Charging needs the switch ON**: with it OFF and USB-C in, the TP4056 sees no cell and its output wanders (battery-absent
+hiccup), so the system may brown out or the ring flicker. Switch rating ≥ 1 A DC continuous (charge current; `assumed`
+requirement, check the part). The VBAT divider on SYS sits after the switch → zero drain when OFF. LDO dropout (`assumed` ≈ 0.1 V at 100 mA) → 3V3 in regulation down to SYS ≈ 3.4 V.
 
 ### 3.3 WS2812B data level — no level shifter
 - V_IH = 0.7 × VDD (`datasheet`). On battery SYS ≤ 4.2 V → V_IH ≤ 2.94 V < 3.3 V. **Direct drive works on battery.**
