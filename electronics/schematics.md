@@ -313,29 +313,32 @@ SYS ── 470 µF + 100 nF ──┬── Q2 source (AO3401A-class P-FET)
 
 #### Placement and harness (CAD v4.4, decided 2026-11-23)
 Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and §14.3 (routes). Model X/Z, Y up.
-- **Orientation:** HX711 long axis along X in its Part 5 pocket. **Analog end (E+, E−, A−, A+, B−, B+) at −X**, under hole B;
-  **digital end (GND, DT, SCK, VCC) at +X**. *Why:* the load-cell leads drop straight down hole B onto the analog pads, so the
-  unshielded ≈ 3.2 µV/g signal has the shortest possible run; the digital lines carry the noise, so they get the long run.
+- **Orientation (updated 2026-11-30):** HX711 long axis along X in its Part 5 pocket, **turned 180°** from the 2026-11-23
+  layout: **analog end (E+, E−, A−, A+, B−, B+) at +X under hole C**, **digital end (GND, DT, SCK, VCC) at −X under hole B**.
+  *Why:* the load-cell cable leaves the fixed block on its **+X face** (seen on the part; the drawing had assumed −X), so the
+  user added **hole C Ø8 at (12.7, −26.4)**, the mirror of hole B. The leads drop straight down hole C onto the analog pads
+  (shortest run for the unshielded ≈ 3.2 µV/g signal), and the HX711 digital wires go straight up hole B to the SuperMini.
 - **Routing rules:**
-  1. Inside hole B: the 4 load-cell leads on the **−Z side**, the digital bundle on the **+Z side**.
-  2. In the pocket: the button pair and the HX711 digital wires run along the pocket's **+Z long edge** (trough side).
-     They never run alongside the A+/A− pair; they cross it only at 90°.
+  1. Analog (hole C, +X) and digital (hole B, −X) are on opposite ends of the module and never share an opening.
+  2. In the pocket: only the button pair still uses the trough (+Z long edge) to hole B. It never runs alongside the
+     A+/A− pair.
   3. The 100 nF sits directly across A+/A− at the pads (filter above); the twisted pairs stay twisted down to the pads.
 - **Openings and what passes through them:**
 
 | Opening (§14.2) | Wires |
 |---|---|
 | Hole A Ø6, over the TP4056 well | TP4056 OUT+, OUT−, the IN+ tap for VIN_DET, ring SYS/GND pair |
-| Hole B Ø8, beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · 4 load-cell leads · button GPIO3 + GND (10 wires) |
+| Hole B Ø8 (−12.7, −26.4), beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · button GPIO3 + GND (6 wires) |
+| Hole C Ø8 (12.7, −26.4), mirror of B (user, 2026-11-30) | 4 load-cell leads E+, E−, A−, A+ from the cable's +X exit, straight to the HX711 analog end |
 | Part 4 floor, under the load cell (2026-11-26) | IMU VCC, GND, SDA, SCL, INT straight from the GY-521 header to the SuperMini (≈ 40 mm). SDA, INT, 3V3 go to the +X pin row; SCL crosses over the module to GPIO5; IMU GND joins the SuperMini GND lead (splice S3). **Tape the wires flat to the floor**: floor top Y 16, cell underside Y 22, ≈ 5 mm clear over ≈ 1 mm wire, cell travel ≤ 0.35 mm. Cross the load-cell cable only at 90° |
 | IMU hole Ø3.5 | **not used** since 2026-11-26 (may stay open; no CAD change) |
 | Switch notches (tare pocket, +X wall) | button GPIO3 + GND → battery end gap → trough → HX711 pocket → hole B |
-| Tie anchor 2 × Ø2.2 | micro tie ≤ 2.0 mm wide around the load-cell cable on the fixed side (cable rule 3) |
+| Tie anchor 2 × Ø2.2 (−X) | no longer on the load-cell route (cable exits +X); tape the cable to the floor before hole C instead |
 | LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
 
 - **No divider tray:** the VIN_DET and SYS dividers stay in-line in the harness, heat-shrunk, near the SuperMini (§14.2).
 - **Not verified:** the pad order on our module's silkscreen. The rule assumes the usual layout (analog pins on one short edge,
-  digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole B" and re-route the digital side.
+  digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole C" and re-route the digital side.
 - **Cable rule 3 vs the tie anchor:** the anchor is at Z −16/−20, beside the M5 block (Z −20). It meets "≤ 10 mm from the cable
   exit" only if the cable leaves the fixed block on its side or top near the gauge end (Z ≈ −13…−20). If it leaves from the
   outer end face (≈ 20 mm further −Z, assumed from the 80 mm cell length), the anchor is too far away. The cable exit is unmeasured (B0/O2).

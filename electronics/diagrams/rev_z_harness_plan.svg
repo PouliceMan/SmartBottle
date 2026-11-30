@@ -77,8 +77,9 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <rect class="hx" x="-17.5" y="-35.75" width="35" height="22" />
 <text class="t" x="2" y="-33.2" font-size="1.7" text-anchor="middle" font-weight="600">HX711</text>
 <text class="t" x="2" y="-31.2" font-size="1.05" text-anchor="middle">gain 128 · 10 SPS</text>
-<text class="note" x="-10" y="-34.3" font-size="1" text-anchor="middle">analog end (−X)</text>
-<text class="note" x="11.8" y="-34.3" font-size="1" text-anchor="middle">digital end (+X)</text>
+<text class="note" x="-9" y="-34.3" font-size="1" text-anchor="middle">digital end (−X)</text>
+<text class="note" x="10" y="-34.3" font-size="1" text-anchor="middle">analog end (+X)</text>
+<text class="note" x="2" y="-15.2" font-size="0.95" text-anchor="middle">module turned 180° (2026-11-30)</text>
 <rect class="sw" x="30.42" y="-6" width="3.7" height="12" />
 <rect class="swcap" x="34.12" y="-5.7" width="8.2" height="11.4" />
 <rect class="sw" x="36.62" y="-6.5" width="1.3" height="13" />
@@ -95,6 +96,9 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <circle class="proj" cx="-12.7" cy="-26.4" r="4"/>
 <circle cx="-20.8" cy="-31.5" r="1.6" fill="#212529"/>
 <text class="tag" x="-20.8" y="-31" font-size="1.35" text-anchor="middle">B</text>
+<circle class="proj" cx="12.7" cy="-26.4" r="4"/>
+<circle cx="20.8" cy="-31.5" r="1.6" fill="#212529"/>
+<text class="tag" x="20.8" y="-31" font-size="1.35" text-anchor="middle">C</text>
 <circle class="proj" cx="23" cy="-11.35" r="1.75"/>
 <circle cx="30" cy="-15.5" r="2.3" fill="#212529"/>
 <text class="tag" x="30" y="-15" font-size="1.35" text-anchor="middle">IMU</text>
@@ -131,73 +135,70 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text class="pl" x="-5.5" y="33.38" font-size="0.95" text-anchor="start">IN+</text>
 <rect x="5.9" y="32.4" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
 <text class="pl" x="5.5" y="33.38" font-size="0.95" text-anchor="end">IN−</text>
-<polyline class="w" points="-14.8,-29.8 -15.8,-31.1" stroke="#e03131" stroke-width="1.9"/>
-<circle cx="-14.8" cy="-29.8" r="0.36" fill="#fff" stroke="#e03131" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-15.6,-28.6 -15.8,-28.6" stroke="#000000" stroke-width="1.9"/>
-<circle cx="-15.6" cy="-28.6" r="0.36" fill="#fff" stroke="#000000" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-16.3,-27 -16.3,-26 -15.8,-26" stroke="#495057" stroke-width="3.5"/>
-<polyline class="w" points="-16.3,-27 -16.3,-26 -15.8,-26" stroke="#f1f3f5" stroke-width="1.9"/>
-<circle cx="-16.3" cy="-27" r="0.36" fill="#fff" stroke="#495057" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-16.6,-25.8 -16.6,-23.5 -15.8,-23.5" stroke="#37b24d" stroke-width="1.9"/>
-<circle cx="-16.6" cy="-25.8" r="0.36" fill="#fff" stroke="#37b24d" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-16.3,-26 -16.412,-25.068" stroke="#212529" stroke-width="1.4"/>
-<polyline class="w" points="-16.488,-24.432 -16.6,-23.5" stroke="#212529" stroke-width="1.4"/>
-<line x1="-15.419" y1="-24.949" x2="-17.405" y2="-25.187" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-<line x1="-15.495" y1="-24.313" x2="-17.481" y2="-24.551" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-<text class="ref" x="-18.336" y="-24.626" font-size="1" text-anchor="middle"></text>
-<polyline points="-17.2,-24.75 -23,-25.6" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
-<text class="ref" x="-23.2" y="-26.4" font-size="1.05" text-anchor="end">C6 100 nF</text>
-<text class="note" x="-23.2" y="-25" font-size="0.95" text-anchor="end">across A+/A−</text>
-<rect x="-16.4" y="-31.7" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="-14.8" y="-30.72" font-size="0.95" text-anchor="start">E+</text>
-<rect x="-16.4" y="-29.2" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="-14.8" y="-28.22" font-size="0.95" text-anchor="start">E−</text>
-<rect x="-16.4" y="-26.6" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="-14.8" y="-25.62" font-size="0.95" text-anchor="start">A−</text>
-<rect x="-16.4" y="-24.1" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="-14.8" y="-23.12" font-size="0.95" text-anchor="start">A+</text>
-<rect x="-16.4" y="-21.6" width="1.2" height="1.2" fill="#dee2e6" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="-14.8" y="-20.62" font-size="0.95" text-anchor="start">B−</text>
-<rect x="-16.4" y="-19" width="1.2" height="1.2" fill="#dee2e6" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="-14.8" y="-18.02" font-size="0.95" text-anchor="start">B+</text>
+<polyline class="w" points="13.4,-23 13.4,-18.4 15.8,-18.4" stroke="#e03131" stroke-width="1.9"/>
+<circle cx="13.4" cy="-23" r="0.36" fill="#fff" stroke="#e03131" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="14.2,-23.4 14.2,-20.9 15.8,-20.9" stroke="#000000" stroke-width="1.9"/>
+<circle cx="14.2" cy="-23.4" r="0.36" fill="#fff" stroke="#000000" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="15,-24 15,-23.5 15.8,-23.5" stroke="#495057" stroke-width="3.5"/>
+<polyline class="w" points="15,-24 15,-23.5 15.8,-23.5" stroke="#f1f3f5" stroke-width="1.9"/>
+<circle cx="15" cy="-24" r="0.36" fill="#fff" stroke="#495057" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="14.8,-26 15.8,-26" stroke="#37b24d" stroke-width="1.9"/>
+<circle cx="14.8" cy="-26" r="0.36" fill="#fff" stroke="#37b24d" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="15.8,-23.5 17,-23.5" stroke="#495057" stroke-width="3.0"/>
+<polyline class="w" points="15.8,-23.5 17,-23.5" stroke="#f1f3f5" stroke-width="1.4"/>
+<polyline class="w" points="15.8,-26 17,-26" stroke="#37b24d" stroke-width="1.4"/>
+<polyline class="w" points="17,-23.5 17,-24.43" stroke="#212529" stroke-width="1.4"/>
+<polyline class="w" points="17,-25.07 17,-26" stroke="#212529" stroke-width="1.4"/>
+<line x1="16" y1="-24.43" x2="18" y2="-24.43" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+<line x1="16" y1="-25.07" x2="18" y2="-25.07" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+<text class="ref" x="18.9" y="-24.4" font-size="1" text-anchor="middle"></text>
+<polyline points="18,-24.75 23,-25.6" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+<text class="ref" x="23.2" y="-25.9" font-size="1.05" text-anchor="start">C6 100 nF</text>
+<text class="note" x="23.2" y="-24.5" font-size="0.95" text-anchor="start">across A+/A−</text>
+<rect x="15.2" y="-19" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="15.8" y="-19.4" font-size="0.85" text-anchor="middle">E+</text>
+<rect x="15.2" y="-21.5" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="15.8" y="-21.9" font-size="0.85" text-anchor="middle">E−</text>
+<rect x="15.2" y="-24.1" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="15.8" y="-24.5" font-size="0.85" text-anchor="middle">A−</text>
+<rect x="15.2" y="-26.6" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="15.8" y="-27" font-size="0.85" text-anchor="middle">A+</text>
+<rect x="15.2" y="-29.1" width="1.2" height="1.2" fill="#dee2e6" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="15.8" y="-29.5" font-size="0.85" text-anchor="middle">B−</text>
+<rect x="15.2" y="-31.7" width="1.2" height="1.2" fill="#dee2e6" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="15.8" y="-32.1" font-size="0.85" text-anchor="middle">B+</text>
 <text class="note" x="30" y="-18.6" font-size="0.95" text-anchor="middle">unused</text>
 <polyline class="w" points="29,6 26.9,6 25.2,6 25.2,-13.5 -7.306,-13.5 -10.4,-17.539 -10.4,-24.6" stroke="#212529" stroke-width="1.7"/>
 <circle cx="-10.4" cy="-24.6" r="0.36" fill="#fff" stroke="#212529" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
 <polyline class="w" points="29,-6 26.9,-6 25.9,-6 25.9,-13.1 -7.504,-13.1 -10.8,-17.403 -10.8,-24.6" stroke="#5c940d" stroke-width="1.7"/>
 <circle cx="-10.8" cy="-24.6" r="0.36" fill="#fff" stroke="#5c940d" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="15.8,-28.6 18,-28.6 18,-12.7 -7.701,-12.7 -11.2,-17.268 -11.2,-24.6" stroke="#212529" stroke-width="1.7"/>
+<polyline class="w" points="-15.8,-20.9 -11.2,-20.9 -11.2,-24.6" stroke="#212529" stroke-width="1.7"/>
 <circle cx="-11.2" cy="-24.6" r="0.36" fill="#fff" stroke="#212529" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="15.8,-26 17.6,-26 17.6,-12.3 -7.899,-12.3 -11.6,-17.132 -11.6,-24.6" stroke="#ae3ec9" stroke-width="1.7"/>
+<polyline class="w" points="-15.8,-23.5 -11.6,-23.5 -11.6,-24.6" stroke="#ae3ec9" stroke-width="1.7"/>
 <circle cx="-11.6" cy="-24.6" r="0.36" fill="#fff" stroke="#ae3ec9" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="15.8,-23.5 17.2,-23.5 17.2,-11.9 -8.096,-11.9 -12,-16.997 -12,-24.6" stroke="#d6336c" stroke-width="1.7"/>
-<circle cx="-12" cy="-24.6" r="0.36" fill="#fff" stroke="#d6336c" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="15.8,-21 16.8,-21 16.8,-11.5 -8.294,-11.5 -12.4,-16.861 -12.4,-24.6" stroke="#e6a700" stroke-width="1.7"/>
-<circle cx="-12.4" cy="-24.6" r="0.36" fill="#fff" stroke="#e6a700" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<rect x="15.2" y="-29.2" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="15.8" y="-29.6" font-size="0.85" text-anchor="middle">GND</text>
-<rect x="15.2" y="-26.6" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="15.8" y="-27" font-size="0.85" text-anchor="middle">DT</text>
-<rect x="15.2" y="-24.1" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="15.8" y="-24.5" font-size="0.85" text-anchor="middle">SCK</text>
-<rect x="15.2" y="-21.6" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-<text class="pl" x="15.8" y="-22" font-size="0.85" text-anchor="middle">VCC</text>
-<polyline class="w" points="15.8,-21 9.6,-21" stroke="#e6a700" stroke-width="1.4"/>
-<polyline class="w" points="15.8,-28.6 9.6,-28.6" stroke="#212529" stroke-width="1.4"/>
-<polyline class="w" points="9.6,-21 9.6,-24.48" stroke="#212529" stroke-width="1.4"/>
-<polyline class="w" points="9.6,-25.12 9.6,-28.6" stroke="#212529" stroke-width="1.4"/>
-<line x1="8.6" y1="-24.48" x2="10.6" y2="-24.48" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-<line x1="8.6" y1="-25.12" x2="10.6" y2="-25.12" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-<text class="ref" x="11.5" y="-24.45" font-size="1" text-anchor="middle"></text>
-<polyline class="w" points="12,-21 12,-24.48" stroke="#212529" stroke-width="1.4"/>
-<polyline class="w" points="12,-25.12 12,-28.6" stroke="#212529" stroke-width="1.4"/>
-<line x1="11" y1="-24.48" x2="13" y2="-24.48" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-<line x1="11" y1="-25.12" x2="13" y2="-25.12" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-<text class="ref" x="13.9" y="-24.45" font-size="1" text-anchor="middle"></text>
-<circle cx="12" cy="-21" r="0.3" fill="#e6a700"/>
-<circle cx="12" cy="-28.6" r="0.3" fill="#212529"/>
-<text class="ref" x="8.6" y="-24.4" font-size="1" text-anchor="end">C4 10 µF</text>
-<text class="ref" x="12.9" y="-26.6" font-size="1" text-anchor="start">C5</text>
-<text class="ref" x="12.9" y="-25.4" font-size="0.9" text-anchor="start">100 nF</text>
+<polyline class="w" points="-15.8,-28.5 -12,-28.5 -12,-24.6" stroke="#e6a700" stroke-width="1.7"/>
+<circle cx="-12" cy="-24.6" r="0.36" fill="#fff" stroke="#e6a700" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="-15.8,-26 -12.4,-26 -12.4,-24.6" stroke="#d6336c" stroke-width="1.7"/>
+<circle cx="-12.4" cy="-24.6" r="0.36" fill="#fff" stroke="#d6336c" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<rect x="-16.4" y="-21.5" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="-15.8" y="-21.9" font-size="0.85" text-anchor="middle">GND</text>
+<rect x="-16.4" y="-24.1" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="-15.8" y="-24.5" font-size="0.85" text-anchor="middle">DT</text>
+<rect x="-16.4" y="-26.6" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="-15.8" y="-27" font-size="0.85" text-anchor="middle">SCK</text>
+<rect x="-16.4" y="-29.1" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
+<text class="pl" x="-15.8" y="-29.5" font-size="0.85" text-anchor="middle">VCC</text>
+<polyline class="w" points="-15.8,-20.9 -17.6,-20.9" stroke="#212529" stroke-width="1.4"/>
+<polyline class="w" points="-15.8,-28.5 -17.6,-28.5" stroke="#e6a700" stroke-width="1.4"/>
+<polyline class="w" points="-17.6,-20.9 -17.6,-24.38" stroke="#212529" stroke-width="1.4"/>
+<polyline class="w" points="-17.6,-25.02 -17.6,-28.5" stroke="#212529" stroke-width="1.4"/>
+<line x1="-18.6" y1="-24.38" x2="-16.6" y2="-24.38" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+<line x1="-18.6" y1="-25.02" x2="-16.6" y2="-25.02" stroke="#212529" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+<text class="ref" x="-15.7" y="-24.35" font-size="1" text-anchor="middle"></text>
+<polyline points="-18.6,-24.7 -23,-25.4" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+<text class="ref" x="-23.2" y="-25.6" font-size="1" text-anchor="end">C4 10 µF ∥</text>
+<text class="ref" x="-23.2" y="-24.2" font-size="1" text-anchor="end">C5 100 nF</text>
+<text class="note" x="-23.2" y="-22.8" font-size="0.9" text-anchor="end">on the VCC/GND pads</text>
 <rect x="28.4" y="-6.6" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
 <text class="pl" x="29" y="-7" font-size="0.95" text-anchor="middle">GPIO3</text>
 <rect x="28.4" y="5.4" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
@@ -260,6 +261,9 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <circle class="hole" cx="-12.7" cy="-26.4" r="4"/>
 <circle cx="-20.8" cy="-31.5" r="1.6" fill="#212529"/>
 <text class="tag" x="-20.8" y="-31" font-size="1.35" text-anchor="middle">B</text>
+<circle class="hole" cx="12.7" cy="-26.4" r="4"/>
+<circle cx="20.8" cy="-31.5" r="1.6" fill="#212529"/>
+<text class="tag" x="20.8" y="-31" font-size="1.35" text-anchor="middle">C</text>
 <circle class="hole" cx="23" cy="-11.35" r="1.75"/>
 <circle cx="28.6" cy="-11.3" r="2.3" fill="#212529"/>
 <text class="tag" x="28.6" y="-10.8" font-size="1.35" text-anchor="middle">IMU</text>
@@ -317,30 +321,28 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <circle cx="-11.2" cy="-24.6" r="0.36" fill="#fff" stroke="#212529" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
 <polyline class="w" points="-11.6,-24.6 -11.6,-22.07 -14.8,-18.07 -14.8,-15.2 -17.8,-14 -24.8,-14 -24.8,2.31 -26.7,2.31" stroke="#ae3ec9" stroke-width="1.7"/>
 <circle cx="-11.6" cy="-24.6" r="0.36" fill="#fff" stroke="#ae3ec9" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-12,-24.6 -12,-22.21 -15.2,-18.21 -15.2,-15.2 -18.4,-13.6 -25.4,-13.6 -25.4,-5.31 -26.7,-5.31" stroke="#d6336c" stroke-width="1.7"/>
-<circle cx="-12" cy="-24.6" r="0.36" fill="#fff" stroke="#d6336c" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-12.4,-24.6 -12.4,-22.351 -15.6,-18.351 -15.6,-15.2 -13.6,-13.9" stroke="#e6a700" stroke-width="1.7"/>
-<circle cx="-12.4" cy="-24.6" r="0.36" fill="#fff" stroke="#e6a700" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="-12,-24.6 -12,-22.21 -15.2,-18.21 -15.2,-15.2 -13.6,-13.9" stroke="#e6a700" stroke-width="1.7"/>
+<circle cx="-12" cy="-24.6" r="0.36" fill="#fff" stroke="#e6a700" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="-12.4,-24.6 -12.4,-22.351 -15.6,-18.351 -15.6,-15.2 -18.4,-13.6 -25.4,-13.6 -25.4,-5.31 -26.7,-5.31" stroke="#d6336c" stroke-width="1.7"/>
+<circle cx="-12.4" cy="-24.6" r="0.36" fill="#fff" stroke="#d6336c" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
 <polyline class="w" points="-13.6,-13.9 -14.4,-12.6 -14.4,2.31 -11.3,2.31" stroke="#e6a700" stroke-width="2.0"/>
 <polyline class="w" points="-16.2,-13.9 -15,-12.6 -15,4.85 -11.3,4.85" stroke="#212529" stroke-width="2.0"/>
 <circle cx="-16.2" cy="-13.9" r="0.75" fill="#fff" stroke="#212529" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
 <polyline points="-16.9,-13.5 -23,-18.4" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
 <text class="ref" x="-23.2" y="-18.5" font-size="1" text-anchor="end">S1 GND splice (switch, HX711)</text>
-<polyline class="w" points="-6.35,-15.43 -9.23,-16.6 -9.23,-27.348 -10.6,-30.789 -14.8,-29.8" stroke="#e03131" stroke-width="1.7"/>
-<circle cx="-14.8" cy="-29.8" r="0.36" fill="#fff" stroke="#e03131" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-6.35,-15.01 -8.81,-16.6 -8.81,-27.516 -10.6,-30.663 -15.6,-28.6" stroke="#000000" stroke-width="1.7"/>
-<circle cx="-15.6" cy="-28.6" r="0.36" fill="#fff" stroke="#000000" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-6.35,-14.59 -8.39,-16.6 -8.39,-27.684 -10.6,-30.537 -16.3,-27" stroke="#495057" stroke-width="3.3"/>
-<polyline class="w" points="-6.35,-14.59 -8.39,-16.6 -8.39,-27.684 -10.6,-30.537 -16.3,-27" stroke="#f1f3f5" stroke-width="1.7"/>
-<circle cx="-16.3" cy="-27" r="0.36" fill="#fff" stroke="#495057" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<polyline class="w" points="-6.35,-14.17 -7.97,-16.6 -7.97,-27.852 -10.6,-30.411 -16.6,-25.8" stroke="#37b24d" stroke-width="1.7"/>
-<circle cx="-16.6" cy="-25.8" r="0.36" fill="#fff" stroke="#37b24d" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<path d="M -10.7 -16 C -6.6 -16.6 -6.6 -19.4 -10.7 -20" fill="none" stroke="#5c940d" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
-<polyline points="-7.9,-18 7.6,11.6 8.6,11.6" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
-<text class="ref" x="9" y="11.6" font-size="0.95" text-anchor="start">micro tie ≤ 2.0 through the 2 × Ø2.2</text>
-<text class="ref" x="9" y="12.9" font-size="0.95" text-anchor="start">anchor, around the cable (fixed side)</text>
-<polyline points="-6,-14.6 7.6,14.6 8.6,14.6" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
-<text class="note" x="9" y="14.6" font-size="0.95" text-anchor="start">load-cell cable exit assumed (O2)</text>
+<polyline class="w" points="6.35,-14.17 10.4,-16.6 10.4,-23 13.4,-23" stroke="#e03131" stroke-width="1.7"/>
+<circle cx="13.4" cy="-23" r="0.36" fill="#fff" stroke="#e03131" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="6.35,-14.59 10,-16.6 10,-23.4 14.2,-23.4" stroke="#000000" stroke-width="1.7"/>
+<circle cx="14.2" cy="-23.4" r="0.36" fill="#fff" stroke="#000000" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="6.35,-15.01 9.6,-16.6 9.6,-24 15,-24" stroke="#495057" stroke-width="3.3"/>
+<polyline class="w" points="6.35,-15.01 9.6,-16.6 9.6,-24 15,-24" stroke="#f1f3f5" stroke-width="1.7"/>
+<circle cx="15" cy="-24" r="0.36" fill="#fff" stroke="#495057" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline class="w" points="6.35,-15.43 9.2,-16.6 9.2,-26 14.8,-26" stroke="#37b24d" stroke-width="1.7"/>
+<circle cx="14.8" cy="-26" r="0.36" fill="#fff" stroke="#37b24d" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+<polyline points="6.8,-14.6 7.6,11.6 8.6,11.6" fill="none" stroke="#868e96" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+<text class="ref" x="9" y="11.6" font-size="0.95" text-anchor="start">load-cell cable exits the +X face (on the part);</text>
+<text class="ref" x="9" y="12.9" font-size="0.95" text-anchor="start">tape it to the floor before hole C (tie anchor is at −X)</text>
+<text class="note" x="9" y="14.6" font-size="0.95" text-anchor="start">4 load-cell wires down hole C</text>
 <text class="note" x="9" y="15.9" font-size="0.95" text-anchor="start">twist A+/A− and E+/E− pairs</text>
 <polyline class="w" points="-13.8,16.4 -13.8,13.2 -11.3,10.9 -11.3,7.39" stroke="#e8590c" stroke-width="2.0"/>
 <polyline class="w" points="-11.4,15.6 -9,13 -9,4.85 -11.3,4.85" stroke="#212529" stroke-width="2.0"/>
@@ -404,7 +406,7 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 </g>
 <text x="60" y="48" font-size="26" text-anchor="start" fill="#212529" font-weight="600">SmartBottle Tier 0 (rev Z): harness on the CAD v4.4 plans</text>
 <text x="60" y="76" font-size="14.5" text-anchor="start" fill="#495057">Every wire, resistor and capacitor, drawn to scale on the two levels. Seen from above: model X → right, model Z ↓, Y toward you. Hole letters match on both plans; ○ = the wire passes through that opening.</text>
-<text x="60" y="98" font-size="13" text-anchor="start" fill="#868e96">Sources: electronics/schematics.md §1, §3.1.0, §3.3–3.7 · mechanical/v4_design_review.md §14 · scripts/build_smartbottle_v4_4.py. Generated by make_rev_z_harness_plan.py (2026-11-26).</text>
+<text x="60" y="98" font-size="13" text-anchor="start" fill="#868e96">Sources: electronics/schematics.md §1, §3.1.0, §3.3–3.7 · mechanical/v4_design_review.md §14 · scripts/build_smartbottle_v4_4.py + hole C (user, 2026-11-30). Generated by make_rev_z_harness_plan.py.</text>
 <text x="520" y="140" font-size="19" text-anchor="middle" fill="#212529" font-weight="600">Level 1 · Part 5 baseplate (Y 0–14)</text>
 <text x="520" y="162" font-size="13.5" text-anchor="middle" fill="#495057">battery · TP4056 · HX711 · tare switch · ring feed</text>
 <text x="1340" y="140" font-size="19" text-anchor="middle" fill="#212529" font-weight="600">Level 2 · Part 4 mid-chassis floor (Y 14–16)</text>
@@ -467,9 +469,9 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="60" y="1289" font-size="13.2" text-anchor="start" fill="#212529">A  Ø6 (−12, 18)</text>
 <text x="260" y="1289" font-size="13.2" text-anchor="start" fill="#212529">OUT+ → 5V · OUT− → GND · OUT+ → ring VDD · OUT− → ring GND · IN+ → VIN_DET (5)</text>
 <text x="60" y="1310" font-size="13.2" text-anchor="start" fill="#212529">B  Ø8 (−12.7, −26.4)</text>
-<text x="260" y="1310" font-size="13.2" text-anchor="start" fill="#212529">−Z side: load cell E+, E−, A−, A+ (4)</text>
-<text x="60" y="1331" font-size="13.2" text-anchor="start" fill="#212529"></text>
-<text x="260" y="1331" font-size="13.2" text-anchor="start" fill="#212529">+Z side: HX711 VCC, GND, DOUT, SCK · tare GPIO3, GND (6)</text>
+<text x="260" y="1310" font-size="13.2" text-anchor="start" fill="#212529">HX711 VCC, GND, DOUT, SCK · tare GPIO3, GND (6)</text>
+<text x="60" y="1331" font-size="13.2" text-anchor="start" fill="#212529">C  Ø8 (12.7, −26.4)</text>
+<text x="260" y="1331" font-size="13.2" text-anchor="start" fill="#212529">load cell E+, E−, A−, A+ (4), straight to the HX711 analog end (2026-11-30)</text>
 <text x="60" y="1352" font-size="13.2" text-anchor="start" fill="#212529">Part 4 floor, under cell</text>
 <text x="260" y="1352" font-size="13.2" text-anchor="start" fill="#212529">IMU VCC, GND, SDA, SCL, INT (5) straight to the ESP32, taped flat (≈ 5 mm below the cell)</text>
 <text x="60" y="1373" font-size="13.2" text-anchor="start" fill="#212529">IMU  Ø3.5 (23, −11.35)</text>
@@ -480,8 +482,8 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="260" y="1415" font-size="13.2" text-anchor="start" fill="#212529">ring VDD, GND, DIN down to the ring pads (3); C2/C3 sit under it in Part 5</text>
 <text x="60" y="1436" font-size="13.2" text-anchor="start" fill="#212529">Battery channel +Z</text>
 <text x="260" y="1436" font-size="13.2" text-anchor="start" fill="#212529">cell B+, B− to the TP4056 (2)</text>
-<text x="60" y="1457" font-size="13.2" text-anchor="start" fill="#212529">Tie anchor 2 × Ø2.2</text>
-<text x="260" y="1457" font-size="13.2" text-anchor="start" fill="#212529">micro tie ≤ 2.0 mm around the load-cell cable (no wires through)</text>
+<text x="60" y="1457" font-size="13.2" text-anchor="start" fill="#212529">Tie anchor 2 × Ø2.2 (−X)</text>
+<text x="260" y="1457" font-size="13.2" text-anchor="start" fill="#212529">not on the load-cell route any more (cable exits +X); spare</text>
 <text x="940" y="1242" font-size="16" text-anchor="start" fill="#212529" font-weight="600">Passive parts (all from the kit)</text>
 <text x="940" y="1268" font-size="12.5" text-anchor="start" fill="#495057" font-weight="600">Ref</text>
 <text x="1020" y="1268" font-size="12.5" text-anchor="start" fill="#495057" font-weight="600">Value</text>
@@ -580,10 +582,10 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="716" y="1691" font-size="11.5" text-anchor="start" fill="#212529" font-weight="600">C1 100 nF</text>
 <text x="700" y="1714" font-size="12.5" text-anchor="middle" fill="#212529" font-weight="600">GND</text>
 <text x="940" y="1492" font-size="16" text-anchor="start" fill="#212529" font-weight="600">Check before soldering</text>
-<text x="940" y="1522" font-size="13.2" text-anchor="start" fill="#343a40">• Flash with the battery unplugged (backfeed, §3.2) until B0.6 clears it.</text>
+<text x="940" y="1522" font-size="13.2" text-anchor="start" fill="#343a40">• Flash with the battery switch OFF (backfeed, §3.2); charge only with it ON.</text>
 <text x="940" y="1543" font-size="13.2" text-anchor="start" fill="#343a40">• Never tie cell B− to GND: it bypasses the cell protection.</text>
-<text x="940" y="1564" font-size="13.2" text-anchor="start" fill="#343a40">• Twist A+/A− as one pair and E+/E− as another; the digital bundle</text>
-<text x="940" y="1585" font-size="13.2" text-anchor="start" fill="#343a40">   crosses the analog pair only at 90° and keeps to the +Z side of hole B.</text>
+<text x="940" y="1564" font-size="13.2" text-anchor="start" fill="#343a40">• Twist A+/A− as one pair and E+/E− as another. Analog (hole C, +X)</text>
+<text x="940" y="1585" font-size="13.2" text-anchor="start" fill="#343a40">   and digital (hole B, −X) are now on opposite ends of the HX711.</text>
 <text x="940" y="1606" font-size="13.2" text-anchor="start" fill="#343a40">• Load-cell leads ≤ 80 mm, uncoiled; solder (no Dupont) at the HX711.</text>
 <text x="940" y="1627" font-size="13.2" text-anchor="start" fill="#343a40">• S1 joins the switch + HX711 GND by the SuperMini; S3 puts the IMU GND</text>
 <text x="940" y="1648" font-size="13.2" text-anchor="start" fill="#343a40">   on the SuperMini GND lead. The 3V3 pad takes the HX711 + IMU VCC.</text>
@@ -592,7 +594,7 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="940" y="1711" font-size="13.2" text-anchor="start" fill="#343a40">• HX711 GND returns up hole B to S1 at the SuperMini (decided 2026-11-26,</text>
 <text x="940" y="1732" font-size="13.2" text-anchor="start" fill="#343a40">   §3.4); if B9 shows noise, add a separate lead to OUT− in Part 5.</text>
 <text x="940" y="1753" font-size="13.2" text-anchor="start" fill="#343a40">• Assumed, not measured: module pad layouts, SuperMini USB toward +Z,</text>
-<text x="940" y="1774" font-size="13.2" text-anchor="start" fill="#343a40">   GY-521 header on its −Z edge, cell lead end, ring pad position,</text>
-<text x="940" y="1795" font-size="13.2" text-anchor="start" fill="#343a40">   load-cell cable exit. If a real layout differs, keep the opening</text>
+<text x="940" y="1774" font-size="13.2" text-anchor="start" fill="#343a40">   GY-521 header on its −Z edge, cell lead end, ring pad position.</text>
+<text x="940" y="1795" font-size="13.2" text-anchor="start" fill="#343a40">   If a real layout differs, keep the opening</text>
 <text x="940" y="1816" font-size="13.2" text-anchor="start" fill="#343a40">   assignments and re-route locally.</text>
 </svg>
