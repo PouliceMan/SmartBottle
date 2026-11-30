@@ -368,7 +368,7 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <circle cx="-33" cy="-1.6" r="0.36" fill="#fff" stroke="#3b5bdb" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
 <circle cx="-33" cy="0" r="0.36" fill="#fff" stroke="#e8590c" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
 <circle cx="-33" cy="1.6" r="0.36" fill="#fff" stroke="#212529" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-<text class="t" x="-22" y="13.6" font-size="1.05" text-anchor="middle" font-weight="600">R1–R10, C1</text>
+<text class="t" x="-22" y="13.6" font-size="1.05" text-anchor="middle" font-weight="600">R1–R6, C1</text>
 <text class="note" x="-22" y="15" font-size="0.9" text-anchor="middle">heat-shrunk (detail ①)</text>
 <rect x="-11.9" y="6.79" width="1.2" height="1.2" fill="#fab005" stroke="#5f3dc4" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
 <text class="pl" x="-12.3" y="7.77" font-size="0.95" text-anchor="end">5V</text>
@@ -495,12 +495,12 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="940" y="1310" font-size="13.2" text-anchor="start" fill="#212529">R3, R4</text>
 <text x="1020" y="1310" font-size="13.2" text-anchor="start" fill="#212529">2 × 10 kΩ</text>
 <text x="1160" y="1310" font-size="13.2" text-anchor="start" fill="#212529">VIN_DET bottom: GPIO20 node → GND</text>
-<text x="940" y="1331" font-size="13.2" text-anchor="start" fill="#212529">R5–R7</text>
-<text x="1020" y="1331" font-size="13.2" text-anchor="start" fill="#212529">3 × 10 kΩ</text>
+<text x="940" y="1331" font-size="13.2" text-anchor="start" fill="#212529">R5</text>
+<text x="1020" y="1331" font-size="13.2" text-anchor="start" fill="#212529">10 kΩ</text>
 <text x="1160" y="1331" font-size="13.2" text-anchor="start" fill="#212529">VBAT top: SYS → GPIO1 node</text>
-<text x="940" y="1352" font-size="13.2" text-anchor="start" fill="#212529">R8–R10</text>
-<text x="1020" y="1352" font-size="13.2" text-anchor="start" fill="#212529">3 × 10 kΩ</text>
-<text x="1160" y="1352" font-size="13.2" text-anchor="start" fill="#212529">VBAT bottom: GPIO1 node → GND</text>
+<text x="940" y="1352" font-size="13.2" text-anchor="start" fill="#212529">R6</text>
+<text x="1020" y="1352" font-size="13.2" text-anchor="start" fill="#212529">10 kΩ</text>
+<text x="1160" y="1352" font-size="13.2" text-anchor="start" fill="#212529">VBAT bottom: GPIO1 node → GND (R7–R10 deleted 2026-11-30)</text>
 <text x="940" y="1373" font-size="13.2" text-anchor="start" fill="#212529">C1</text>
 <text x="1020" y="1373" font-size="13.2" text-anchor="start" fill="#212529">100 nF</text>
 <text x="1160" y="1373" font-size="13.2" text-anchor="start" fill="#212529">GPIO1 node → GND (at the divider)</text>
@@ -516,7 +516,7 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="940" y="1457" font-size="13.2" text-anchor="start" fill="#212529">C6</text>
 <text x="1020" y="1457" font-size="13.2" text-anchor="start" fill="#212529">100 nF</text>
 <text x="1160" y="1457" font-size="13.2" text-anchor="start" fill="#212529">across A+/A− at the HX711 pads (input filter)</text>
-<text x="60" y="1492" font-size="16" text-anchor="start" fill="#212529" font-weight="600">① Divider detail (lies heat-shrunk in the zone X −28…−16, Z 10.6–15.8 on Part 4)</text>
+<text x="60" y="1492" font-size="16" text-anchor="start" fill="#212529" font-weight="600">① Divider detail: two sealed 3-lead modules in the zone X −28…−16, Z 10.6–15.8 on Part 4</text>
 <text x="60" y="1549" font-size="13.5" text-anchor="start" fill="#c92a2a" font-weight="600">IN+ (USB 5 V)</text>
 <line x1="170" y1="1544" x2="200" y2="1544" stroke="#c92a2a" stroke-width="2.4"/>
 <rect x="200" y="1537" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
@@ -546,41 +546,25 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="222" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R5</text>
 <text x="222" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
 <line x1="244" y1="1636" x2="260" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<rect x="260" y="1629" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
-<text x="282" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R6</text>
-<text x="282" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
-<line x1="304" y1="1636" x2="320" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<rect x="320" y="1629" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
-<text x="342" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R7</text>
-<text x="342" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
-<line x1="364" y1="1636" x2="380" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<line x1="364" y1="1636" x2="400" y2="1636" stroke="#087f5b" stroke-width="2.4"/>
-<circle cx="400" cy="1636" r="4" fill="#087f5b"/>
-<line x1="400" y1="1636" x2="420" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<rect x="420" y="1629" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
-<text x="442" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R8</text>
-<text x="442" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
-<line x1="464" y1="1636" x2="480" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<rect x="480" y="1629" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
-<text x="502" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R9</text>
-<text x="502" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
-<line x1="524" y1="1636" x2="540" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<rect x="540" y="1629" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
-<text x="562" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R10</text>
-<text x="562" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
-<line x1="584" y1="1636" x2="600" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<line x1="584" y1="1636" x2="610" y2="1636" stroke="#212529" stroke-width="2.4"/>
-<text x="616" y="1641" font-size="13.5" text-anchor="start" fill="#212529" font-weight="600">GND</text>
-<line x1="400" y1="1636" x2="400" y2="1702" stroke="#087f5b" stroke-width="2.4"/>
-<text x="408" y="1708" font-size="12.5" text-anchor="start" fill="#212529">→ GPIO1  (VBAT ÷ 2, 15 kΩ source)</text>
-<circle cx="400" cy="1676" r="4" fill="#087f5b"/>
-<line x1="400" y1="1676" x2="700" y2="1676" stroke="#087f5b" stroke-width="2"/>
-<line x1="700" y1="1676" x2="700" y2="1684" stroke="#212529" stroke-width="1.6"/>
-<line x1="690" y1="1684" x2="710" y2="1684" stroke="#212529" stroke-width="2.6"/>
-<line x1="690" y1="1690" x2="710" y2="1690" stroke="#212529" stroke-width="2.6"/>
-<line x1="700" y1="1690" x2="700" y2="1698" stroke="#212529" stroke-width="1.6"/>
-<text x="716" y="1691" font-size="11.5" text-anchor="start" fill="#212529" font-weight="600">C1 100 nF</text>
-<text x="700" y="1714" font-size="12.5" text-anchor="middle" fill="#212529" font-weight="600">GND</text>
+<line x1="244" y1="1636" x2="280" y2="1636" stroke="#087f5b" stroke-width="2.4"/>
+<circle cx="280" cy="1636" r="4" fill="#087f5b"/>
+<line x1="280" y1="1636" x2="300" y2="1636" stroke="#212529" stroke-width="2.4"/>
+<rect x="300" y="1629" width="44" height="14" fill="#fff" stroke="#212529" stroke-width="1.5"/>
+<text x="322" y="1624" font-size="11.5" text-anchor="middle" fill="#212529" font-weight="600">R6</text>
+<text x="322" y="1660" font-size="11" text-anchor="middle" fill="#495057">10 kΩ</text>
+<line x1="344" y1="1636" x2="360" y2="1636" stroke="#212529" stroke-width="2.4"/>
+<line x1="344" y1="1636" x2="370" y2="1636" stroke="#212529" stroke-width="2.4"/>
+<text x="376" y="1641" font-size="13.5" text-anchor="start" fill="#212529" font-weight="600">GND</text>
+<line x1="280" y1="1636" x2="280" y2="1702" stroke="#087f5b" stroke-width="2.4"/>
+<text x="288" y="1708" font-size="12.5" text-anchor="start" fill="#212529">→ GPIO1  (VBAT ÷ 2, 5 kΩ source)</text>
+<circle cx="280" cy="1676" r="4" fill="#087f5b"/>
+<line x1="280" y1="1676" x2="530" y2="1676" stroke="#087f5b" stroke-width="2"/>
+<line x1="530" y1="1676" x2="530" y2="1684" stroke="#212529" stroke-width="1.6"/>
+<line x1="520" y1="1684" x2="540" y2="1684" stroke="#212529" stroke-width="2.6"/>
+<line x1="520" y1="1690" x2="540" y2="1690" stroke="#212529" stroke-width="2.6"/>
+<line x1="530" y1="1690" x2="530" y2="1698" stroke="#212529" stroke-width="1.6"/>
+<text x="546" y="1691" font-size="11.5" text-anchor="start" fill="#212529" font-weight="600">C1 100 nF</text>
+<text x="530" y="1714" font-size="12.5" text-anchor="middle" fill="#212529" font-weight="600">GND</text>
 <text x="940" y="1492" font-size="16" text-anchor="start" fill="#212529" font-weight="600">Check before soldering</text>
 <text x="940" y="1522" font-size="13.2" text-anchor="start" fill="#343a40">• Flash with the battery switch OFF (backfeed, §3.2); charge only with it ON.</text>
 <text x="940" y="1543" font-size="13.2" text-anchor="start" fill="#343a40">• Never tie cell B− to GND: it bypasses the cell protection.</text>

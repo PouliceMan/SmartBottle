@@ -46,7 +46,7 @@ non-flammable surface. **Flash the SuperMini only with the battery switch OFF (o
 | 11 | B9 | Integration and drift | The key test |
 | [Tier 2] | B2b, B6.4, B8.2–3 Qi | Power path, ring switch, Qi charging | Needs O38 parts |
 
-**Dividers on the bench:** SYS sense divider 2 × 10 kΩ (≈ 190 µA at 3.8 V; product Tier 0: 3 + 3 × 10 kΩ ≈ 65 µA). Disconnect or
+**Dividers on the bench:** SYS sense divider 2 × 10 kΩ (≈ 190 µA at 3.8 V; same as the product Tier 0 divider since 2026-11-30). Disconnect or
 subtract it before any sleep-current measurement.
 
 ---

@@ -32,7 +32,7 @@ Rev C (electronics, 2026-10-17). Implemented in firmware 2026-10-19, including G
 | GPIO | Function | Status |
 |---|---|---|
 | 0 | MPU-6050 INT (motion wake) | design |
-| 1 | Battery divider on SYS (ADC); valid only when VIN_DET is LOW. **Tier 0 (rev Z):** kit divider 3 + 3 × 10 kΩ, SYS = VBAT | design |
+| 1 | Battery divider on SYS (ADC); valid only when VIN_DET is LOW. **Tier 0 (rev Z):** kit divider 10 k + 10 kΩ (2026-11-30), SYS = VBAT | design |
 | 3 | Tare button (active LOW) | design |
 | 4 / 5 | I²C SDA / SCL (MPU-6050 0x68 only) | design |
 | 6 | WS2812B DIN via 330 Ω, **no level shifter**: the ring runs from VBAT 3.0–4.2 V, so 3.3 V logic meets V_IH | design |

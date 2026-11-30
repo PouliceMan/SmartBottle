@@ -5,7 +5,7 @@
 ## Current state
 - **Tier 0 (by 2026-12-01) = rev Z, zero purchase** (`schematics.md` §3.1.0): system on TP4056 OUT+ (SYS = VBAT ≤ 4.2 V),
   no power path, ring always on SYS with firmware all-off, VIN_DET divider (1 k + 10 k / 2 × 10 k) from the TP4056 IN+ point,
-  SYS divider 3 + 3 × 10 kΩ on GPIO1, GPIO21 unconnected (reserved). USB-C charging only. All parts in hand.
+  SYS divider 10 k + 10 kΩ on GPIO1 (2026-11-30), GPIO21 unconnected (reserved). USB-C charging only. All parts in hand.
 - **Charging: stock 1 A** (R_PROG 1.2 kΩ, no swap), termination 100 mA, ≈ 1.3 h, charger ≥ 2 A. First charge supervised,
   stop at cell ≥ 42 °C. Qi charging = Tier 2 (RX and D1 overloaded at ≈ 1.1 A).
 - Thermal at 1 A on USB-C: TP4056 0.8–1.45 W (peak at the start of CC), base total ≈ 1.1–1.95 W, ΔT_air ≈ 6–16 K (assumed).

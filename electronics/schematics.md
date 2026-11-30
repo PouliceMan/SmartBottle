@@ -23,7 +23,7 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | GPIO | Function | Dir | Circuit | Notes |
 |---|---|---|---|---|
 | **0** | MPU-6050 INT (motion wake) | in | GY-521 INT pin direct | ADC1_CH0, deep-sleep-wake capable (GPIO0–5). INT push-pull, active HIGH by default |
-| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (no 100 kΩ in hand):** 3 × 10 kΩ in series top + 3 × 10 kΩ bottom (≈ 65 µA at 3.9 V). Bench: 2 × 10 kΩ |
+| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (decided 2026-11-30):** R5 10 kΩ top + R6 10 kΩ bottom (≈ 0.2 mA at 3.9 V, 5 kΩ source; drain only while the battery switch is ON). Same on the bench |
 | **2** | *spare — do not load* | — | leave unconnected | **Strapping pin** (keep HIGH at reset) |
 | **3** | Button (short = progress, long = tare) | in | switch to GND, internal pull-up | Active LOW. Deep-sleep-wake capable. Debounce ≥ 30 ms |
 | **4** | I²C SDA | i/o | GY-521 SDA (4.7 kΩ pull-up on GY-521, `assumed`) | MPU-6050 at 0x68 is the only I²C device |
@@ -86,7 +86,7 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 | WS2812B ring, capped animation | SYS | 30–60 mA | **≤ 150 mA** (firmware cap) | assumed |
 | WS2812B full white, uncapped | SYS | — | ≈ 1.44 A | rule of thumb — never allowed |
 | SYS divider, Tier 2 (2 × 100 kΩ) | SYS | 21 µA | — | Ohm's law |
-| SYS divider, Tier 0 (3 + 3 × 10 kΩ) | SYS | ≈ 65 µA at 3.9 V | — | Ohm's law |
+| SYS divider, Tier 0 (10 k + 10 kΩ, 2026-11-30) | SYS | ≈ 0.2 mA at 3.9 V (≈ 0.4 % of the 43–62 mA run load; 0 with the switch OFF) | — | Ohm's law |
 | VIN_DET divider (only while USB-C is plugged in) | IN+ | ≈ 0.16 mA at 5 V | — | Ohm's law (31 kΩ) |
 
 ### 2.3 WS2812B brightness cap (firmware requirement)
@@ -155,7 +155,7 @@ MCU 20–25 mA + HX711 + bridge ≈ 4.8 mA (if sampled continuously) + GY-521 �
 TW102050 ── B+ / B− ────────────────────────────┤
                                                 │ OUT+ = SYS (= VBAT, ≤ 4.2 V) ──┬── SuperMini 5V pin (LDO → 3V3 → HX711, GY-521)
                                                 │                                ├── ring VDD (470 µF + 100 nF at the ring feed)
-                                                │                                └── 3 × 10 kΩ ── GPIO1 ── 3 × 10 kΩ ── GND (+100 nF)
+                                                │                                └── 10 kΩ ── GPIO1 ── 10 kΩ ── GND (+100 nF)
                                                 └ OUT− = star ground (ring and SuperMini return separately; HX711 via SuperMini, §3.4)
 GPIO6 ── 330 Ω ── ring DIN · GPIO21 not connected (reserved) · Qi RX not wired in (Tier 2)
 ```
@@ -337,6 +337,12 @@ Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and 
 | LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
 
 - **No divider tray:** the VIN_DET and SYS dividers stay in-line in the harness, heat-shrunk, near the SuperMini (§14.2).
+- **Divider modules (2026-11-30):** each divider is a sealed in-line stick with 3 leads (supply, tap, GND): VIN_DET = R1–R4
+  (≈ 40 mm), VBAT = R5 + R6 + C1 (≈ 15 mm). Tap lead ≤ 20 mm to the GPIO, C1 at the tap end. Check the ratio with a meter
+  and run the B3 ADC calibration **before** sealing; clear heat-shrink first, epoxy only after B3 passes.
+- **Why 10 k + 10 k for VBAT (2026-11-30, supersedes 3 + 3 × 10 kΩ):** only the ratio (÷ 2) matters to the firmware. The
+  battery switch removed the storage-drain reason for high values; 0.2 mA while running is negligible, and 5 kΩ source
+  impedance keeps pin-leakage error small (at 100 k + 100 k it would be leakage × 50 kΩ). Two parts instead of six.
 - **Not verified:** the pad order on our module's silkscreen. The rule assumes the usual layout (analog pins on one short edge,
   digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole C" and re-route the digital side.
 - **Cable rule 3 vs the tie anchor:** the anchor is at Z −16/−20, beside the M5 block (Z −20). It meets "≤ 10 mm from the cable
