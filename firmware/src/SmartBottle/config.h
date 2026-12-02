@@ -185,7 +185,7 @@ constexpr uint32_t REMINDER_SHOW_MS      = 4000;   // amber breathing
 // ============================================================================
 // 8. POWER (interfaces.md 3, schematics.md 2-3)
 // ============================================================================
-constexpr float    VBAT_DIVIDER_RATIO    = 2.0f;   // 100k / 100k
+constexpr float    VBAT_DIVIDER_RATIO    = 2.0f;   // equal pair: Tier 0 10k / 10k, Tier 2 100k / 100k
 constexpr uint32_t VBAT_CHECK_MS         = 1000;
 constexpr uint16_t VBAT_SENSE_MIN_MV     = 2500;   // below: divider not connected (bench) -> no power gating
 constexpr uint16_t VBAT_EXTERNAL_MV      = 4400;   // above any LiPo voltage -> USB bench supply on the 5V pin

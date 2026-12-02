@@ -104,7 +104,7 @@ Not in the design: 0.96" OLED, piezo buzzer, CdS LDR, 1027 ERM motor (dropped 20
 | Part | Use | Tag |
 |---|---|---|
 | 12 × 12 mm tactile switch + cap | Button (GPIO3), also in the product (user 2026-11-03; Part 5 pocket to be enlarged) | lab kit inventory |
-| Resistors 220 Ω / 330 Ω / 1 kΩ / 10 kΩ | DIN series (330); VIN_DET divider (1 k + 3 × 10 k); Tier 0 SYS divider (3 + 3 × 10 k; bench 2 × 10 k); termination test load (2 × 220 Ω parallel); Tier 2 power-path R_PD (1 k) | lab kit inventory |
+| Resistors 220 Ω / 330 Ω / 1 kΩ / 10 kΩ | DIN series (330); VIN_DET divider (5 × 10 k: 20 k / 30 k); Tier 0 SYS divider (10 k + 10 k); termination test load (2 × 220 Ω parallel); Tier 2 power-path R_PD (1 k) | lab kit inventory |
 | 100 nF / 10 µF / 470 µF capacitors | ring feed (470 µF + 100 nF), HX711 decoupling (10 µF + 100 nF), HX711 input filter, GPIO1 filter | in hand (2026-11-03) |
 | MB-102 breadboards, jumpers | Stage 2 bench | lab kit inventory |
 | 1602 I²C LCD | Optional bench debug display only (not in product) | lab kit inventory |
@@ -112,7 +112,7 @@ Not in the design: 0.96" OLED, piezo buzzer, CdS LDR, 1027 ERM motor (dropped 20
 ## 8. Tier 2 parts (NOT in hand; Tier 0 rev Z needs none of them, decided 2026-11-03)
 | Part | Use | Needed for Stage 2? |
 |---|---|---|
-| 100 kΩ × 2 | Low-current SYS divider (Tier 0 uses 3 + 3 × 10 kΩ) | Tier 2 |
+| 100 kΩ × 2 | Low-current SYS divider (Tier 0 uses 10 k + 10 kΩ) | Tier 2 |
 | 1N5819 Schottky × 2 (D1 needs ≥ 2 A if charging stays at 1 A) | D1 Qi/USB OR-ing, D2 power-path load diode | Tier 2 |
 | P-MOSFET AO3401A-class (SOT-23) × 1–2 | Q1 power path; Q2 ring switch (option B/C) | Tier 2 |
 | N-MOSFET 2N7002-class | Q3 ring-switch level shift | Tier 2 |

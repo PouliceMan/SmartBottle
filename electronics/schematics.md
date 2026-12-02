@@ -23,7 +23,7 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | GPIO | Function | Dir | Circuit | Notes |
 |---|---|---|---|---|
 | **0** | MPU-6050 INT (motion wake) | in | GY-521 INT pin direct | ADC1_CH0, deep-sleep-wake capable (GPIO0–5). INT push-pull, active HIGH by default |
-| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (no 100 kΩ in hand):** 3 × 10 kΩ in series top + 3 × 10 kΩ bottom (≈ 65 µA at 3.9 V). Bench: 2 × 10 kΩ |
+| **1** | Battery sense (SYS rail) | analog in | SYS → 100 kΩ → GPIO1 → 100 kΩ → GND, 100 nF GPIO1→GND | ADC1_CH1, 11 dB atten. Valid as battery voltage **only when VIN_DET = LOW** (§3.1). **Tier 0 (decided 2026-11-30):** R6 10 kΩ top + R7 10 kΩ bottom (≈ 0.2 mA at 3.9 V, 5 kΩ source; drain only while the battery switch is ON). Same on the bench |
 | **2** | *spare — do not load* | — | leave unconnected | **Strapping pin** (keep HIGH at reset) |
 | **3** | Button (short = progress, long = tare) | in | switch to GND, internal pull-up | Active LOW. Deep-sleep-wake capable. Debounce ≥ 30 ms |
 | **4** | I²C SDA | i/o | GY-521 SDA (4.7 kΩ pull-up on GY-521, `assumed`) | MPU-6050 at 0x68 is the only I²C device |
@@ -31,7 +31,7 @@ Not in the design (decided): 0.96" OLED (2026-10-12), piezo buzzer (silent produ
 | **6** | WS2812B DIN | out | 330 Ω series resistor at the ring end | No level shifter (§3.3). Drive LOW before the ring is unpowered |
 | **7** | HX711 DOUT | in | direct | |
 | **10** | HX711 PD_SCK | out | direct | |
-| **20** | **VIN_DET** (external power present) | in | TP4056 IN+ → 1 kΩ + 10 kΩ → GPIO20 → 2 × 10 kΩ → GND | HIGH = Qi or USB-C present. Input at boot (UART0 RX), not strapping. New in rev C |
+| **20** | **VIN_DET** (external power present) | in | TP4056 IN+ → 2 × 10 kΩ → GPIO20 → 3 × 10 kΩ → GND (Tier 0, k = 0.600, 2026-11-30; rev C/Qi: 1 k + 10 k / 2 × 10 k, §3.1.1) | HIGH = Qi or USB-C present. Input at boot (UART0 RX), not strapping. New in rev C |
 | **21** | **RING_EN**: **Tier 0: unconnected, reserved.** Tier 2: ring switch §3.6 | out | Tier 2: 1 kΩ → N-FET gate, 10 kΩ gate→GND | HIGH = ring powered. UART0 TX toggles during ROM boot → ring power blips harmlessly (no data). Firmware: no-ring-switch build flag in Tier 0 |
 | 8 | Onboard blue LED (active LOW) | out | on SuperMini | **Strapping pin.** Status LED only; nothing external |
 | 9 | BOOT button | — | on SuperMini | **Strapping pin.** Do not use |
@@ -59,7 +59,7 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 - **GPIO18/19** are the native USB pins — using them breaks flashing and the serial monitor.
 - **ADC1 = GPIO0–4** (ADC2 unusable with radio on). 11 dB attenuation: usable to ≈ 2.5 V.
 - **Deep-sleep GPIO wake only on GPIO0–5** → button (3) and IMU INT (0). Light sleep (the chosen idle mode) can wake on any GPIO.
-- Absolute max input voltage VDD + 0.3 V ≈ 3.6 V (`datasheet`, verify table) → VIN_DET divider sized ≤ 3.42 V at 5.3 V in.
+- Absolute max input voltage VDD + 0.3 V ≈ 3.6 V (`datasheet`, verify table) → VIN_DET divider sized ≤ 3.3 V at 5.5 V in (Tier 0: k = 0.600 → 3.30 V nominal, 3.43 V at ±5 % worst case).
 
 ---
 
@@ -86,8 +86,8 @@ Why VIN_DET is digital and not read from the GPIO1 ADC: on Qi the SYS rail can b
 | WS2812B ring, capped animation | SYS | 30–60 mA | **≤ 150 mA** (firmware cap) | assumed |
 | WS2812B full white, uncapped | SYS | — | ≈ 1.44 A | rule of thumb — never allowed |
 | SYS divider, Tier 2 (2 × 100 kΩ) | SYS | 21 µA | — | Ohm's law |
-| SYS divider, Tier 0 (3 + 3 × 10 kΩ) | SYS | ≈ 65 µA at 3.9 V | — | Ohm's law |
-| VIN_DET divider (only while USB-C is plugged in) | IN+ | ≈ 0.16 mA at 5 V | — | Ohm's law (31 kΩ) |
+| SYS divider, Tier 0 (10 k + 10 kΩ, 2026-11-30) | SYS | ≈ 0.2 mA at 3.9 V (≈ 0.4 % of the 43–62 mA run load; 0 with the switch OFF) | — | Ohm's law |
+| VIN_DET divider (only while USB-C is plugged in) | IN+ | ≈ 0.1 mA at 5 V | — | Ohm's law (50 kΩ, Tier 0) |
 
 ### 2.3 WS2812B brightness cap (firmware requirement)
 - Hard cap: **total ring current ≤ 150 mA** (brightness ≤ 64/255 **and** a power limiter, e.g. FastLED
@@ -151,15 +151,15 @@ MCU 20–25 mA + HX711 + bridge ≈ 4.8 mA (if sampled continuously) + GY-521 �
 #### 3.1.0 Tier 0 — rev Z, zero purchase (decided 2026-11-03, build this)
 ```
                  USB-C (≥ 2 A wall charger) ── TP4056 "4056 V107" (stock 1 A, DW01A + FS8205A)
-                                                │ IN+ pad ── 1 kΩ + 10 kΩ ── GPIO20 (VIN_DET) ── 2 × 10 kΩ ── GND
+                                                │ IN+ pad ── 2 × 10 kΩ ── GPIO20 (VIN_DET) ── 3 × 10 kΩ ── GND
 TW102050 ── B+ / B− ────────────────────────────┤
                                                 │ OUT+ = SYS (= VBAT, ≤ 4.2 V) ──┬── SuperMini 5V pin (LDO → 3V3 → HX711, GY-521)
                                                 │                                ├── ring VDD (470 µF + 100 nF at the ring feed)
-                                                │                                └── 3 × 10 kΩ ── GPIO1 ── 3 × 10 kΩ ── GND (+100 nF)
-                                                └ OUT− = star ground (ring, SuperMini, HX711 returns separately)
+                                                │                                └── 10 kΩ ── GPIO1 ── 10 kΩ ── GND (+100 nF)
+                                                └ OUT− = star ground (ring and SuperMini return separately; HX711 via SuperMini, §3.4)
 GPIO6 ── 330 Ω ── ring DIN · GPIO21 not connected (reserved) · Qi RX not wired in (Tier 2)
 ```
-**Diagrams:** [block diagram](diagrams/rev_z_overview.svg) · [full wiring](diagrams/rev_z_full_wiring.svg) (PNG 2× renders alongside). If they ever disagree with this file, the text here wins.
+**Diagrams:** [block diagram](diagrams/rev_z_overview.svg) · [full wiring](diagrams/rev_z_full_wiring.svg) · [harness on the CAD v4.4 plans](diagrams/rev_z_harness_plan.svg) (every wire and passive on the Part 5 / Part 4 plans, with the opening each wire uses; generated by `diagrams/make_rev_z_harness_plan.py`) (PNG 2× renders alongside). If they ever disagree with this file, the text here wins.
 **Parts:** all in hand (DeviceMart order + kit resistors 330 Ω / 1 kΩ / 10 kΩ + 100 nF / 10 µF / 470 µF). No FET, no diode.
 **Assembly:** wires soldered to the TP4056 pads (B+, B−, OUT+, OUT−, and the IN+/VBUS pad or the USB-C VBUS test point for
 VIN_DET; identify at B0.4). No SMD parts are added or removed.
@@ -172,13 +172,15 @@ VIN_DET; identify at B0.4). No SMD parts are added or removed.
 - After termination the system runs from the cell. The cell falls to the ≈ 4.05 V recharge threshold, and the charger
   restarts. This **micro-cycling between ≈ 4.05 and 4.2 V while plugged in is accepted for the prototype** (few cycles).
 - SYS ≤ 4.2 V at all times → the 3.3 V WS2812B data meets V_IH = 0.7 × VDD even while charging (better than rev C).
-- VIN_DET still works (resistors only): 5.0–5.5 V on IN+ → 3.23–3.55 V on GPIO20 (≤ 3.6 V abs max, only 0.05 V margin
+- VIN_DET (resistors only, 20 k / 30 k since 2026-11-30): 4.75–5.5 V on IN+ → 2.85–3.30 V on GPIO20; ±5 % resistor worst
+  case 2.74 V (still ≥ V_IH 2.48 V) to 3.43 V (≤ 3.6 V abs max). The old 1 k + 10 k / 2 × 10 k gave 3.55 V nominal and
+  up to 3.67 V at worst-case tolerance, over the limit. (Old text: only 0.05 V margin
   at 5.5 V; do not use chargers above 5.5 V).
 - GPIO1 does **not** read the rest voltage while charging (it reads the CV voltage) → firmware shows "charging" and reads
   VBAT after unplugging, same as rev C.
 - **Lost vs rev C:** ≈ 8-day runtime (ring quiescent always on, §2.6), Qi charging, seamless supply handover (none needed).
 - **Backfeed (O14) is still a hazard:** if the SuperMini has a VBUS → 5V diode, laptop USB would push ≈ 4.7 V straight into
-  the cell through OUT+, bypassing the charger. **Rule: flash only with the battery unplugged** until B0.6 proves otherwise.
+  the cell through OUT+, bypassing the charger. **Rule: flash only with the battery switch OFF** until B0.6 proves otherwise.
 
 #### 3.1.1 Tier 2 — rev C power path with load sharing (O13) — **P-MOSFET + Schottky** (not built in Tier 0)
 Rev C was designed for 500 mA charging. **At the stock 1 A, the Qi input fails:** D1 would carry ≈ 1.1 A, above the 1N5819's
@@ -213,7 +215,7 @@ trigger at a cell voltage of ≈ 3.75 V and waste roughly half the capacity. The
 | D2 | 1N5819 (1 A, 40 V Schottky) | V_F ≈ 0.3 V at 0.1 A | `datasheet` typical curve — measure |
 | D1 | 1N5819 | Qi → IN+ OR-ing, blocks USB-C backfeed into Qi RX | carries charge + system current (≈ 0.6 A at 500 mA charging; ≈ 1.1 A at the stock 1 A = over its 1 A rating, Tier 2 blocker) |
 | R_PD | 1 kΩ (kit) | Gate pull-down; fast switchover (τ ≈ C_IN × 1 kΩ ≈ 10 ms, C_IN ≈ 10 µF `assumed`) | Costs 5 mA from VIN only while charging |
-| VIN_DET divider | 1 kΩ + 10 kΩ top / 2 × 10 kΩ bottom (all kit) | GPIO20: 2.84 V at 4.4 V in, 3.42 V at 5.3 V in | V_IH = 0.75 × 3.3 V = 2.48 V (`datasheet`, verify). Sim corners: 2.59 V (Qi 4.75 V, 0.25 Ω, worst diode, 350 mA burst; +0.12 V margin) to 3.55 V (USB-C 5.5 V; only 0.05 V under 3.6 V). Source impedance 7.1 kΩ limits clamp current if a charger overshoots |
+| VIN_DET divider (rev C / Qi only; Tier 0 uses 20 k / 30 k, whose k = 0.600 would put the 2.59 V Qi sim corner at ≈ 2.41 V < V_IH, so re-check before Tier 2) | 1 kΩ + 10 kΩ top / 2 × 10 kΩ bottom (all kit) | GPIO20: 2.84 V at 4.4 V in, 3.42 V at 5.3 V in | V_IH = 0.75 × 3.3 V = 2.48 V (`datasheet`, verify). Sim corners: 2.59 V (Qi 4.75 V, 0.25 Ω, worst diode, 350 mA burst; +0.12 V margin) to 3.55 V (USB-C 5.5 V; only 0.05 V under 3.6 V). Source impedance 7.1 kΩ limits clamp current if a charger overshoots |
 
 **Voltage drop and the 3.4 V cutoff:** I × R_DS(on), with R_DS(on) ≤ 0.1 Ω (conservative at V_GS ≈ −3.4 V):
 typical 50–110 mA → **5–11 mV**; worst burst 0.335 A radio + 0.15 A ring ≈ 0.5 A → **≈ 50 mV** for milliseconds.
@@ -241,7 +243,11 @@ cannot be read while VIN_DET = HIGH (SYS ≠ VBAT) → firmware shows "charging"
 Unverified whether the SuperMini has a diode between USB VBUS and its 5V pin. **Until B0.6 clears it, never connect
 SuperMini USB while SYS feeds the 5V pin.** In rev Z (Tier 0) SYS is wired to the cell through the protection FETs, so a
 VBUS diode would charge the cell directly from laptop USB without any charge control → **flash only with the battery
-unplugged** (unplug the B+ lead, or fit a 2-pin connector in the battery lead if one is in hand). LDO dropout (`assumed` ≈ 0.1 V at 100 mA) → 3V3 in regulation down to SYS ≈ 3.4 V.
+unplugged**, i.e. with the **battery switch OFF** (2026-11-30: SPST switch between the cell + and TP4056 B+, operable from
+outside Part 5). Switch OFF isolates the cell; a VBUS-diode backfeed then only reaches the TP4056 BAT pin and the system.
+**Charging needs the switch ON**: with it OFF and USB-C in, the TP4056 sees no cell and its output wanders (battery-absent
+hiccup), so the system may brown out or the ring flicker. Switch rating ≥ 1 A DC continuous (charge current; `assumed`
+requirement, check the part). The VBAT divider on SYS sits after the switch → zero drain when OFF. LDO dropout (`assumed` ≈ 0.1 V at 100 mA) → 3V3 in regulation down to SYS ≈ 3.4 V.
 
 ### 3.3 WS2812B data level — no level shifter
 - V_IH = 0.7 × VDD (`datasheet`). On battery SYS ≤ 4.2 V → V_IH ≤ 2.94 V < 3.3 V. **Direct drive works on battery.**
@@ -250,7 +256,14 @@ unplugged** (unplug the B+ lead, or fit a 2-pin connector in the battery lead if
 - 330 Ω series at ring DIN; 470 µF (≥ 6.3 V) + 100 nF on SYS at the ring feed (`assumed` lab bin).
 
 ### 3.4 Grounding
-- Star ground at the TP4056 OUT− pad: separate returns for (a) ring, (b) SuperMini, (c) HX711 + load cell.
+- Star ground at the TP4056 OUT− pad: separate returns for (a) ring and (b) SuperMini, both through hole A.
+- **HX711 + load cell return via the SuperMini (decided 2026-11-26, user):** HX711 GND goes up hole B with the digital
+  bundle to the S1 GND splice at the SuperMini GND pin, then home on the SuperMini return. This follows the §3.7 hole
+  table and replaces the earlier "separate HX711 return to OUT−". *Why acceptable:* the HX711 draws ≈ 1.5 mA
+  (`datasheet` class, verify), so the shared SuperMini return adds only microvolts of common offset; the bridge measurement is
+  ratiometric to the HX711's own excitation, and its differential input rejects common ground shifts. The ring's
+  current still has its own return. *Check at B9:* if the noise or zero drift tracks radio or ring activity, run a
+  separate HX711 GND lead to OUT− through the battery channels in Part 5.
 - AGND/DGND link via ferrite bead or 0 Ω at the star point (wire on the bench).
 
 ### 3.5 Button
@@ -302,28 +315,38 @@ SYS ── 470 µF + 100 nF ──┬── Q2 source (AO3401A-class P-FET)
 
 #### Placement and harness (CAD v4.4, decided 2026-11-23)
 Positions and pocket sizes: `mechanical/v4_design_review.md` §14.2 (holes) and §14.3 (routes). Model X/Z, Y up.
-- **Orientation:** HX711 long axis along X in its Part 5 pocket. **Analog end (E+, E−, A−, A+, B−, B+) at −X**, under hole B;
-  **digital end (GND, DT, SCK, VCC) at +X**. *Why:* the load-cell leads drop straight down hole B onto the analog pads, so the
-  unshielded ≈ 3.2 µV/g signal has the shortest possible run; the digital lines carry the noise, so they get the long run.
+- **Orientation (updated 2026-11-30):** HX711 long axis along X in its Part 5 pocket, **turned 180°** from the 2026-11-23
+  layout: **analog end (E+, E−, A−, A+, B−, B+) at +X under hole C**, **digital end (GND, DT, SCK, VCC) at −X under hole B**.
+  *Why:* the load-cell cable leaves the fixed block on its **+X face** (seen on the part; the drawing had assumed −X), so the
+  user added **hole C Ø8 at (12.7, −26.4)**, the mirror of hole B. The leads drop straight down hole C onto the analog pads
+  (shortest run for the unshielded ≈ 3.2 µV/g signal), and the HX711 digital wires go straight up hole B to the SuperMini.
 - **Routing rules:**
-  1. Inside hole B: the 4 load-cell leads on the **−Z side**, the digital bundle on the **+Z side**.
-  2. In the pocket: the IMU/button bundle and the HX711 digital wires run along the pocket's **+Z long edge** (trough side).
-     They never run alongside the A+/A− pair; they cross it only at 90°.
+  1. Analog (hole C, +X) and digital (hole B, −X) are on opposite ends of the module and never share an opening.
+  2. In the pocket: only the button pair still uses the trough (+Z long edge) to hole B. It never runs alongside the
+     A+/A− pair.
   3. The 100 nF sits directly across A+/A− at the pads (filter above); the twisted pairs stay twisted down to the pads.
 - **Openings and what passes through them:**
 
 | Opening (§14.2) | Wires |
 |---|---|
 | Hole A Ø6, over the TP4056 well | TP4056 OUT+, OUT−, the IN+ tap for VIN_DET, ring SYS/GND pair |
-| Hole B Ø8, beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · 4 load-cell leads · IMU bundle · button (≈ 15 wires) |
-| IMU hole Ø3.5 | IMU SDA, SCL, INT, 3V3, GND → battery +X end gap → 3 × 3 trough (Z ≈ −12.5) → HX711 pocket → hole B |
-| Switch notches (tare pocket, +X wall) | button GPIO3 + GND, joins the IMU route in the end gap |
-| Tie anchor 2 × Ø2.2 | micro tie ≤ 2.0 mm wide around the load-cell cable on the fixed side (cable rule 3) |
+| Hole B Ø8 (−12.7, −26.4), beside the SuperMini | HX711 VCC, GND, DOUT, PD_SCK · button GPIO3 + GND (6 wires) |
+| Hole C Ø8 (12.7, −26.4), mirror of B (user, 2026-11-30) | 4 load-cell leads E+, E−, A−, A+ from the cable's +X exit, straight to the HX711 analog end |
+| Part 4 floor, under the load cell (2026-11-26) | IMU VCC, GND, SDA, SCL, INT straight from the GY-521 header to the SuperMini (≈ 40 mm). SDA, INT, 3V3 go to the +X pin row; SCL crosses over the module to GPIO5; IMU GND joins the SuperMini GND lead (splice S3). **Tape the wires flat to the floor**: floor top Y 16, cell underside Y 22, ≈ 5 mm clear over ≈ 1 mm wire, cell travel ≤ 0.35 mm. Cross the load-cell cable only at 90° |
+| IMU hole Ø3.5 | **not used** since 2026-11-26 (may stay open; no CAD change) |
+| Switch notches (tare pocket, +X wall) | button GPIO3 + GND → battery end gap → trough → HX711 pocket → hole B |
+| Tie anchor 2 × Ø2.2 (−X) | no longer on the load-cell route (cable exits +X); tape the cable to the floor before hole C instead |
 | LED notch D → Part 5 pocket | 470 µF (Ø6.3 × 11 `assumed`, verify at fit-up) + 100 nF at the ring feed |
 
 - **No divider tray:** the VIN_DET and SYS dividers stay in-line in the harness, heat-shrunk, near the SuperMini (§14.2).
+- **Divider modules (2026-11-30):** each divider is a sealed in-line stick with 3 leads (supply, tap, GND): VIN_DET = R1–R5
+  (≈ 35 mm), VBAT = R6 + R7 + C1 (≈ 15 mm). Tap lead ≤ 20 mm to the GPIO, C1 at the tap end. Check the ratio with a meter
+  and run the B3 ADC calibration **before** sealing; clear heat-shrink first, epoxy only after B3 passes.
+- **Why 10 k + 10 k for VBAT (2026-11-30, supersedes 3 + 3 × 10 kΩ):** only the ratio (÷ 2) matters to the firmware. The
+  battery switch removed the storage-drain reason for high values; 0.2 mA while running is negligible, and 5 kΩ source
+  impedance keeps pin-leakage error small (at 100 k + 100 k it would be leakage × 50 kΩ). Two parts instead of six.
 - **Not verified:** the pad order on our module's silkscreen. The rule assumes the usual layout (analog pins on one short edge,
-  digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole B" and re-route the digital side.
+  digital on the other). Check at B0; if the layout differs, keep the rule "analog end under hole C" and re-route the digital side.
 - **Cable rule 3 vs the tie anchor:** the anchor is at Z −16/−20, beside the M5 block (Z −20). It meets "≤ 10 mm from the cable
   exit" only if the cable leaves the fixed block on its side or top near the gauge end (Z ≈ −13…−20). If it leaves from the
   outer end face (≈ 20 mm further −Z, assumed from the 80 mm cell length), the anchor is too far away. The cable exit is unmeasured (B0/O2).
