@@ -23,6 +23,8 @@ def find_port():
 HTTP_PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_RE = re.compile(rb"raw:(-?\d+)")
+FIELD_RE = re.compile(rb"(\w+):(-?\d+(?:\.\d+)?)")
+latest = {}           # 마지막 실시간 줄의 모든 값 (grams, tilt ...) / all fields of the last stream line
 
 samples = []          # (seq, t, raw)
 textlog = []          # (seq, t, line)  raw 가 아닌 줄 (명령 응답 등) / non-raw lines such as command replies
@@ -60,7 +62,9 @@ def reader():
                             del textlog[:-500]
                     if m:
                         seq += 1
+                        fields = {k.decode(): float(v) for k, v in FIELD_RE.findall(ln)}
                         with lock:
+                            latest.clear(); latest.update(fields)
                             samples.append((seq, time.time(), int(m.group(1))))
                             if len(samples) > 20000:
                                 del samples[:5000]
@@ -95,7 +99,7 @@ class H(BaseHTTPRequestHandler):
             since = int(parse_qs(u.query).get("since", ["0"])[0])
             with lock:
                 new = [s for s in samples[-2000:] if s[0] > since]
-            self._send(200, json.dumps({"status": status, "samples": new}).encode(), "application/json")
+            self._send(200, json.dumps({"status": status, "samples": new, "fields": dict(latest)}).encode(), "application/json")
         elif u.path == "/log":
             since = int(parse_qs(u.query).get("since", ["0"])[0])
             with lock:
