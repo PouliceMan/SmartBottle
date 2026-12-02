@@ -6,8 +6,9 @@
 //   - 0.96" OLED(0x3C, MPU 와 I2C 공유, 선택): 물방울 UI (마지막 섭취 후 경과, 오늘 합계). 평소엔 꺼져 있다가 이벤트 때 켜짐
 //     OLED 를 빼면 부팅 때 자동으로 감지해 화면 없이 동작 (2026-11-26: OLED 미사용 방침)
 //   - WS2812B 링: 마신 뒤 경과 시간을 색으로 표시(옅은 파랑 → 주황 알림 → 빨강), 마시면 파란 물결
-//   - MPU-6050: 받침대를 톡톡 두 번 치면 알림 스누즈 (스탠드 방식이라 병 자세 판정은 쓰지 않음)
-//   - 스누즈(더블탭 또는 텀블러가 있을 때 버튼): 누를 때마다 30분씩, 처음 누른 때부터 최대 90분. 민트 깜빡임 횟수 = 단계
+//   - MPU-6050: 부팅 때 연결 여부만 확인하고 현재는 사용하지 않음 (2026-11-30: 더블탭 스누즈 제거, 스누즈는 버튼으로만)
+//     스탠드 방식이라 병 자세 판정도 쓰지 않음. 나중에 절전 기능의 "건드리면 깨우기"(INT=GPIO0) 용으로 남겨 둠
+//   - 스누즈(텀블러가 있을 때 버튼 짧게): 누를 때마다 30분씩, 처음 누른 때부터 최대 90분. 민트 깜빡임 횟수 = 단계
 //     스누즈 중에는 링이 민트색으로 천천히 숨쉬고, 시간이 다 되거나 마시면 끝남
 //   - 배터리 전압(GPIO1), USB 충전 감지(GPIO20), Tare 버튼(GPIO3)
 //   - 판정 결과는 시리얼로 EVT 줄 출력 (나중에 BLE/앱으로 보낼 때 같은 이벤트를 사용)
@@ -234,18 +235,29 @@ void pollButton(uint32_t now) {
 }
 
 // ---------------- 센서 폴링 ----------------
+// IMU: 더블탭 스누즈는 2026-11-30 제거 (스누즈는 버튼으로만, 사용자 결정).
+// 2026-11-30 구조 변경: 측정기를 물병에 붙임(부착형) → IMU 가 물병과 같이 움직이므로 다시 읽음.
+// 지금은 측정용으로 상태만 갱신하고 r 실시간 출력에 tilt/gyro/acc 를 같이 찍음 (판정 연결은 측정 후 결정)
 void pollImu(uint32_t now) {
   static uint32_t last = 0;
   if (!imuOk || now - last < 10) return;
   last = now;
   motion.update(now);
-  if (motion.consumeDoubleTap()) { Serial.println("# 스누즈 입력: 더블탭"); flashSnooze(det.snoozeMore(now)); oledWake(now); }
+}
+
+// r 실시간 출력 줄 끝에 IMU 값을 붙임 (IMU 없으면 줄바꿈만)
+void printImuFields() {
+  if (imuOk) {
+    const MotionState &m = motion.state();
+    Serial.printf(" tilt:%.1f gyro:%.1f acc:%.3f still:%d drink:%d inv:%d", m.tiltDeg, m.gyroDps, m.accG, m.still, m.drinkPose, m.inverted);
+  }
+  Serial.println();
 }
 
 void pollLoadCell(uint32_t now) {
   if (!hx.isReady()) return;
   lastRaw = hx.readRaw();
-  if (!calOk) { if (streamOut) Serial.printf("raw:%ld\n", (long)lastRaw); return; }
+  if (!calOk) { if (streamOut) { Serial.printf("raw:%ld", (long)lastRaw); printImuFields(); } return; }
 
   float g = cal.toGrams(lastRaw);
   float f = filt.update(g, now);
@@ -261,7 +273,7 @@ void pollLoadCell(uint32_t now) {
       Serial.printf("# 자동 0점: %.2fg 보정\n", z);
     }
   }
-  if (streamOut) Serial.printf("raw:%ld grams:%.2f filt:%.2f stable:%d\n", (long)lastRaw, g, f, st ? 20 : 0);
+  if (streamOut) { Serial.printf("raw:%ld grams:%.2f filt:%.2f stable:%d", (long)lastRaw, g, f, st ? 20 : 0); printImuFields(); }
 }
 
 // ---------------- 이벤트 ----------------
@@ -493,8 +505,7 @@ void setup() {
 
   imuOk = motion.begin(Wire, I2C_ADDR_MPU);
   Serial.printf("OLED: %s\n", oledOk ? "OK (0x3C)" : "없음 → 화면 없이 동작 (LED 링·시리얼만 사용)");
-  Serial.printf("IMU: %s%s\n", imuOk ? "OK (더블탭 스누즈)" : "없음",
-                imuOk && !motion.hasReference() ? "  ※ 기준 자세 미저장 → 받침대를 수평으로 두고 L" : "");
+  Serial.printf("IMU: %s\n", imuOk ? "OK (측정용: r 출력에 tilt 표시)" : "없음");
 
   det.begin(millis());
   pollBattery(millis());
