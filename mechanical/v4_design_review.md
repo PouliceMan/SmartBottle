@@ -452,7 +452,7 @@ cap Ø11.4, cap total 5.7, body bottom → cap top 11.9; TP4056 board + socket =
 | E-6 stand-offs | — | channel X ±6.75 is 1.5 deeper (floor Y 6.3); the 2.5-wide side ledges carry the PCB edges at Y 7.8 (≥ 0.5 bearing at 1 mm lateral shift), 1.5 air under the IC. Ledges instead of free ribs because Part 5 prints upside down (ribs would hang in air). No vent slots (the Orca negative-part option stays open) |
 | Wire well | — | X −15…−9.25, Z 15–21, depth 6.2 (= PCB-zone depth, keeps the −X ledge whole), joined to the TP4056 pocket |
 | IMU/switch trough | — | Z −14…−11, X −9…26, 3 deep: from the battery +X end gap along the HX711 pocket's battery-side edge |
-| Ring bulk capacitor | — | 470 µF radial **Ø6.3 × 11, assumed (user decision 2026-11-23), verify at fit-up**, +0.4 → pocket 6.7 × 11.4 × 6.7 lying (axis Z) at X −38.4…−31.7 (1.7 to the battery pocket), + 100 nF zone 4 × 4 × 4 at the +Z end. In Part 5, directly under the Part 4 ring-feed notch D: in Part 4 the crescent between the R33 spigot wall and the ESP32 pocket (X −28.25) is only 4.75 wide, so a Ø6.7 part cannot lie there |
+| Ring bulk capacitor | — | 220 µF radial (2026-12-02, was 470 µF; pocket unchanged) **Ø6.3 × 11, assumed (user decision 2026-11-23), verify at fit-up**, +0.4 → pocket 6.7 × 11.4 × 6.7 lying (axis Z) at X −38.4…−31.7 (1.7 to the battery pocket), + 100 nF zone 4 × 4 × 4 at the +Z end. In Part 5, directly under the Part 4 ring-feed notch D: in Part 4 the crescent between the R33 spigot wall and the ESP32 pocket (X −28.25) is only 4.75 wide, so a Ø6.7 part cannot lie there |
 
 ### 14.2 Part 4 changes (local Y = assembly Y − 14)
 | Hole | v4.3E | v4.4 | Lands in (Part 5) |

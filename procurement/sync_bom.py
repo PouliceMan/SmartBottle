@@ -53,7 +53,7 @@ TIER2_OPTIONAL = [
     ("P1", "1N5819 / SS14 Schottky", "D1 Qi/USB OR-ing, D2 power-path load diode (rev C)", 2, 150),
     ("P2", "Ferrite bead 600 ohm @ 100 MHz (or 0 ohm)", "AGND-DGND star point (0 ohm link in Tier 0)", 1, 400),
     ("P3", "10 uF + 100 nF set", "Extra HX711 AVDD decoupling", 1, 400),
-    ("P4", "470 uF >= 6.3 V + 100 nF set", "WS2812B bulk cap (330 ohm DIN resistor is in the lab kit)", 1, 500),
+    ("P4", "220 uF >= 6.3 V + 100 nF set", "WS2812B bulk cap (330 ohm DIN resistor is in the lab kit)", 1, 500),
     ("P7", "100 kohm resistor", "Battery divider to GPIO1 (Tier 0: kit 10 kohm)", 2, 0),
     ("P8", "P-FET AO3401A-class, SOT-23", "Q1 power path, Q2 LED-ring switch (rev C)", 2, 500),
     ("P9", "N-FET 2N7002, SOT-23", "Q3 ring-switch level shift (rev C)", 1, 300),

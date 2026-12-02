@@ -66,7 +66,7 @@ not do fine-pitch SMD work (PROJECT_STATE §2.3), so adapters (P10) or dead-bug 
 | P1 | 1N5819 / SS14 Schottky | 2 | D1 Qi/USB OR-ing, D2 power-path load diode | Qi parts of R11/R17/R20 | ₩300 |
 | P2 | Ferrite bead 600 Ω @ 100 MHz (or 0 Ω) | 1 | AGND–DGND star point (Tier 0: 0 Ω wire link) | R12 | ₩400 |
 | P3 | 10 µF + 100 nF | 1 set | Extra HX711 AVDD decoupling (Tier 0: module's own caps, *assumed* adequate) | R4, R12 | ₩400 |
-| P4 | 470 µF ≥ 6.3 V electrolytic + 100 nF | 1 set | WS2812B bulk cap (the 330 Ω DIN resistor is in the lab kit) | R12 | ₩500 |
+| P4 | 220 µF ≥ 6.3 V electrolytic + 100 nF (in kit) | 1 set | WS2812B bulk cap (the 330 Ω DIN resistor is in the lab kit) | R12 | ₩500 |
 | P7 | 100 kΩ | 2 | Battery divider to GPIO1 (Tier 0: kit 10 kΩ, ≈0.2 mA drain) | R18 | ₩0 (lab stock, assumed) |
 | P8 | P-FET AO3401A-class (SOT-23) | 2 | Q1 power path (O13), Q2 LED-ring switch (RING_EN) | R18 (≈8 days), R17 on Qi | ₩1,000 |
 | P9 | N-FET 2N7002-class (SOT-23) | 1 | Q3 ring-switch level shift | R18 | ₩300 |

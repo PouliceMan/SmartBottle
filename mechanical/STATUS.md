@@ -30,7 +30,7 @@
 | O1 | Qi RX PCB pocket | Tier 2 only |
 
 **Measure (calipers → `cots_components.md`):** tumbler OD · load cell + deflection · LED ring · HX711 height · ESP32-C3 ·
-TP4056 PCB thickness + socket width/height/overhang · TW102050 + PCM length · switch pin layout · 470 µF cap · Spredsert.
+TP4056 PCB thickness + socket width/height/overhang · TW102050 + PCM length · switch pin layout · 220 µF ring cap (was 470 µF; pocket unchanged) · Spredsert.
 
 ## Hard-won facts / gotchas
 - win32com resolves 0-arg members as property-gets: use `P(obj, name)`, never add `()` blindly.

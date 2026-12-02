@@ -64,7 +64,7 @@ subtract it before any sleep-current measurement.
 | B0.7 | GY-521 | L × W, hole positions, pull-up resistor values | |
 | B0.8 | WS2812B ring | OD / ID / thickness, pad positions (VDD, GND, DIN, DOUT) and angle | |
 | B0.9 | Load cell | Bridge resistances E+–E−, A+–A− (≈ 1 kΩ?), wire colours, load direction arrow | |
-| B0.10 | Kit | Confirm in hand: 220 Ω, 330 Ω, 1 kΩ, 10 kΩ (≥ 10 pcs), 470 µF, 10 µF, 100 nF. Tier 0 needs nothing else | |
+| B0.10 | Kit | Confirm in hand: 220 Ω, 330 Ω, 1 kΩ, 10 kΩ (≥ 10 pcs), 220 µF (≥ 6.3 V), 10 µF, 100 nF. Tier 0 needs nothing else | |
 
 → Send B0.1, B0.3, B0.4, B0.6, B0.7, B0.8 dimensions to mechanical (via orchestrator → `interfaces.md` §1).
 
@@ -125,7 +125,7 @@ Build `schematics.md` §3.1.1 on perfboard: Q1, D2, R_PD 1 kΩ, VIN_DET divider.
 2. Log accel at rest (noise) and during tap / lift; verify INT fires on motion. Note the axis orientation for CAD Part 4.
 
 ## B6 — WS2812B ring on SYS (rev Z: SYS = TP4056 OUT+)
-1. Ring VDD → OUT+, GND → star point (OUT−), DIN → 330 Ω → GPIO6. 470 µF + 100 nF at the ring feed. USB-C unplugged
+1. Ring VDD → OUT+, GND → star point (OUT−), DIN → 330 Ω → GPIO6. 220 µF + 100 nF at the ring feed. USB-C unplugged
    for steps 1–3; SuperMini on battery (B3) or on laptop USB with **nothing on its 5V pin** and OUT− ↔ SuperMini GND.
 2. Light one pixel, then the full ring at the brightness cap. Meter in the VDD line: **all-off quiescent** and capped current.
 3. Data at VBAT = 4.2 V (worst case for V_IH) and at 3.6 V. **Pass:** no flicker/wrong colours; capped current ≤ 150 mA;

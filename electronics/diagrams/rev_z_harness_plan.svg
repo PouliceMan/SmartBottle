@@ -89,7 +89,7 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text class="note" x="34" y="-9.5" font-size="1" text-anchor="middle">(cap → +X)</text>
 <rect class="c470" x="-38.1" y="-5.5" width="6.1" height="11" />
 <text class="t" x="-35.05" y="-0.2" font-size="1.05" text-anchor="middle" font-weight="600" fill="#fff">C2</text>
-<text class="t" x="-35.05" y="1.2" font-size="0.9" text-anchor="middle" fill="#fff">470µF</text>
+<text class="t" x="-35.05" y="1.2" font-size="0.9" text-anchor="middle" fill="#fff">220µF</text>
 <circle class="proj" cx="-12" cy="18" r="3"/>
 <circle cx="-17.2" cy="23" r="1.6" fill="#212529"/>
 <text class="tag" x="-17.2" y="23.5" font-size="1.35" text-anchor="middle">A</text>
@@ -508,8 +508,8 @@ text { font-family: 'Segoe UI', Arial, sans-serif; }
 <text x="1020" y="1394" font-size="13.2" text-anchor="start" fill="#212529">330 Ω</text>
 <text x="1160" y="1394" font-size="13.2" text-anchor="start" fill="#212529">in series, GPIO6 → ring DIN (near notch D)</text>
 <text x="940" y="1415" font-size="13.2" text-anchor="start" fill="#212529">C2, C3</text>
-<text x="1020" y="1415" font-size="13.2" text-anchor="start" fill="#212529">470 µF + 100 nF</text>
-<text x="1160" y="1415" font-size="13.2" text-anchor="start" fill="#212529">ring VDD–GND, pocket under notch D (Part 5)</text>
+<text x="1020" y="1415" font-size="13.2" text-anchor="start" fill="#212529">220 µF + 100 nF</text>
+<text x="1160" y="1415" font-size="13.2" text-anchor="start" fill="#212529">ring VDD (+) – GND (−), pocket under notch D (Part 5)</text>
 <text x="940" y="1436" font-size="13.2" text-anchor="start" fill="#212529">C4, C5</text>
 <text x="1020" y="1436" font-size="13.2" text-anchor="start" fill="#212529">10 µF + 100 nF</text>
 <text x="1160" y="1436" font-size="13.2" text-anchor="start" fill="#212529">HX711 VCC–GND, at the module pads</text>

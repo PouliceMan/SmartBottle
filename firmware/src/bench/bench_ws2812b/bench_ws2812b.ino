@@ -2,7 +2,7 @@
  * bench_ws2812b - WS2812B 24-LED ring bench test with the SmartBottle power cap.
  *
  * Wiring (rev C): DIN -> 330 ohm -> GPIO6. Ring VDD from SYS/VBAT (3.5-4.2 V) or a bench supply <= 4.2 V,
- * 470 uF + 100 nF across VDD/GND at the ring, common GND with the SuperMini. NOT from 5 V (no level shifter).
+ * 220 uF (>= 100 uF) + 100 nF across VDD/GND at the ring, common GND with the SuperMini. NOT from 5 V (no level shifter).
  * Ring switch (schematics.md 3.6): GPIO21 = RING_EN, HIGH = ring powered. Without the switch GPIO21 is unused.
  * Put a multimeter (mA range) in series with the ring VDD and compare with the printed estimate.
  *

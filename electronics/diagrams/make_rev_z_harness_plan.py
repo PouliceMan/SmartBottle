@@ -278,7 +278,7 @@ text(g, 34.0, -9.5, "(cap → +X)", 1.0, "middle", cls="note")
 # Ring feed: capacitor in its pocket, pads on the ring at notch D (position assumed)
 rect(g, (-38.1, -32.0, -5.5, 5.5), "c470")
 text(g, -35.05, -0.2, "C2", 1.05, "middle", weight="600", fill="#fff")
-text(g, -35.05, 1.2, "470µF", 0.9, "middle", fill="#fff")
+text(g, -35.05, 1.2, "220µF", 0.9, "middle", fill="#fff")
 RING = {"DIN": (-40.6, -2.6), "VDD": (-40.6, 0.0), "GND": (-40.6, 2.6)}
 
 # Part 4 openings projected (dashed)
@@ -636,7 +636,7 @@ table(940, ty, "Passive parts (all from the kit)", ["Ref", "Value", "Where it si
        ["R7", "10 kΩ", "VBAT bottom: GPIO1 node → GND (R8–R10 deleted 2026-11-30)"],
        ["C1", "100 nF", "GPIO1 node → GND (at the divider)"],
        ["R11", "330 Ω", "in series, GPIO6 → ring DIN (near notch D)"],
-       ["C2, C3", "470 µF + 100 nF", "ring VDD–GND, pocket under notch D (Part 5)"],
+       ["C2, C3", "220 µF + 100 nF", "ring VDD (+) – GND (−), pocket under notch D (Part 5)"],
        ["C4, C5", "10 µF + 100 nF", "HX711 VCC–GND, at the module pads"],
        ["C6", "100 nF", "across A+/A− at the HX711 pads (input filter)"]],
       [80, 140, 580])
