@@ -43,6 +43,7 @@
 #include "DrinkDetector.h"
 #include "HydrationLed.h"
 #include "WaterDropUI.h"
+#include "BleLink.h"
 
 // ---------------- 기본 설정 (명령으로 바꾸고 NVS 에 저장됨) ----------------
 static const uint32_t DEFAULT_REMIND_MIN = 60;      // 마신 뒤 알림까지 (분)
@@ -64,6 +65,7 @@ DrinkDetector det;
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 WaterDropUI ui;
 UiModel model;
+BleLink ble;                                       // 앱 연동 (BleLink.h)
 
 bool calOk = false, imuOk = false, oledOk = false, oledOn = false;
 uint32_t oledTimeoutMs = 30000, oledAwakeUntil = 0;
@@ -460,7 +462,7 @@ void handleSerial(uint32_t now) {
       break;
     }
     case 'o': { long v = arg.toInt(); if (v >= 0) { oledTimeoutMs = v * 1000UL; saveSettingU("oledSec", v); oledWake(now); Serial.printf("OLED 켜 두는 시간 = %lds %s(저장됨)\n", v, v == 0 ? "(항상 켜짐) " : ""); } else Serial.println("사용법: o 30  (0 = 항상 켜짐)"); break; }
-    case 'g': { long v = arg.toInt(); if (v >= 200) { goalMl = v; saveSettingU("goalMl", v); Serial.printf("하루 목표 %ldml (저장됨)\n", v); } else Serial.println("사용법: g 2000"); break; }
+    case 'g': { long v = arg.toInt(); if (v >= 200) { goalMl = v; saveSettingU("goalMl", v); ble.setGoal(goalMl); Serial.printf("하루 목표 %ldml (저장됨)\n", v); } else Serial.println("사용법: g 2000"); break; }
     case 'p': printStatus(now, true); break;
     case 'h': help(); break;
     default: break;
@@ -508,6 +510,8 @@ void setup() {
   Serial.printf("IMU: %s\n", imuOk ? "OK (측정용: r 출력에 tilt 표시)" : "없음");
 
   det.begin(millis());
+  ble.begin(goalMl, [](uint16_t ml) { goalMl = ml; saveSettingU("goalMl", ml); Serial.printf("# 앱에서 목표 변경: %uml\n", ml); });
+  Serial.println("BLE: 광고 시작 (기기 이름 \"mokm\")");
   pollBattery(millis());
   Serial.printf("배터리 %.2fV (%.0f%%)  USB충전=%d\n", batV, batPct, usbPresent);
   Serial.printf("알림 %lu분, 마심 최소량 %.1fg, 안정 판정 %lums\n",
@@ -523,6 +527,7 @@ void loop() {
   pollImu(now);
   pollLoadCell(now);
   pollEvents(now);
+  ble.update(now, det.todayMl(), det.elapsedMs(now) / 1000);
   pollBattery(now);
   updateLed(now);
   updateOled(now);

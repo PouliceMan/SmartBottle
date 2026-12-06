@@ -4,7 +4,7 @@
 이전 작업은 Claude(Cowork, 클라우드 세션)에서 했고, 보드에 직접 접근할 수 없어서 **코드는 Claude 가, 업로드·시리얼 확인은 사용자가** 하는 방식이었습니다.
 2026-11-25 부터는 Claude Code 가 Mac 에서 `arduino-cli` 와 `tools/serial_io.py` 로 직접 컴파일·업로드·시리얼 확인을 합니다.
 자세한 경과는 `docs/HISTORY.md`, 테스트 기록은 `docs/test-log.md`, 측정 원자료는 `docs/data/` 참고.
-마지막 갱신: 2026-11-30 (더블탭 스누즈 제거, **부착형 구조로 전환 결정**, MPU 역할 확정 — 아래 1·5·6·9절, 11절). 그 전: 11-26 로드셀 보정·반복성, 09 실기 시험, 링 효과·단계식 스누즈, 버튼 디바운스
+마지막 갱신: 2026-12-06 (**모바일 앱 `../mokm-app` + BLE 연동 추가 — 12절**, 09 를 BLE 포함 빌드로 다시 업로드). 그 전: 11-30 (더블탭 스누즈 제거, **부착형 구조로 전환 결정**, MPU 역할 확정 — 아래 1·5·6·9절, 11절). 그 전: 11-26 로드셀 보정·반복성, 09 실기 시험, 링 효과·단계식 스누즈, 버튼 디바운스
 
 ## 1. 프로젝트
 
@@ -147,7 +147,8 @@ docs/채점기준표_한국어번역.pdf
 common/                   공용 헤더 원본 (pins.h 는 옛 배선!)
 sketches/00~08            부품별 테스트 (옛 배선)
 sketches/01b_loadcell_rawcheck   rev Z 핀으로 raw 확인 + 보정
-sketches/09_final_firmware       rev Z 통합 펌웨어 (OLED 선택, 단계식 스누즈, 링 효과)
+sketches/09_final_firmware       rev Z 통합 펌웨어 (OLED 선택, 단계식 스누즈, 링 효과, BleLink.h = BLE)
+../mokm-app/              모바일 앱(Expo) — 12절
 sketches/10_wiring_diagnostic    핀 진단 (HX711/I2C 핀 자동 탐색)
 tools/ac.sh               arduino-cli 래퍼
 tools/serial_io.py        비대화형 시리얼 송수신 (열 때마다 보드 재부팅됨)
@@ -192,4 +193,38 @@ tools/live_plot/          실시간 그래프 서버 (live_plot.py + index.html)
 5. light sleep 깨우기 + 전류 측정.
 
 ### 현재 코드 상태 (11-30)
-- 09: 더블탭 스누즈 제거. **측정용으로 IMU 폴링을 다시 넣어** `r` 출력 줄 끝에 `tilt:.. gyro:.. acc:.. still:.. drink:.. inv:..` 를 붙임. 판정은 아직 스탠드 설정 그대로(`det.update(..., nullptr)`). 컴파일 통과(416,584 bytes), **보드 업로드는 아직 안 함**.
+- 09: 더블탭 스누즈 제거. **측정용으로 IMU 폴링을 다시 넣어** `r` 출력 줄 끝에 `tilt:.. gyro:.. acc:.. still:.. drink:.. inv:..` 를 붙임. 판정은 아직 스탠드 설정 그대로(`det.update(..., nullptr)`). **12-06: BLE(`BleLink.h`) 포함 빌드(737,273 bytes)를 보드에 업로드함** (부착형 설정 변경은 아직 안 함).
+
+## 12. 2026-12-06: 모바일 앱과 BLE 연동 (앱 코드는 `../mokm-app/`)
+
+### 앱
+- Expo SDK 58 / React Native + 웹, TypeScript. 화면 글씨는 **영어**, 글꼴 IBM Plex Sans KR, 코드 주석은 한국어. 실행: `cd ..\mokm-app` → `npx.cmd expo start --web` (Windows 에서는 `npx` 대신 `npx.cmd`, bash 에서는 node PATH 가 깨져 PowerShell 사용). Expo 로그인이 필요했음(경원 계정으로 해 둠).
+- 기능: 마지막으로 마신 뒤 경과(큰 글씨), 물방울 속 오늘 마신 양, 레포트(시간대별), 하루 목표·알림 시간 설정 화면(홈의 "Set Today's Goal"), 알림 전체 화면, 스누즈(1회 30분 → 2회 60분 → 3회 90분, 처음 누른 때부터 누적, 시간이 되면 자동 해제), 첫 실행 튜토리얼 + "How to use" 버튼.
+- 물병이 없을 땐 시뮬레이터(1분에 한 모금). 연결 버튼은 **Web Bluetooth** 를 씀 → https 또는 `localhost` 에서만, Chrome/Edge 와 iPhone 의 **Bluefy** 에서만 됨 (iPhone Safari/Chrome 은 안 됨). Expo Go 는 BLE 네이티브 모듈을 못 써서 BLE 시험 불가.
+- 저장 키(AsyncStorage): `mokm.events.v1`, `mokm.settings.v1`, `mokm.snooze.v1`, `mokm.tutorialSeen.v1`.
+- 구조: `App.tsx`, `src/useHydration.ts`(이벤트·설정·스누즈·알림), `src/webBle.ts`(Web Bluetooth), `src/mockBottle.ts`(시뮬레이터), `src/WaterDrop.tsx`, `src/Tutorial.tsx` + `src/tutorialHtml.ts`(생성된 파일). `BottleLink` 인터페이스(`src/types.ts`)로 시뮬레이터와 실제 물병을 바꿔 끼움.
+
+### BLE 규격 (`sketches/09_final_firmware/BleLink.h`)
+- 기기 이름 **`mokm`**, 서비스 `96b20001-8bd5-4438-9a3d-ed0b961c7ccd`, 값은 모두 little-endian.
+- `96b20002…` 오늘 마신 양 uint16 mL (읽기·알림), `96b20003…` 하루 목표 uint16 mL (읽기·쓰기, 250~6000, 앱에서 바꾸면 NVS `goalMl` 저장), `96b20010…` 마신 뒤 경과 uint32 초 (읽기·알림, **목말람 확장** — 시계 동기화 없이 "마지막으로 마신 물"을 구함).
+- 전원이 켜져 있는 동안 계속 광고, 끊기면 다시 광고(배터리 절약용 창 열기 없음). 시리얼에 `# BLE …` 디버그 줄이 찍힘.
+- 서비스 번호는 본팀 `firmware/ble_protocol.md` 와 같은 뿌리라서 **본팀 물병(`SmartBottle`)도 선택창에 같이 뜸**. 그걸 고르면 `NotFoundError: No Characteristics matching UUID 96b20010…`. 반드시 `mokm` 을 고를 것. (본팀 폴더는 건드리지 않음.)
+
+### 시험 결과와 알려진 문제
+- 확인됨: 웹 버전 화면, iPhone Bluefy 연결, 마신 양·경과 시간 표시. 8 g 미만으로 마시면 안 늘어남(`drinkMinG`). 보드는 내려놓고 약 3~6초 뒤에 판정해 전송.
+- 한 번 "인식이 안 되거나 너무 늦음" 발생, 새로고침 후 정상. **원인은 못 찾음.**
+- 연결 실패 예외가 화면에 안 보이던 것을 `webBle.ts` 에서 `console.error('[mokm BLE] 연결 실패: …')` 로 고침. 연결이 안 되면 F12 콘솔을 볼 것.
+- 12-06 연결이 안 됐던 원인은 `smartbottle` 을 고른 것으로 보임(직접 확인하지는 않음). 09 를 다시 올린 뒤 `mokm` 으로 연결 성공.
+- Windows 의 Bluetooth 장치 목록에는 웹 블루투스 연결이 안 보일 수 있음. 보드는 한 번에 한 기기만 연결되므로 폰과 노트북을 동시에 연결하지 말 것.
+- Windows 에서 보드 포트는 COM5 였다가 COM6 으로 바뀜. 업로드: `arduino-cli upload -p COMn --fqbn esp32:esp32:nologo_esp32c3_super_mini:CDCOnBoot=cdc sketches\09_final_firmware`, 시리얼: `$env:PYTHONIOENCODING='utf-8'; python tools\serial_io.py -p COMn -t 6 -c p` (포트를 열 때마다 보드 재부팅).
+
+### 공유(배포)
+- 정적 빌드: `npx.cmd expo export --platform web` → `dist/`(깃 제외). Netlify Drop 은 이름에 `node_modules` 가 든 폴더를 올리지 않아 글꼴이 404 → 내보낸 뒤 `dist/assets/node_modules` 를 `dist/assets/vendor` 로 바꾸고 JS 안의 경로 `assets/node_modules/` 도 `assets/vendor/` 로 고쳐야 함 (12-06 로컬 `dist` 는 고쳐 둠, **다음 export 때 다시 해야 함**).
+- Netlify 주소 `https://gregarious-buttercream-6ff648.netlify.app` 은 공개이지만 **예전 빌드가 올라가 빈 화면**. 고친 `dist` 를 Deploys 에 다시 끌어다 놓아야 함. 친구가 Cloudflare Pages 로 올려 주는 방법도 준비(`mokm-app/mokm-web.zip`, 깃 제외).
+- 폰으로 시험하는 임시 공개 주소: `npx.cmd serve -s dist -l 8090` + `cloudflared tunnel --url http://localhost:8090`. 이 와이파이에서는 터널이 안 켜졌고(QUIC·TCP 7844 시간 초과) **폰 핫스팟에서 켜짐.** 주소는 켤 때마다 바뀜.
+
+### 열린 문제 (앱)
+1. 스누즈 종료 규칙 불일치: 앱은 시간으로만 끝남, 펌웨어는 마시면(DRANK) 끝남, 튜토리얼 8번 카드는 "마시면 바로 풀림". 하나로 맞출 것.
+2. 앱의 스누즈·알림 시간이 보드에 전달되지 않음(앱 → 보드 쓰기 항목 없음). 스누즈 중 LED 를 조용히 하려면 필요.
+3. 자동 재연결, 끊긴 동안 마신 기록 보존, 선택창에서 `mokm` 만 보이게 거르기(`namePrefix`), 배터리 절약용 광고 창.
+4. Netlify 재업로드 및 팀원 공유. 앱 코드는 `kyung-won/app-ble` 브랜치.
