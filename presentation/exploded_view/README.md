@@ -18,3 +18,10 @@ Rendered 2026-12-07 from the repo CAD (v4.4 Part 4/5, ring, diffuser) with the *
 
 ## Rebuild
 `src/sw_export.py` exports STLs from open SolidWorks assemblies; the GLB was built with trimesh. `src/build.py` embeds the GLB + `wires.json` into `template.html`. Headless render: msedge `--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=2400,1650 --force-device-scale-factor=2 --virtual-time-budget=40000 --screenshot=out.png "file:///…/SmartBottle_exploded_view.html#poster-hero"`.
+
+## Slide animation (Google Slides, added 2026-12-07)
+`video/inside_1_grip.mp4` … `inside_4_electronics.mp4` are the four autoplaying clips on the "What's inside Mok-m-alarm" slides (after "Mok-m-alarm, as built"); `inside_full_film.mp4` is the whole 20.6 s take. 1920 × 796, 30 fps, background #f4f8f9 and Space Grotesk labels to match the deck. Each clip ends on the frame the next one starts on.
+The clips in the deck are played from Pouls Drive folder "Mok-m-alarm exploded-view steps"; whoever presents needs view access to it.
+`slide_steps/step1–8.png` are matching stills (same camera) if a static version is needed.
+
+Rebuild: `src/template.html` has a scripted timeline (`#anim`: `stackState`, `camKeys`, label fades). `src/capture.sh OUT W H` serves the page with `src/capserver.py`, renders every frame headless (Edge + SwiftShader, canvas fixed at 1920 × 796) and saves JPEGs; `src/cutclips.py OUT clips` cuts them at `CUTS=[0,6.5,10.5,16,20.6]` s and encodes H.264 with ffmpeg. `#step-1` … `#step-8` give the stills.
