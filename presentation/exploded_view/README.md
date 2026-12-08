@@ -25,3 +25,19 @@ The clips in the deck are played from Pouls Drive folder "Mok-m-alarm exploded-v
 `slide_steps/step1–8.png` are matching stills (same camera) if a static version is needed.
 
 Rebuild: `src/template.html` has a scripted timeline (`#anim`: `stackState`, `camKeys`, label fades). `src/capture.sh OUT W H` serves the page with `src/capserver.py`, renders every frame headless (Edge + SwiftShader, canvas fixed at 1920 × 796) and saves JPEGs; `src/cutclips.py OUT clips` cuts them at `CUTS=[0,6.5,10.5,16,20.6]` s and encodes H.264 with ffmpeg. `#step-1` … `#step-8` give the stills.
+
+## Section-cut grip clip and collar direction fix (2026-12-09)
+- **`#grip` mode** (`video/inside_grip_section.mp4`, 12.6 s):
+  - Shows a half-section (cut plane z = 0) of the cradle, clamp collar, silicone ring and a Ø72 tumbler.
+  - The tumbler drops in. The collar then screws down 2 turns **clockwise seen from above** (RH thread, P3 → 6 mm). The fingers tilt inward about their root (y 53 → tip y 72) until the silicone ring meets the tumbler wall.
+  - Tip displacement = 0.32 × collar descent. The 0.32 is the CAD cone slope, r 39.8 → 37.4 over y 71 → 78.5, which gives 1.92 mm at 6 mm descent.
+  - The silicone ring is drawn as a 0.95 × 2.7 mm band in the groove. Its dimensions are **assumed**, because the real ring was not measured.
+- **`#anim` fix:** the film now starts with the collar clamped (6 mm below the CAD "open" position). The collar **unscrews counter-clockwise** (2 turns) before the tumbler is lifted out; it used to turn the tightening way.
+  - Only clip 1 and the full film changed.
+- **Build:**
+  1. Apply `patch_grip.py` to the 2026-12-07 template (already applied in `src/template.html`).
+  2. Run `capture.sh OUT 1920 1080 grip`.
+  3. Run `encgrip.py OUT clip.mp4`.
+- **In the deck:**
+  - New slide "How the collet grips the tumbler" (`grip_s`) after p12.
+  - p12 now plays `inside_1_grip_v2.mp4`.

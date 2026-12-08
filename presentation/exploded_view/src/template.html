@@ -68,7 +68,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const stage=document.getElementById('stage'),cv=document.getElementById('gl'),ov=document.getElementById('ov'),ctx=ov.getContext('2d');
-const anim=location.hash.startsWith('#anim');const deck=location.hash.startsWith('#step')||anim;let labA=1;
+const grip=location.hash.startsWith('#grip');const anim=location.hash.startsWith('#anim')||grip;const deck=location.hash.startsWith('#step')||anim;let labA=1;
 const poster=location.hash.startsWith('#poster')||deck;
 if(poster)document.body.classList.add('poster');if(anim){const st=document.getElementById('stage');st.style.cssText='position:fixed;left:0;top:0;width:1920px;height:796px;margin:0';}if(deck)document.body.classList.add('deck');
 const LF=deck?'"Space Grotesk"':'"IBM Plex Sans"';
@@ -76,7 +76,7 @@ const dark=()=>!poster&&getComputedStyle(document.body).backgroundColor!=='rgb(2
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true,alpha:true});
 R.setPixelRatio(Math.min(devicePixelRatio,poster?2:2));
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.shadowMap.enabled=true;R.localClippingEnabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
 const cam=new THREE.PerspectiveCamera(26,1,1,5000);
@@ -188,9 +188,41 @@ new GLTFLoader().parse(bin.buffer,'',gl=>{
  gl.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name.replace(/_\d+$/,'');const m=CADMAT[n]||mat.pla;
   o.geometry=toCreasedNormals(o.geometry.toNonIndexed?o.geometry:o.geometry,Math.PI/7);o.material=m;o.castShadow=o.receiveShadow=true;
   const grp=n==='tare'?'part5':n;(G[grp]||scene).add(o.clone());});
+ initFingers();if(grip)setupGrip();
  document.getElementById('load').remove();ready=true;
 },e=>{document.getElementById('load').textContent='The CAD model could not be read in this browser.';});
 let ready=false;
+/* ---------- collet fingers: deflection driven by the collar descent ---------- */
+const SLOPE=0.32,ROOT=53,TIP=72;const fing=[];
+const fW=y=>Math.min(1,Math.max(0,(y-ROOT)/(TIP-ROOT)));
+function prepDeform(mesh,sel){const pa=mesh.geometry.attributes.position,a=pa.array,orig=a.slice(),idx=[];
+ for(let i=0;i<pa.count;i++){const x=a[3*i],y=a[3*i+1],z=a[3*i+2],r=Math.hypot(x,z);if(sel(r,y))idx.push(i);}
+ fing.push({pa,orig,idx});}
+function initFingers(){G.cradle.traverse(o=>{if(o.isMesh&&!o.userData.cap)prepDeform(o,(r,y)=>y>ROOT&&r>37.3&&r<40.4);});}
+let lastD=-1;
+function deform(d){if(Math.abs(d-lastD)<1e-4)return;lastD=d;
+ fing.forEach(f=>{const a=f.pa.array,o=f.orig;f.idx.forEach(i=>{const x=o[3*i],y=o[3*i+1],z=o[3*i+2],r=Math.hypot(x,z);
+  const dl=SLOPE*d*fW(y),k=(r-dl)/r;a[3*i]=x*k;a[3*i+2]=z*k;});f.pa.needsUpdate=true;});}
+const dTip=d=>SLOPE*d;
+/* ---------- #grip: half-section ---------- */
+const clipP=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+function cutMesh(o,capCol){const m=o.material.clone();m.clippingPlanes=[clipP];m.side=THREE.FrontSide;o.material=m;o.castShadow=false;
+ const c=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:capCol,side:THREE.BackSide,clippingPlanes:[clipP]}));c.userData.cap=true;o.add(c);}
+let ringMesh=null;
+function setupGrip(){
+ ['part5','ring','diffuser','part4','loadcell'].forEach(k=>G[k].visible=false);
+ ground.visible=false;key.castShadow=false;
+ G.tumbler.clear();
+ const tp=[[0,42.3],[36,42.3],[36,212],[34.8,212],[34.8,45.3],[0,45.3]].map(q=>new THREE.Vector2(q[0],q[1]));
+ const tm=new THREE.Mesh(new THREE.LatheGeometry(tp,128),M(0xb9c1c9,{metalness:0.55,roughness:0.32}));G.tumbler.add(tm);
+ const rp=[[37.6,67.5],[37.6,70.2],[38.55,70.2],[38.55,67.5],[37.6,67.5]].map(q=>new THREE.Vector2(q[0],q[1]));
+ ringMesh=new THREE.Mesh(new THREE.LatheGeometry(rp,128),M(0xe8590c,{roughness:0.7}));G.cradle.add(ringMesh);
+ prepDeform(ringMesh,()=>true);
+ const caps={cradle:0x6b7f8e,collar:0x123f5e};
+ ['cradle','collar'].forEach(k=>G[k].traverse(o=>{if(o.isMesh&&!o.userData.cap&&o!==ringMesh)cutMesh(o,caps[k]);}));
+ cutMesh(ringMesh,0xb8420a);cutMesh(tm,0x5d6873);
+ G.tumbler.visible=true;}
+
 
 /* ---------- labels ---------- */
 const EXT=['Clamp collar','Finger-collet cradle','Diffuser ring','Tare button','TP4056 USB-C charger','Baseplate','500 mL tumbler'];
@@ -224,8 +256,9 @@ function stackState(t){
  // offsets of every group at time t (exploded build-up), plus flags
  const o={part5:0,ring:0,diffuser:0,part4:0,loadcell:0,cradle:0,collar:0,tumbler:0};
  const up=(names,dy)=>names.forEach(n=>o[n]+=dy);
- o.tumbler=360*seg(t,1.4,3.6);
- up(['collar'],64*seg(t,4.2,6.2));
+ o.tumbler=360*seg(t,2.6,4.2);
+ o.collar=-6*(1-seg(t,1.2,2.6));
+ up(['collar'],64*seg(t,4.4,6.2));
  up(['cradle','collar'],38*seg(t,6.7,8.3));
  up(['loadcell','cradle','collar'],38*seg(t,8.7,10.3));
  const u5=seg(t,10.7,13.2);
@@ -236,20 +269,68 @@ function stackState(t){
  o.ring=lerp(o.ring,46,u7);o.part4=lerp(o.part4,104,u7);
  return o;}
 const camKeys=[ // t, az(deg), el(deg), dist, targetY
- [0,30,16,720,100],[1.6,33,16,720,100],[3.8,36,24,390,30],[6.2,38,24,480,60],[8.3,39,23,560,80],[10.3,40,22,640,100],
+ [0,30,16,720,100],[2.6,33,16,720,100],[4.4,36,24,390,30],[6.2,38,24,480,60],[8.3,39,23,560,80],[10.3,40,22,640,100],
  [13.2,34,20,800,140],[16,34,20,800,140],[18.6,26.6,51.4,537,70],[TEND,26.6,51.4,537,70]];
 function camAt(t){let i=0;while(i<camKeys.length-2&&t>camKeys[i+1][0])i++;const a=camKeys[i],b=camKeys[i+1];const u=ease((t-a[0])/(b[0]-a[0]));
  const az=lerp(a[1],b[1],u)*Math.PI/180,el=lerp(a[2],b[2],u)*Math.PI/180,d=lerp(a[3],b[3],u),ty=lerp(a[4],b[4],u);
  cam.position.set(Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);ctl.target.set(0,ty,0);cam.lookAt(0,ty,0);}
 function applyAnim(t){
  const o=stackState(t);for(const k in OFF)OFF[k]=o[k];exT=exGoal=1;exMul=1;
- G.tumbler.visible=t<3.6;
- G.collar.rotation.y=-Math.PI*1.5*seg(t,4.2,6.2);
+ G.tumbler.visible=t<4.2;
+ G.collar.rotation.y=Math.PI*4*seg(t,1.2,2.6);deform(Math.max(0,-o.collar));
  const gone=t>18.4;['diffuser','loadcell','cradle','collar'].forEach(n=>G[n].visible=!gone);
  window.__hideLC=t>16.25;curView='hero';showLab=true;
  labA=t<13.6?0:t<14.4?seg(t,13.6,14.4):t<16.0?1:t<16.3?1-seg(t,16.0,16.3):t<19.0?0:seg(t,19.0,19.8);
  camAt(t);}
-if(anim){window.__anim={FPS,TEND,CUTS};const rep_=m=>{try{fetch('/log',{method:'POST',body:String(m)});}catch(e){}};window.addEventListener('error',e=>rep_('ERR '+e.message+' @'+e.lineno));window.addEventListener('unhandledrejection',e=>rep_('REJ '+(e.reason&&e.reason.message||e.reason)));}
+const TEND_G=12.6;
+const gKeys=[[0,18,14,340,0,105],[2.6,18,14,340,0,105],[4.6,10,5,112,41,63],[TEND_G,10,5,112,41,63]];
+let gS={};
+function applyGrip(t){
+ for(const k in OFF)OFF[k]=0;exT=exGoal=1;exMul=1;
+ OFF.tumbler=130*(1-seg(t,0.5,2.5));
+ const turns=2*seg(t,5.2,10.0),d=3*turns;OFF.collar=-d;G.collar.rotation.y=-Math.PI*2*turns;deform(d);
+ let i=0;while(i<gKeys.length-2&&t>gKeys[i+1][0])i++;const a=gKeys[i],b=gKeys[i+1],u=ease((t-a[0])/(b[0]-a[0]));
+ const az=lerp(a[1],b[1],u)*Math.PI/180,el=lerp(a[2],b[2],u)*Math.PI/180,dd=lerp(a[3],b[3],u),tx=lerp(a[4],b[4],u),ty=lerp(a[5],b[5],u);
+ cam.position.set(tx+Math.sin(az)*Math.cos(el)*dd,ty+Math.sin(el)*dd,Math.cos(az)*Math.cos(el)*dd);ctl.target.set(tx,ty,0);cam.lookAt(tx,ty,0);
+ gS={t,turns,d,lab:seg(t,4.6,5.2),arr:seg(t,10.1,10.7)};}
+function drawGrip(w,h){
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ov.width,ov.height);if(!ready||!gS.lab)return;
+ const s=ov.width/w;ctx.scale(s,s);const A=gS.lab;
+ const ink='#0f2a3d',mute='#4a5f6c',line='#8fa3ad',acc='#e8590c';const big=Math.round(w/62),sm=Math.round(big*0.78);
+ const P=(x,y)=>{v3.set(x,y,0).project(cam);return[(v3.x+1)/2*w,(1-v3.y)/2*h];};
+ const d=gS.d,dl=y=>SLOPE*d*fW(y),cy=OFF.collar;
+ const items=[
+  ['Clamp collar','Right-hand thread, 3 mm pitch',P(42.1,58+cy),'r'],
+  ['20° cone','Turns screwing into a radial push',P(38.7,74.6+cy),'r'],
+  ['Silicone ring','Grips the tumbler wall',P(37.6-dl(68.8),68.8),'l'],
+  ['PLA finger, 1.8 mm','Bends at the root',P(39.8-dl(58),58),'r'],
+  ['Tumbler wall','Ø72 mm steel',P(35.4,46+OFF.tumbler),'l'],
+ ];
+ ctx.globalAlpha=A;
+ ['l','r'].forEach(side=>{
+  const col=items.filter(i=>i[3]===side).sort((a,b)=>a[2][1]-b[2][1]);
+  const n=col.length,y0=h*0.22,y1=side==='l'?h*0.60:h*0.82;
+  col.forEach((it,k)=>{const ly=n===1?(y0+y1)/2:y0+(y1-y0)*k/(n-1);const [x,y]=it[2];
+   const ex=side==='r'?w*0.70:w*0.30;
+   ctx.strokeStyle=line;ctx.lineWidth=Math.max(1,big/14);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ly);ctx.lineTo(side==='r'?ex+big*0.6:ex-big*0.6,ly);ctx.stroke();
+   ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,Math.max(2.4,big/6),0,7);ctx.fill();
+   ctx.textAlign=side==='r'?'left':'right';const tx=side==='r'?ex+big*0.9:ex-big*0.9;
+   ctx.font=`600 ${big}px ${LF},sans-serif`;ctx.fillStyle=ink;ctx.fillText(it[0],tx,ly-big*0.15);
+   ctx.font=`400 ${sm}px ${LF},sans-serif`;ctx.fillStyle=mute;ctx.fillText(it[1],tx,ly+sm*1.15);});
+ });
+ // live readout
+ ctx.textAlign='left';const rx=w*0.70,ry=h*0.09;
+ ctx.font=`600 ${big}px ${LF},sans-serif`;ctx.fillStyle=ink;ctx.fillText(`Collar: ${gS.turns.toFixed(2)} turns clockwise`,rx,ry);
+ ctx.font=`400 ${sm*1.05}px ${LF},sans-serif`;ctx.fillStyle=mute;
+ ctx.fillText(`Collar down ${d.toFixed(1)} mm  →  finger tip in ${dTip(d).toFixed(2)} mm`,rx,ry+big*1.35);
+ // clamp-force arrows at the silicone ring
+ if(gS.arr>0){ctx.globalAlpha=A*gS.arr;const [x,y]=P(37.6-dl(68.8),68.8),[x2,y2]=P(36,68.8);
+  ctx.strokeStyle=acc;ctx.fillStyle=acc;ctx.lineWidth=big/5;const L=big*4.2;
+  [-1,0,1].forEach(k=>{const yy=y+k*big*1.1,xe=x2+big*0.2;ctx.beginPath();ctx.moveTo(xe+L,yy);ctx.lineTo(xe+big*0.9,yy);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(xe,yy);ctx.lineTo(xe+big*1.1,yy-big*0.55);ctx.lineTo(xe+big*1.1,yy+big*0.55);ctx.closePath();ctx.fill();});
+  ctx.font=`600 ${sm}px ${LF},sans-serif`;ctx.textAlign='left';ctx.fillText('Clamp force',x2+L*0.35,y-big*2.0);}
+ ctx.globalAlpha=1;}
+if(anim){window.__anim={FPS,TEND:grip?TEND_G:TEND,CUTS};const rep_=m=>{try{fetch('/log',{method:'POST',body:String(m)});}catch(e){}};window.addEventListener('error',e=>rep_('ERR '+e.message+' @'+e.lineno));window.addEventListener('unhandledrejection',e=>rep_('REJ '+(e.reason&&e.reason.message||e.reason)));}
 
 const v3=new THREE.Vector3();
 function drawLabels(w,h){
@@ -315,14 +396,15 @@ let wh=resize();const ro=new ResizeObserver(()=>{wh=resize();});ro.observe(stage
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fi=0,busy=false;const cap=document.createElement('canvas');
 function frame(){
- if(anim&&ready){if(busy){setTimeout(frame,5);return;}try{applyAnim(fi/FPS);}catch(e){fetch('/log',{method:'POST',body:'applyAnim '+e.message});}}
+ if(anim&&ready){if(busy){setTimeout(frame,5);return;}try{grip?applyGrip(fi/FPS):applyAnim(fi/FPS);}catch(e){fetch('/log',{method:'POST',body:'applyAnim '+e.message});}}
  exT+=reduce?(exGoal-exT):(exGoal-exT)*0.12;
  for(const k in OFF)G[k].position.y=OFF[k]*exT*exMul*(k==='tumbler'&&exT>0.01?1:1);
  if(G.tumbler.visible&&exT<0.02)G.tumbler.position.y=0;
  risers.forEach(o=>{const u=o.userData;o.visible=wiresOn&&!(window.__hideLC&&(u.a==='loadcell'||u.b==='loadcell'))&&G[u.a].visible&&G[u.b].visible;const ya=u.ya+G[u.a].position.y,yb=u.yb+G[u.b].position.y;o.position.set(u.x,(ya+yb)/2,u.z);o.scale.y=Math.max(0.01,Math.abs(yb-ya));});
- if(!anim)ctl.update();R.render(scene,cam);drawLabels(...wh);
- if(anim&&ready&&!busy&&fi/FPS<=TEND+1e-6){busy=true;const W=cv.width,H=cv.height;cap.width=W;cap.height=H;const c=cap.getContext('2d');c.fillStyle='#f4f8f9';c.fillRect(0,0,W,H);c.drawImage(cv,0,0);c.drawImage(ov,0,0,W,H);
-  const n=fi;cap.toBlob(b=>{fetch('/frame?i='+n,{method:'POST',body:b}).then(()=>{fi++;busy=false;if(fi/FPS>TEND+1e-6)fetch('/done',{method:'POST'});});},'image/jpeg',0.95);}
+ if(!anim)ctl.update();R.render(scene,cam);if(grip)drawGrip(...wh);else drawLabels(...wh);
+ const TT=grip?TEND_G:TEND;
+ if(anim&&ready&&!busy&&fi/FPS<=TT+1e-6){busy=true;const W=cv.width,H=cv.height;cap.width=W;cap.height=H;const c=cap.getContext('2d');c.fillStyle='#f4f8f9';c.fillRect(0,0,W,H);c.drawImage(cv,0,0);c.drawImage(ov,0,0,W,H);
+  const n=fi;cap.toBlob(b=>{fetch('/frame?i='+n,{method:'POST',body:b}).then(()=>{fi++;busy=false;if(fi/FPS>TT+1e-6)fetch('/done',{method:'POST'});});},'image/jpeg',0.95);}
  if(ready&&!document.body.dataset.done){document.body.dataset.done='1';}
  if(anim)setTimeout(frame,0);else requestAnimationFrame(frame);}
 frame();

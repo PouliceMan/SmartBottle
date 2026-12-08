@@ -87,3 +87,8 @@ Backup made first: "BACKUP 2026-12-08 – Mok-m-alarm final presentation (before
   - p12 card 3 now reads "Ø86 × 72 mm package / Electronics fit below the load cell. / 0 interferences in the CAD check."
   - The diffuser row is removed from the p13 table, and the architecture title says "four printed parts".
   - **The videos and stills still show the diffuser ring and its label "Diffuser ring".**
+- **2026-12-09 (night):**
+  - New slide "How the collet grips the tumbler" after p12 plays the section-cut animation.
+  - p12's video was swapped for the corrected clip, where the collar now unscrews counter-clockwise.
+  - Section 03 is now p12 → grip section → load path → architecture → p13 (5 slides).
+  - Talk line for the new slide: "Two turns of the collar move it 6 mm down. The 20° cone pushes the finger tips 1.9 mm inward until the silicone ring presses on the tumbler wall. A small turning torque becomes a large radial clamp force."
