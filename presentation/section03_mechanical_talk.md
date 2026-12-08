@@ -72,3 +72,15 @@ The videos autoplay, are muted and blend into the slide background (#f4f8f9).
 - **Overload gap:** 0.35 mm is the designed and measured-in-CAD value. It has not yet been retuned to the measured cell deflection (open O4), so don't call it "calibrated".
 - **Finger stress:** 52 MPa is an estimate, not a measurement.
 - **Dimensions:** Ø86 mm, 72 mm tall with the collar clamped.
+
+## 7. Applied to the deck (2026-12-09)
+Backup made first: "BACKUP 2026-12-08 – Mok-m-alarm final presentation (before section 03 edits)" (Drive folder "Mok-m-alarm exploded-view steps").
+- **Section 03 order:** p12 → load path → architecture → p13.
+- **p12:** the grip video replaces the placeholder. Card 1 now reads "Threaded collar clamps 12 fingers." The orange "[Final change]" lines became teal facts.
+- **Load-path and architecture slides:**
+  - The eyebrow is now "03 | MECHANICAL DESIGN".
+  - The new titles are "Load path: all weight goes through the sensor" and "Product architecture: five printed parts".
+  - The captions were shortened, because the long versions were cut off.
+- **p13:** table filled (§3, condensed).
+- **in_s1:** deleted, because its grip video now sits on p12.
+- **in_s4 (electronics):** stays before p10 in the hardware part.
