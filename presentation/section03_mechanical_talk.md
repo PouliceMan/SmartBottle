@@ -17,7 +17,7 @@ The 4 animated slides currently sit after p8 under the eyebrow "02 | INSIDE THE 
 
 | # | Slide | Graphic | Change |
 |---|---|---|---|
-| 03-1 | **p12 Final mechanical design** | Video **inside_1_grip** in place of the "[Final CAD render]" placeholder | Keep the 3 cards. Card 1 becomes "Ø70–74 mm collet". For the "[Final change]" lines, write "Replaced the printed v4.3E sleeve holder" on card 1, "Gap set in CAD: 0.35 mm" on card 2 and "Printed at 100 % infill" on card 3, or delete the lines. |
+| 03-1 | **p12 Final mechanical design** | Video **inside_1_grip** in place of the "[Final CAD render]" placeholder | Keep the 3 cards. Card 1 becomes "Ø70–74 mm collet". For the "[Final change]" lines, write "Replaced the printed v4.3E sleeve holder" on card 1, "Gap set in CAD: 0.35 mm" on card 2 and "0 interferences in the CAD check" on card 3, or delete the lines. |
 | 03-2 | **Load path** (moved in_s2) | Video **inside_2_weighing** | Change the eyebrow to "03 \| MECHANICAL DESIGN". |
 | 03-3 | **Architecture** (moved in_s3) | Video **inside_3_exploded** | Change the eyebrow to "03 \| MECHANICAL DESIGN". |
 | 03-4 | **p13 Materials & methods** | Table (§3) + one photo of the printed cradle/collar | Fill the empty table. |
@@ -36,7 +36,6 @@ The videos autoplay, are muted and blend into the slide background (#f4f8f9).
 | Upper body (floating cradle, Part 1) | PLA | FDM, Bambu X1C, 0.4 nozzle, 0.2 mm layers, 0.10 mm on the load-cell seat | Stiff enough for a 1 kg load, accurate thread, prints in < 3 h |
 | Clamp collar (Part 1B) | PLA | FDM, "precise wall" on the RH P3 thread | Thread and 20° cone must be dimensionally true |
 | Collet fingers (12 × 1.8 × 20 mm) | PLA + silicone ring | Printed with the cradle | Fingers flex elastically; silicone adds friction on the tumbler |
-| Halo diffuser (Part 2) | PLA, 100 % infill | FDM | Solid infill diffuses the light evenly (no infill pattern visible) |
 | Mid-chassis / baseplate (Parts 4, 5) | PLA | FDM, Part 5 printed upside down without support | Pockets for the electronics are self-supporting |
 | Load cell mount and fasteners | Aluminium cell + steel M5 × 10 / M4 × 10 | Bought (COTS) | One fixed end and one live end give a defined cantilever |
 
@@ -52,7 +51,7 @@ The videos autoplay, are muted and blend into the slide background (#f4f8f9).
 > Under the cradle there is a 0.35 millimetre gap. If someone presses hard on the bottle, the cradle hits the base before the load cell is overloaded. It acts as a mechanical fuse for the sensor."
 
 **03-3 · Architecture (≈ 35 s, Design & Planning: systematic)**
-> "Here is the whole stack. There are five printed parts: cradle, collar, light diffuser, mid-chassis and baseplate. The lower half is a static enclosure: logic in the middle, LED ring and battery in the base. Every part was modelled parametrically in SolidWorks. We drove the CAD with Python scripts, so a change to one dimension rebuilt the whole assembly and re-checked it for interference."
+> "Here is the whole stack. There are four printed parts: cradle, collar, mid-chassis and baseplate. The lower half is a static enclosure: logic in the middle, LED ring and battery in the base. Every part was modelled parametrically in SolidWorks. We drove the CAD with Python scripts, so a change to one dimension rebuilt the whole assembly and re-checked it for interference."
 
 **03-4 · Materials & fabrication (≈ 45 s, Fabrication & Implementation: quality, precision)**
 > "Everything is printed in PLA on Bambu printers. PLA is stiff, accurate and fast, which suits a prototype. We printed the critical faces precisely: the load-cell seat at 0.1 millimetre layers, and the slicer settings placed a layer top exactly on each critical face.
@@ -79,8 +78,12 @@ Backup made first: "BACKUP 2026-12-08 – Mok-m-alarm final presentation (before
 - **p12:** the grip video replaces the placeholder. Card 1 now reads "Threaded collar clamps 12 fingers." The orange "[Final change]" lines became teal facts.
 - **Load-path and architecture slides:**
   - The eyebrow is now "03 | MECHANICAL DESIGN".
-  - The new titles are "Load path: all weight goes through the sensor" and "Product architecture: five printed parts".
+  - The new titles are "Load path: all weight goes through the sensor" and "Product architecture: four printed parts".
   - The captions were shortened, because the long versions were cut off.
 - **p13:** table filled (§3, condensed).
 - **in_s1:** deleted, because its grip video now sits on p12.
 - **in_s4 (electronics):** stays before p10 in the hardware part.
+- **2026-12-09, later the same day:** the diffuser was not made (user).
+  - p12 card 3 now reads "Ø86 × 72 mm package / Electronics fit below the load cell. / 0 interferences in the CAD check."
+  - The diffuser row is removed from the p13 table, and the architecture title says "four printed parts".
+  - **The videos and stills still show the diffuser ring and its label "Diffuser ring".**
